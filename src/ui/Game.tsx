@@ -12,6 +12,36 @@ import { MapView } from './MapView';
 import { Captions, Cutscene, DialogueBox, VerbMenu } from './Overlays';
 
 const IDLE_NUDGE_MS = 90_000;
+const PANEL_KEY = 'data-detective:panel-collapsed';
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(PANEL_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Floating HUD button: the deck lives on Juno's forearm, not in a menu. */
+function DeckButton() {
+  const deckOpen = useGame((s) => s.deckOpen);
+  const hasDeck = useGame((s) => s.save.current?.flags.includes('has_deck') ?? false);
+  const setDeck = useGame((s) => s.setDeck);
+  return (
+    <button
+      className={`hud-deck ${deckOpen ? 'on' : ''} ${hasDeck ? '' : 'missing'}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        setDeck(!deckOpen);
+      }}
+      title={hasDeck ? 'Cyberdeck (` key)' : 'Your deck is on the desk in your office'}
+    >
+      <span className="hud-deck-icon">⌨</span>
+      <span>{hasDeck ? (deckOpen ? 'Close deck' : 'Deck') : 'Deck: on the desk'}</span>
+      {hasDeck && <kbd>`</kbd>}
+    </button>
+  );
+}
 
 export function Game() {
   const c = useGame((s) => s.caseBundle())!;
@@ -22,6 +52,15 @@ export function Game() {
   const setDeck = useGame((s) => s.setDeck);
   const travelling = useGame((s) => s.travelling);
   const [menu, setMenu] = useState<{ h: Hotspot; at: { x: number; y: number } } | null>(null);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const toggleCollapsed = (v: boolean) => {
+    setCollapsed(v);
+    try {
+      localStorage.setItem(PANEL_KEY, v ? '1' : '0');
+    } catch {
+      // Storage blocked (private window); the panel still works for this session.
+    }
+  };
   const scene = sceneId ? c.scenes[sceneId] : null;
 
   const callbacks = useRef<SceneCallbacks>(null as unknown as SceneCallbacks);
@@ -74,11 +113,12 @@ export function Game() {
   const travelName = travelling ? WORLD.locations.find((l) => l.id === travelling)?.name : null;
 
   return (
-    <div className={`game ${deckOpen ? 'deck-open' : ''}`} onClick={() => useGame.getState().touch()}>
+    <div className={`game ${deckOpen ? 'deck-open' : ''} ${collapsed ? 'panel-collapsed' : ''}`} onClick={() => useGame.getState().touch()}>
       <main className="stage">
         <div className="viewport">
           {scene ? <SceneView key={scene.id} scene={scene} startX={startX} callbacks={callbacks} /> : <MapView />}
           {scene && <div className="scene-name">{scene.name}</div>}
+          <DeckButton />
           {menu && <VerbMenu hotspot={menu.h} at={menu.at} onClose={() => setMenu(null)} />}
           <Captions />
           <DialogueBox />
@@ -111,7 +151,7 @@ export function Game() {
           </div>
         </section>
       </main>
-      <CaseFile />
+      <CaseFile collapsed={collapsed} onToggle={toggleCollapsed} />
       <EvidenceBoard />
       <Cutscene />
     </div>

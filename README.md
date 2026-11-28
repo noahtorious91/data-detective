@@ -15,8 +15,8 @@ Think Codecademy or DataCamp, but every lesson is a clue and every trail is a ta
 
 - **Point-and-click scenes.** Walk around side-on scenes, look at things, talk to people, pick up items
   and use them on hotspots.
-- **Case, Objectives and Inventory menus.** Separate tabs in the side panel (shortcuts `C`, `O`, `I`), with a
-  badge when something new lands in one.
+- **Case, Objectives and Inventory menus.** Separate tabs in a collapsible side panel (shortcuts `C`, `O`, `I`;
+  `M` collapses it to an icon rail), with a badge when something new lands in one.
 - **A cyberdeck on your forearm.** A real terminal (`ls`, `cd`, `cat`, `scan`, `connect`, `download`, `sql`)
   and a SQL workbench. Every CSV you download is a table you can query.
 - **Graded by results, not syntax.** Any correct query passes. Your answer is compared with a hidden
@@ -56,7 +56,8 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Open **Case 1**, click the desk to pick up your deck, then press the **Deck** button (or `` ` ``).
+Open **Case 1**, click the desk to pick up your deck, then press the **Deck** button at the top right of the
+game screen (or `` ` ``).
 
 ### Content tools
 

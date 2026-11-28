@@ -17,14 +17,16 @@ const TABS: { id: Tab; label: string; icon: string; key: string }[] = [
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLElement && t.isContentEditable);
 
-export function CaseFile() {
+export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle: (collapsed: boolean) => void }) {
   const c = useGame((s) => s.caseBundle())!;
   const p = useGame((s) => s.save.current)!;
   const setBoard = useGame((s) => s.setBoard);
-  const setDeck = useGame((s) => s.setDeck);
-  const deckOpen = useGame((s) => s.deckOpen);
   const hint = useGame((s) => s.hint);
   const [tab, setTab] = useState<Tab>('objectives');
+  const open = (t: Tab) => {
+    setTab(t);
+    onToggle(false);
+  };
 
   // "New" badges: ids seen while their tab was open.
   const active = activeObjectives(c, p).map((o) => o.id);
@@ -35,26 +37,60 @@ export function CaseFile() {
     inventory: p.items.filter((id) => !seen.inventory.includes(id)).length,
   };
   useEffect(() => {
+    if (collapsed) return;
     if (tab === 'objectives' && unseen.objectives) setSeen((s) => ({ ...s, objectives: [...s.objectives, ...active] }));
     if (tab === 'inventory' && unseen.inventory) setSeen((s) => ({ ...s, inventory: [...s.inventory, ...p.items] }));
   });
 
-  // Keyboard shortcuts: C / O / I switch menus (ignored while typing in the deck).
+  // Keyboard shortcuts: C / O / I open a menu, M collapses or expands the panel.
+  // Ignored while typing in the terminal or editor.
+  const state = useRef({ collapsed, tab });
+  state.current = { collapsed, tab };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = TABS.find((x) => x.key === e.key.toLowerCase());
-      if (t) setTab(t.id);
+      const k = e.key.toLowerCase();
+      if (k === 'm') return onToggle(!state.current.collapsed);
+      const t = TABS.find((x) => x.key === k);
+      if (!t) return;
+      // Pressing the shortcut of the menu that's already open collapses the panel.
+      if (!state.current.collapsed && state.current.tab === t.id) onToggle(true);
+      else open(t.id);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const hasDeck = p.flags.includes('has_deck');
+  if (collapsed) {
+    return (
+      <aside className="casefile collapsed" aria-label="Case menu (collapsed)">
+        <button className="rail-toggle" onClick={() => onToggle(false)} title="Expand menu (M)" aria-label="Expand menu">
+          ‹
+        </button>
+        {TABS.map((t) => (
+          <button key={t.id} className="rail-btn" onClick={() => open(t.id)} title={`${t.label} (${t.key.toUpperCase()})`} aria-label={t.label}>
+            <span className="menu-icon">{t.icon}</span>
+            {unseen[t.id] > 0 && <span className="badge">{unseen[t.id]}</span>}
+          </button>
+        ))}
+        <button className="rail-btn" onClick={() => setBoard(true)} title="Evidence board" aria-label="Evidence board">
+          <span className="menu-icon">📌</span>
+        </button>
+        <button className="rail-btn" onClick={() => hint()} title="Hint" aria-label="Hint">
+          <span className="menu-icon">💡</span>
+        </button>
+        <span className="rail-favours" title="Favours">★{p.favours}</span>
+      </aside>
+    );
+  }
 
   return (
     <aside className="casefile">
       <nav className="menu-tabs" role="tablist">
+        <button className="collapse-btn" onClick={() => onToggle(true)} title="Collapse menu (M)" aria-label="Collapse menu">
+          ›
+        </button>
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)} title={`${t.label} (${t.key.toUpperCase()})`}>
             <span className="menu-icon">{t.icon}</span>
@@ -71,9 +107,6 @@ export function CaseFile() {
       </div>
 
       <footer className="menu-footer">
-        <button className={`btn ${deckOpen ? 'on' : ''}`} onClick={() => setDeck(!deckOpen)} title={hasDeck ? 'Open the cyberdeck (`)' : 'Pick up your deck from the desk first'}>
-          ⌨ {hasDeck ? (deckOpen ? 'Close deck' : 'Deck') : 'Deck (on the desk)'}
-        </button>
         <button className="btn" onClick={() => setBoard(true)}>📌 Evidence ({p.clues.length})</button>
         <button className="btn" onClick={() => hint()}>💡 Hint</button>
         <span className="favours" title="Earn favours from side jobs; spend them on Tully's tips">★ {p.favours}</span>

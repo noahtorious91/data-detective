@@ -61,6 +61,7 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
     const app = new Application();
     let disposed = false;
     let ready = false;
+    let ro: ResizeObserver | null = null;
 
     (async () => {
       await app.init({ resizeTo: el, background: scene.palette.sky, antialias: true, autoDensity: true, resolution: Math.min(2, window.devicePixelRatio) });
@@ -70,6 +71,10 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
       }
       ready = true;
       el.appendChild(app.canvas);
+      // resizeTo only follows window resizes; also follow the host when the side menu
+      // collapses or the deck opens.
+      ro = new ResizeObserver(() => app.resize());
+      ro.observe(el);
       if (import.meta.env.DEV) (globalThis as unknown as { __PIXI_APP__: Application }).__PIXI_APP__ = app;
 
       const pal = scene.palette;
@@ -266,6 +271,7 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
 
     return () => {
       disposed = true;
+      ro?.disconnect();
       if (ready) app.destroy(true, { children: true });
     };
     // Rebuild only when the scene changes; startX is read once on entry.
