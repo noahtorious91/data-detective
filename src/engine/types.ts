@@ -159,6 +159,7 @@ export interface CaseMeta {
   title: string;
   tier: string;
   status: 'playable' | 'planned';
+  skills?: string[];
   skills_summary?: string;
   summary?: string;
   prerequisites?: string[];

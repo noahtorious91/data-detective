@@ -9,7 +9,6 @@ export const shell = new Shell();
 
 export function DeckTerminal({ visible }: { visible: boolean }) {
   const host = useRef<HTMLDivElement>(null);
-  const fitRef = useRef<FitAddon | null>(null);
   const termRef = useRef<Terminal | null>(null);
 
   useEffect(() => {
@@ -23,9 +22,7 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.open(host.current!);
-    fitRef.current = fit;
     termRef.current = term;
-    requestAnimationFrame(() => fit.fit());
 
     let buffer = '';
     let busy = false;
@@ -51,7 +48,11 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
         term.write('\r\n');
         busy = true;
         try {
-          const out = await shell.exec(line);
+          // Never leave the prompt locked: a stuck command gives the deck back after 30s.
+          const out = await Promise.race([
+            shell.exec(line),
+            new Promise<string>((resolve) => setTimeout(() => resolve(`${C.red}deck timed out. Try again.${C.reset}`), 30_000)),
+          ]);
           if (out === 'CLEAR') term.clear();
           else if (out) term.write(out.replace(/(?<!\r)\n/g, '\r\n'));
         } catch (e) {
@@ -84,21 +85,35 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
       term.write(shell.masked ? '*'.repeat(clean.length) : clean);
     });
 
-    const onResize = () => fit.fit();
-    window.addEventListener('resize', onResize);
+    // Refit whenever the host changes size. The deck slides open with a CSS transition, so a
+    // single fit on open measured a near-zero height and left the terminal one row tall.
+    let frame = 0;
+    const refit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const el = host.current;
+        if (el && el.clientHeight > 20 && el.clientWidth > 20) {
+          fit.fit();
+          term.scrollToBottom();
+        }
+      });
+    };
+    const ro = new ResizeObserver(refit);
+    ro.observe(host.current!);
     return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
       sub.dispose();
-      window.removeEventListener('resize', onResize);
       term.dispose();
     };
   }, []);
 
   useEffect(() => {
     if (visible) {
-      requestAnimationFrame(() => {
-        fitRef.current?.fit();
-        termRef.current?.focus();
-      });
+      requestAnimationFrame(() => termRef.current?.focus());
+    } else {
+      // Don't keep swallowing keystrokes while the deck is closed.
+      termRef.current?.blur();
     }
   }, [visible]);
 

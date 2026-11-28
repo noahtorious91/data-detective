@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
+import './monaco';
 import { useGame } from '../engine/store';
 import type { ResultSet } from '../engine/grader';
 import { describe, friendlyError, loadedTables, runSql } from '../exec/duckdb';
@@ -81,7 +82,8 @@ export function Workbench({ visible }: { visible: boolean }) {
             value={sql}
             onChange={(v) => setSql(v ?? '')}
             onMount={onMount}
-            options={{ minimap: { enabled: false }, fontSize: 14, fontFamily: 'JetBrains Mono, monospace', scrollBeyondLastLine: false, wordWrap: 'on' }}
+            loading={<p className="muted wb-loading">Booting the query editor…</p>}
+            options={{ minimap: { enabled: false }, fontSize: 14, fontFamily: 'JetBrains Mono, monospace', scrollBeyondLastLine: false, wordWrap: 'on', automaticLayout: true }}
           />
         </div>
         <div className="wb-bar">

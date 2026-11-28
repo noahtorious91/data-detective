@@ -91,23 +91,49 @@ code { font-family: var(--mono); color: var(--cyan); }
 .wb-results th { color: var(--cyan); position: sticky; top: 0; background: var(--panel-solid); }
 .wb-results td.null { color: var(--muted); font-style: italic; }
 
-/* ---------- case file ---------- */
-.casefile { background: var(--panel-solid); border-left: 1px solid var(--line); overflow: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
-.casefile h2 { margin: 0.2rem 0; }
-.casefile h3 { margin: 0 0 0.4rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+/* ---------- case file: Case / Objectives / Inventory menus ---------- */
+.casefile { background: var(--panel-solid); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.menu-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.menu-tabs button { position: relative; background: none; border: none; border-bottom: 2px solid transparent; padding: 0.7rem 0.25rem 0.55rem; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 0.15rem; font-size: 0.8rem; letter-spacing: 0.04em; }
+.menu-tabs button:hover { color: var(--text); background: #0e1630; }
+.menu-tabs button.active { color: var(--cyan); border-bottom-color: var(--cyan); background: #0c1428; }
+.menu-icon { font-size: 1.2rem; }
+.badge { position: absolute; top: 6px; right: calc(50% - 26px); min-width: 18px; height: 18px; border-radius: 999px; background: var(--magenta); color: #fff; font-size: 0.7rem; font-weight: 700; display: grid; place-items: center; padding: 0 4px; box-shadow: 0 0 10px #ff2bd699; }
+.menu-body { flex: 1; min-height: 0; overflow: auto; padding: 1rem; }
+.menu { display: flex; flex-direction: column; gap: 0.6rem; }
+.menu h2 { margin: 0; }
+.menu h3 { margin: 0.6rem 0 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.menu-footer { border-top: 1px solid var(--line); padding: 0.6rem 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.btn.on { border-color: var(--cyan); color: var(--cyan); }
+.progress { height: 8px; border-radius: 999px; background: #0e1630; border: 1px solid var(--line); overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--magenta)); transition: width 0.4s ease; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.chip { font-family: var(--mono); font-size: 0.72rem; border: 1px solid var(--line); border-radius: 6px; padding: 0.1rem 0.4rem; color: var(--cyan); }
+.clue-list { list-style: none; margin: 0; padding: 0; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .objectives { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.objectives li { border-left: 3px solid var(--cyan); padding: 0.3rem 0.6rem; background: #0e1630; border-radius: 0 8px 8px 0; }
+.objectives li { border-left: 3px solid var(--cyan); padding: 0.4rem 0.6rem; background: #0e1630; border-radius: 0 8px 8px 0; }
 .objectives li.optional { border-left-color: var(--amber); }
 .objectives li p { margin: 0.25rem 0 0; font-size: 0.88rem; color: #b8c7e8; }
 .objectives.done li { border-left-color: var(--green); color: var(--muted); font-size: 0.85rem; }
 .tag { font-size: 0.68rem; border: 1px solid var(--amber); color: var(--amber); border-radius: 999px; padding: 0 0.4rem; margin-left: 0.4rem; }
 .tag.skill { border-color: var(--line); color: var(--muted); }
-.inventory { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.item { display: flex; gap: 0.35rem; align-items: center; background: #101a36; border: 1px solid var(--line); border-radius: 8px; padding: 0.3rem 0.5rem; cursor: pointer; font-size: 0.85rem; }
-.item.selected { border-color: var(--magenta); box-shadow: 0 0 12px #ff2bd655; }
-.using { color: var(--magenta); }
-.actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.hint-box { border: 1px dashed var(--amber); border-radius: 10px; padding: 0.5rem 0.7rem; display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
+.hint-box p { margin: 0; }
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.5rem; }
+.item-slot { aspect-ratio: 1; background: #0e1630; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.3rem; }
+.item-slot:hover { border-color: var(--cyan); }
+.item-slot.inspecting { border-color: var(--cyan); box-shadow: 0 0 12px #22e4ff44; }
+.item-slot.selected { border-color: var(--magenta); box-shadow: 0 0 12px #ff2bd655; }
+.item-slot .item-icon { font-size: 1.7rem; }
+.item-name { font-size: 0.72rem; text-align: center; line-height: 1.15; }
+.item-icon.big { font-size: 2rem; }
+.item-detail { border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem; background: #0b1328; display: flex; flex-direction: column; gap: 0.4rem; }
+.item-detail-head { display: flex; align-items: center; gap: 0.6rem; }
+.item-detail p { margin: 0; }
+.row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.using { color: var(--magenta); margin: 0; }
 .favours { color: var(--amber); font-size: 0.9rem; margin-left: auto; }
+.wb-loading { padding: 0.75rem; margin: 0; }
 
 /* ---------- overlays ---------- */
 .portrait { width: 56px; height: 56px; border-radius: 12px; border: 2px solid; display: grid; place-items: center; font-weight: 700; background: #070b18; flex: none; }
@@ -181,7 +207,7 @@ code { font-family: var(--mono); color: var(--cyan); }
 
 @media (max-width: 900px) {
   .game { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
-  .casefile { max-height: 38vh; border-left: none; border-top: 1px solid var(--line); }
+  .casefile { max-height: 42vh; border-left: none; border-top: 1px solid var(--line); }
   .toasts { right: 16px; }
   .workbench { grid-template-columns: 1fr; }
   .wb-tables { display: none; }

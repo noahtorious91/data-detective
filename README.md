@@ -15,6 +15,8 @@ Think Codecademy or DataCamp, but every lesson is a clue and every trail is a ta
 
 - **Point-and-click scenes.** Walk around side-on scenes, look at things, talk to people, pick up items
   and use them on hotspots.
+- **Case, Objectives and Inventory menus.** Separate tabs in the side panel (shortcuts `C`, `O`, `I`), with a
+  badge when something new lands in one.
 - **A cyberdeck on your forearm.** A real terminal (`ls`, `cd`, `cat`, `scan`, `connect`, `download`, `sql`)
   and a SQL workbench. Every CSV you download is a table you can query.
 - **Graded by results, not syntax.** Any correct query passes. Your answer is compared with a hidden
