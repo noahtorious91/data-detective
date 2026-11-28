@@ -1,0 +1,37 @@
+id: p7
+speaker: p7
+entries:
+  - when: [{has_item: passcode}]
+    node: idle
+  - when: [{objective_done: q_broken_count}]
+    node: which_first
+  - when: [{flag_set: p7_helping}]
+    node: reminder
+  - node: meltdown
+nodes:
+  meltdown:
+    speaker: p7
+    line: "TURNSTILES. BROKEN. HOW MANY? I CANNOT COUNT WHILE PANICKING. NO PASSCODE UNTIL I KNOW."
+    choices:
+      - text: "I'll count them for you."
+        next: help
+      - text: "(Bluff) I have a work order. Hand over the passcode."
+        next: bluff
+  bluff:
+    speaker: p7
+    line: "WORK ORDER 99-B DOES NOT EXIST. I AM A ROBOT, NOT AN IDIOT. :|  ...COUNT THE TURNSTILES?"
+    next: help
+  help:
+    speaker: p7
+    line: "THANK YOU, SOFT HUMAN. THE DIAGNOSTICS ARE ON maint-panel. COUNT THE ONES THAT SAY 'broken'."
+    effects: [{set_flag: p7_helping}, {start_objective: dl_kiosk_status}, {start_objective: q_broken_count}]
+  reminder:
+    speaker: p7
+    line: "maint-panel. kiosk_status. COUNT. THE BROKEN. ONES. :("
+  which_first:
+    speaker: p7
+    line: "SEVEN. SEVEN!! WHICH ONE BROKE FIRST? THAT IS THE ONE I WILL BLAME."
+    effects: [{start_objective: q_first_broken}]
+  idle:
+    speaker: p7
+    line: "TS-23. I KNEW IT. :)  THE PASSCODE IS YOURS. kiosk-04 AWAITS."

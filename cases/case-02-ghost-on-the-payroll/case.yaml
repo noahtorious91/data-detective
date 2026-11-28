@@ -1,0 +1,8 @@
+# Planned: not playable yet. Shown locked on the case select screen.
+id: case-02-ghost-on-the-payroll
+number: 2
+title: Ghost on the Payroll
+tier: Detective
+status: planned
+skills_summary: "inner, left and anti-joins; multi-table joins; first CTE; the fan-out trap"
+prerequisites: [case-01-the-last-stop]

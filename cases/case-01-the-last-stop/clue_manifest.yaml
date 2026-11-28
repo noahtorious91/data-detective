@@ -1,0 +1,70 @@
+# Every planted fact: where it lives, which objective reveals it, and the expected answer.
+# The validator runs each query against generated data; the board shows title + text.
+clues:
+  - id: wren_courier_id
+    title: "Wren's courier ID"
+    text: "Wren Sato, courier C-1182. Late runs clearance."
+    revealed_by: office_accept
+  - id: wren_last_delivery
+    title: A drop with no name
+    text: "Wren's last delivery, D-10866, dropped off 2026-11-24 23:38. No recipient listed."
+    table: deliveries
+    revealed_by: q_last_delivery
+    query: "SELECT delivery_id, recipient FROM deliveries WHERE courier_id = 'C-1182' ORDER BY dropoff_time DESC LIMIT 1"
+    expected: [["D-10866", null]]
+  - id: card_stub_7731
+    title: Transit card stub
+    text: "Half a transit card from locker 14. Ends ...7731."
+    revealed_by: locker_14
+  - id: wren_card
+    title: "Wren's transit card"
+    text: "TC-40027731, active. A retired courier's card also ends in 7731."
+    table: couriers
+    revealed_by: q_card_active
+    query: "SELECT transit_card_id FROM couriers WHERE transit_card_id LIKE '%7731' AND status = 'active'"
+    expected: [["TC-40027731"]]
+    traps:
+      - name: forgot the status filter
+        query: "SELECT transit_card_id FROM couriers WHERE transit_card_id LIKE '%7731'"
+  - id: last_tap_st09
+    title: Last tap, ST-09
+    text: "Wren's card last tapped out at ST-09 on 2026-11-24 23:47."
+    table: transit_taps
+    revealed_by: q_last_tap
+    query: "SELECT station_code, tap_time FROM transit_taps WHERE card_id = 'TC-40027731' ORDER BY tap_time DESC LIMIT 1"
+    expected: [["ST-09", "2026-11-24 23:47:00"]]
+    traps:
+      - name: used the retired courier's card
+        query: "SELECT station_code, tap_time FROM transit_taps WHERE card_id = 'TC-19287731' ORDER BY tap_time DESC LIMIT 1"
+  - id: first_broken
+    title: Turnstile TS-23
+    text: "The first turnstile to break was TS-23, at 05:12."
+    table: kiosk_status
+    revealed_by: q_first_broken
+    query: "SELECT turnstile_id FROM kiosk_status WHERE status = 'broken' ORDER BY reported_at LIMIT 1"
+    expected: [["TS-23"]]
+    traps:
+      - name: sorted without filtering on status
+        query: "SELECT turnstile_id FROM kiosk_status ORDER BY reported_at LIMIT 1"
+  - id: dockside_pattern
+    title: Five nights at Dockside
+    text: "Wren tapped at ST-09 (Dockside Terminal) five times in a week, always late at night."
+    table: transit_taps
+    revealed_by: q_pattern
+    query: "SELECT station_code, COUNT(*) FROM transit_taps WHERE card_id = 'TC-40027731' GROUP BY station_code ORDER BY COUNT(*) DESC, station_code LIMIT 1"
+    expected: [["ST-09", 5]]
+  - id: halcyon_private_runs
+    title: Private runs for Halcyon
+    text: "Wren was taking off-the-books late runs for a corp called Halcyon."
+    revealed_by: dex
+  - id: halcyon_crates
+    title: Halcyon crates
+    text: "Sealed crates stamped HALCYON at the Dockside warehouse. They hum."
+    revealed_by: crates
+  - id: vale_drop
+    title: H. Vale, Halcyon
+    text: "Drop DR-339 to 'H. Vale, Halcyon' at Pier 4, Bay 9, 2026-11-24 23:52. Five minutes after Wren's last tap."
+    table: drop_log
+    revealed_by: q_final_drop
+    query: "SELECT drop_id, recipient, location FROM drop_log WHERE drop_time >= TIMESTAMP '2026-11-24 23:47:00' ORDER BY drop_time LIMIT 1"
+    expected: [["DR-339", "H. Vale, Halcyon", "Pier 4, Bay 9"]]

@@ -1,0 +1,41 @@
+id: dex
+speaker: dex
+entries:
+  - when: [{not: {flag_set: met_dex}}]
+    node: hello
+  - when: [{flag_set: dex_later}, {objective_done: q_last_tap}, {not: {flag_set: pressed_dex}}]
+    node: later_confession
+  - when: [{not: {flag_set: dex_errand}}]
+    node: errand
+  - node: idle
+nodes:
+  hello:
+    speaker: dex
+    line: "Wren? Yeah. She's been taking private runs. Late ones. Off the books."
+    effects: [{set_flag: met_dex}]
+    choices:
+      - text: "Private runs for who?"
+        next: pressed
+        effects: [{set_flag: pressed_dex}]
+      - text: "I'll come back to you."
+        next: later
+        effects: [{set_flag: dex_later}]
+  pressed:
+    speaker: dex
+    line: "Some corp! Ask around Market Steps, everybody gossips at Tully's. Just... don't say it was me."
+    next: errand
+  later:
+    speaker: dex
+    line: "Sure. Great. I'll be here. Sweating."
+    next: errand
+  later_confession:
+    speaker: dex
+    line: "Okay. Okay. The private runs were for Halcyon. Dockside, late at night. I didn't take them. She did."
+    effects: [{set_flag: pressed_dex}, {add_clue_to_board: halcyon_private_runs}]
+  errand:
+    speaker: dex
+    line: "Hey, while you're in dispatch... I botched a drop to Kessler Optics. Find me the delivery ID before Mags does? I'd owe you."
+    effects: [{set_flag: dex_errand}, {start_objective: side_dex}]
+  idle:
+    speaker: dex
+    line: "You didn't see me. I'm on break. I'm always on break."

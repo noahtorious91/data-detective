@@ -1,0 +1,276 @@
+// Side-on point-and-click scene: layered parallax, a walkable floor, click-to-walk,
+// hotspots, exits and NPCs. Placeholder art is drawn procedurally from the scene palette
+// until the AI-generated backgrounds from the art bible land.
+import { useEffect, useRef } from 'react';
+import { Application, Container, Graphics, Text, type FederatedPointerEvent } from 'pixi.js';
+import type { Hotspot, SceneDef } from '../engine/types';
+import { Puppet, RIGS } from './rig';
+
+const VH = 1080;
+const BASE_SCALE = 1.5; // characters ~40% of screen height
+const SPEED = 520; // px per second
+
+export interface SceneCallbacks {
+  onHotspot(h: Hotspot, client: { x: number; y: number }): void;
+  onExit(h: Hotspot): void;
+  onBackground(): void;
+  onMoved(x: number): void;
+  hasSelectedItem(): boolean;
+  onUseItem(h: Hotspot): void;
+  talkingSpeaker(): string | null;
+}
+
+function rng(seed: string) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+function skyline(scene: SceneDef, color: string, heightFrac: number, width: number, seed: string, neon: string[]): Container {
+  const r = rng(seed);
+  const c = new Container();
+  const g = new Graphics();
+  let x = -200;
+  while (x < width + 200) {
+    const w = 80 + r() * 180;
+    const h = VH * heightFrac * (0.45 + r() * 0.55);
+    const top = scene.walkable.y_min - 20 - h;
+    g.rect(x, top, w, h + 40).fill(color);
+    // windows
+    for (let wy = top + 20; wy < scene.walkable.y_min - 40; wy += 34) {
+      for (let wx = x + 12; wx < x + w - 16; wx += 26) {
+        if (r() < 0.22) g.rect(wx, wy, 10, 14).fill({ color: neon[Math.floor(r() * neon.length)], alpha: 0.35 + r() * 0.4 });
+      }
+    }
+    if (r() < 0.25) g.rect(x + w * 0.2, top + 30, w * 0.6, 18).fill({ color: neon[Math.floor(r() * neon.length)], alpha: 0.8 });
+    x += w + r() * 30;
+  }
+  c.addChild(g);
+  return c;
+}
+
+export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; startX: number | null; callbacks: React.RefObject<SceneCallbacks> }) {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = host.current!;
+    const app = new Application();
+    let disposed = false;
+    let ready = false;
+
+    (async () => {
+      await app.init({ resizeTo: el, background: scene.palette.sky, antialias: true, autoDensity: true, resolution: Math.min(2, window.devicePixelRatio) });
+      if (disposed) {
+        app.destroy(true, { children: true });
+        return;
+      }
+      ready = true;
+      el.appendChild(app.canvas);
+      if (import.meta.env.DEV) (globalThis as unknown as { __PIXI_APP__: Application }).__PIXI_APP__ = app;
+
+      const pal = scene.palette;
+      const neon = ['#ff2bd6', '#22e4ff', '#ffb347', pal.accent];
+      const W = scene.width;
+
+      // --- layers
+      const viewport = new Container();
+      app.stage.addChild(viewport);
+      const far = skyline(scene, pal.far, 0.55, W * 0.4 + 1920, scene.id + 'far', neon);
+      const mid = skyline(scene, pal.mid, 0.42, W * 0.7 + 1920, scene.id + 'mid', neon);
+      const world = new Container();
+      world.sortableChildren = true;
+      viewport.addChild(far, mid, world);
+
+      const floor = new Graphics();
+      floor.rect(-400, scene.walkable.y_min - 30, W + 800, VH - scene.walkable.y_min + 400).fill(pal.floor);
+      // wet reflections
+      const fr = rng(scene.id + 'floor');
+      for (let i = 0; i < 40; i++) {
+        floor
+          .rect(fr() * W, scene.walkable.y_min + fr() * (VH - scene.walkable.y_min), 60 + fr() * 220, 3)
+          .fill({ color: neon[Math.floor(fr() * neon.length)], alpha: 0.12 + fr() * 0.15 });
+      }
+      floor.rect(-400, scene.walkable.y_min - 34, W + 800, 4).fill({ color: pal.accent, alpha: 0.5 });
+      floor.zIndex = 0;
+      world.addChild(floor);
+
+      // --- hover label
+      const label = new Text({ text: '', style: { fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fill: '#ffffff', stroke: { color: '#05060c', width: 5 } } });
+      label.anchor.set(0.5, 1);
+      label.zIndex = 10000;
+      label.visible = false;
+      world.addChild(label);
+
+      // --- player
+      const juno = new Puppet(RIGS.juno);
+      world.addChild(juno.root);
+      const pos = { x: startX ?? scene.spawn.x, y: scene.spawn.y };
+      let target: { x: number; y: number } | null = null;
+      let onArrive: (() => void) | null = null;
+      let facing = 1;
+
+      const clampX = (x: number) => Math.max(scene.walkable.x_min, Math.min(scene.walkable.x_max, x));
+      const clampY = (y: number) => Math.max(scene.walkable.y_min, Math.min(scene.walkable.y_max, y));
+      const depth = (y: number) => 0.82 + 0.18 * ((y - scene.walkable.y_min) / (scene.walkable.y_max - scene.walkable.y_min));
+
+      const walkTo = (x: number, y: number, then?: () => void) => {
+        target = { x: clampX(x), y: clampY(y) };
+        onArrive = then ?? null;
+      };
+
+      // --- hotspots and NPCs
+      const npcs: { puppet: Puppet; id: string }[] = [];
+      for (const h of scene.hotspots) {
+        const node = new Container();
+        node.eventMode = 'static';
+        node.cursor = 'pointer';
+        const g = new Graphics();
+        if (h.kind === 'npc') {
+          const rigId = h.rig ?? (RIGS[h.id] ? h.id : 'generic');
+          const p = new Puppet(RIGS[rigId]);
+          const s = BASE_SCALE * depth(h.y + h.h);
+          p.root.scale.set(-s, s); // face left, towards the entrance
+          p.root.position.set(h.x + h.w / 2, h.y + h.h - p.def.feet * s);
+          node.addChild(p.root);
+          npcs.push({ puppet: p, id: h.id });
+          g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 });
+        } else if (h.kind === 'exit') {
+          g.roundRect(h.x, h.y, h.w, h.h, 8).fill({ color: '#000000', alpha: 0.55 }).stroke({ width: 4, color: pal.accent, alpha: 0.7 });
+          const arrow = new Text({ text: h.target === 'map' ? '⟵ MAP' : '➜', style: { fontFamily: 'Space Grotesk', fontSize: 28, fill: pal.accent } });
+          arrow.anchor.set(0.5);
+          arrow.position.set(h.x + h.w / 2, h.y + h.h / 2);
+          node.addChild(arrow);
+        } else {
+          g.roundRect(h.x, h.y, h.w, h.h, 10).fill({ color: '#0a0e1f', alpha: 0.78 }).stroke({ width: 3, color: pal.accent, alpha: 0.45 });
+          g.rect(h.x + 10, h.y + 10, h.w - 20, 6).fill({ color: pal.accent, alpha: 0.35 });
+          // Placeholder prop label until the AI-generated art lands.
+          const tag = new Text({ text: h.name.toUpperCase(), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fill: pal.accent, letterSpacing: 2 } });
+          tag.alpha = 0.55;
+          tag.anchor.set(0.5);
+          tag.position.set(h.x + h.w / 2, h.y + h.h / 2);
+          if (tag.width > h.w - 16) tag.scale.set((h.w - 16) / tag.width);
+          node.addChild(tag);
+        }
+        node.addChildAt(g, 0);
+        node.zIndex = h.kind === 'npc' ? h.y + h.h : 1;
+        node.on('pointerover', () => {
+          label.text = h.name;
+          label.position.set(h.x + h.w / 2, h.y - 10);
+          label.visible = true;
+          g.alpha = 1;
+          g.tint = 0xdffcff;
+        });
+        node.on('pointerout', () => {
+          label.visible = false;
+          g.tint = 0xffffff;
+        });
+        node.on('pointertap', (e: FederatedPointerEvent) => {
+          e.stopPropagation();
+          const client = { x: e.clientX, y: e.clientY };
+          const standX = h.x + h.w / 2 + (h.kind === 'npc' ? -h.w * 0.9 : 0);
+          walkTo(standX, Math.max(pos.y, scene.walkable.y_min + 40), () => {
+            facing = h.x + h.w / 2 >= pos.x ? 1 : -1;
+            const cb = callbacks.current!;
+            if (h.kind === 'exit') cb.onExit(h);
+            else if (cb.hasSelectedItem()) cb.onUseItem(h);
+            else cb.onHotspot(h, client);
+          });
+        });
+        world.addChild(node);
+      }
+
+      // --- input on empty space: walk there
+      app.stage.eventMode = 'static';
+      app.stage.hitArea = app.screen;
+      app.stage.on('pointertap', (e: FederatedPointerEvent) => {
+        callbacks.current?.onBackground();
+        const p = world.toLocal(e.global);
+        walkTo(p.x, p.y);
+      });
+
+      // --- rain (screen space)
+      const rain = new Graphics();
+      app.stage.addChild(rain);
+      const drops = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.8 }));
+
+      let lastReported = pos.x;
+      app.ticker.add((t) => {
+        const dt = t.deltaMS / 1000;
+        // movement
+        if (target) {
+          const dx = target.x - pos.x;
+          const dy = target.y - pos.y;
+          const dist = Math.hypot(dx, dy);
+          const step = SPEED * dt;
+          if (dist <= step) {
+            pos.x = target.x;
+            pos.y = target.y;
+            target = null;
+            const fn = onArrive;
+            onArrive = null;
+            fn?.();
+          } else {
+            pos.x += (dx / dist) * step;
+            pos.y += (dy / dist) * step * 0.6;
+            if (Math.abs(dx) > 2) facing = dx > 0 ? 1 : -1;
+          }
+        }
+        juno.anim = target ? 'walk' : callbacks.current?.talkingSpeaker() === 'juno' ? 'talk' : 'idle';
+        juno.update(dt);
+        const s = BASE_SCALE * depth(pos.y);
+        juno.root.scale.set(s * facing, s);
+        juno.root.position.set(pos.x, pos.y - juno.def.feet * s);
+        juno.root.zIndex = pos.y + 1;
+
+        const speaking = callbacks.current?.talkingSpeaker();
+        for (const n of npcs) {
+          n.puppet.anim = speaking === n.id ? 'talk' : 'idle';
+          n.puppet.update(dt);
+        }
+
+        // camera: fit height, follow the player horizontally
+        const scale = app.screen.height / VH;
+        const viewW = app.screen.width / scale;
+        const camX = W <= viewW ? (W - viewW) / 2 : Math.max(0, Math.min(W - viewW, pos.x - viewW / 2));
+        viewport.scale.set(scale);
+        world.x = -camX;
+        far.x = -camX * 0.2 - 200;
+        mid.x = -camX * 0.5 - 200;
+
+        // rain
+        rain.clear();
+        const sw = app.screen.width;
+        const sh = app.screen.height;
+        for (const d of drops) {
+          d.y += d.v * dt * 1.4;
+          d.x -= dt * 0.08;
+          if (d.y > 1) {
+            d.y = -0.05;
+            d.x = Math.random() * 1.1;
+          }
+          if (d.x < -0.05) d.x = 1.05;
+          rain.moveTo(d.x * sw, d.y * sh).lineTo(d.x * sw - 4, d.y * sh + 18 * d.v);
+        }
+        rain.stroke({ width: 1.2, color: '#9fdcff', alpha: 0.28 });
+
+        if (Math.abs(pos.x - lastReported) > 40 && !target) {
+          lastReported = pos.x;
+          callbacks.current?.onMoved(Math.round(pos.x));
+        }
+      });
+    })();
+
+    return () => {
+      disposed = true;
+      if (ready) app.destroy(true, { children: true });
+    };
+    // Rebuild only when the scene changes; startX is read once on entry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene.id]);
+
+  return <div className="scene-host" ref={host} />;
+}

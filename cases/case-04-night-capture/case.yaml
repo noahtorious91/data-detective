@@ -1,0 +1,8 @@
+# Planned: not playable yet. Shown locked on the case select screen.
+id: case-04-night-capture
+number: 4
+title: Night Capture
+tier: Inspector
+status: planned
+skills_summary: "Python ingest; dbt sources, staging, ref and tests"
+prerequisites: [case-03-dead-time]

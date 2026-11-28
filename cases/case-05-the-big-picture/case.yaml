@@ -1,0 +1,8 @@
+# Planned: not playable yet. Shown locked on the case select screen.
+id: case-05-the-big-picture
+number: 5
+title: The Big Picture
+tier: Chief
+status: planned
+skills_summary: "star schema; surrogate keys; conformed dimensions; snapshots"
+prerequisites: [case-04-night-capture]

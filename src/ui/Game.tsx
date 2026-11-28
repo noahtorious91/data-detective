@@ -1,0 +1,148 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { WORLD } from '../engine/content';
+import { activeObjectives, grade } from '../engine/progress';
+import { useGame } from '../engine/store';
+import type { Hotspot } from '../engine/types';
+import { SceneView, type SceneCallbacks } from '../scene/SceneView';
+import { DeckTerminal } from '../deck/Terminal';
+import { Workbench } from '../deck/Workbench';
+import { CaseFile } from './CaseFile';
+import { EvidenceBoard } from './EvidenceBoard';
+import { MapView } from './MapView';
+import { Captions, Cutscene, DialogueBox, VerbMenu } from './Overlays';
+
+const IDLE_NUDGE_MS = 90_000;
+
+export function Game() {
+  const c = useGame((s) => s.caseBundle())!;
+  const sceneId = useGame((s) => s.save.current?.sceneId ?? null);
+  const startX = useGame((s) => s.save.current?.playerX ?? null);
+  const deckOpen = useGame((s) => s.deckOpen);
+  const deckTab = useGame((s) => s.deckTab);
+  const setDeck = useGame((s) => s.setDeck);
+  const travelling = useGame((s) => s.travelling);
+  const [menu, setMenu] = useState<{ h: Hotspot; at: { x: number; y: number } } | null>(null);
+  const scene = sceneId ? c.scenes[sceneId] : null;
+
+  const callbacks = useRef<SceneCallbacks>(null as unknown as SceneCallbacks);
+  callbacks.current = useMemo<SceneCallbacks>(
+    () => ({
+      onHotspot: (h, at) => setMenu({ h, at }),
+      onExit: (h) => useGame.getState().interact(h, 'use'),
+      onBackground: () => setMenu(null),
+      onMoved: (x) => useGame.getState().setPlayerX(x),
+      hasSelectedItem: () => useGame.getState().selectedItem !== null,
+      onUseItem: (h) => useGame.getState().useSelectedItemOn(h),
+      talkingSpeaker: () => {
+        const s = useGame.getState();
+        if (!s.dialogue) return null;
+        return s.caseBundle()?.dialogues[s.dialogue.id]?.nodes[s.dialogue.node]?.speaker ?? null;
+      },
+    }),
+    [],
+  );
+
+  useEffect(() => setMenu(null), [sceneId]);
+
+  // Idle nudge: after ~90s without activity on an open objective, Juno thinks out loud.
+  useEffect(() => {
+    const t = setInterval(() => {
+      const s = useGame.getState();
+      const p = s.progress();
+      const cb = s.caseBundle();
+      if (!p || !cb || s.dialogue || s.cutscene || s.captions.length) return;
+      if (Date.now() - s.lastActivity < IDLE_NUDGE_MS) return;
+      const o = activeObjectives(cb, p).find((x) => !x.optional);
+      if (o) s.say(cb.hints[o.id]?.nudge ?? o.prompt, undefined, 'Nudge');
+      s.touch();
+    }, 5000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Keyboard: backtick toggles the deck.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '`' && !(e.target instanceof HTMLTextAreaElement)) {
+        e.preventDefault();
+        setDeck(!useGame.getState().deckOpen);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setDeck]);
+
+  const travelName = travelling ? WORLD.locations.find((l) => l.id === travelling)?.name : null;
+
+  return (
+    <div className={`game ${deckOpen ? 'deck-open' : ''}`} onClick={() => useGame.getState().touch()}>
+      <main className="stage">
+        <div className="viewport">
+          {scene ? <SceneView key={scene.id} scene={scene} startX={startX} callbacks={callbacks} /> : <MapView />}
+          {scene && <div className="scene-name">{scene.name}</div>}
+          {menu && <VerbMenu hotspot={menu.h} at={menu.at} onClose={() => setMenu(null)} />}
+          <Captions />
+          <DialogueBox />
+          {travelName && (
+            <div className="travel">
+              <p>Taking the line to {travelName}…</p>
+            </div>
+          )}
+        </div>
+        <section className={`deck ${deckOpen ? 'open' : ''}`} aria-hidden={!deckOpen}>
+          <nav className="deck-tabs">
+            <span className="deck-brand">CYBERDECK</span>
+            <button className={deckTab === 'terminal' ? 'active' : ''} onClick={() => setDeck(true, 'terminal')}>
+              Terminal
+            </button>
+            <button className={deckTab === 'sql' ? 'active' : ''} onClick={() => setDeck(true, 'sql')}>
+              SQL workbench
+            </button>
+            <button className="close" onClick={() => setDeck(false)}>
+              ▾ close
+            </button>
+          </nav>
+          <div className="deck-body">
+            <div className={`deck-pane ${deckTab === 'terminal' ? '' : 'hidden'}`}>
+              <DeckTerminal visible={deckOpen && deckTab === 'terminal'} />
+            </div>
+            <div className={`deck-pane ${deckTab === 'sql' ? '' : 'hidden'}`}>
+              {deckOpen && deckTab === 'sql' && <Workbench visible />}
+            </div>
+          </div>
+        </section>
+      </main>
+      <CaseFile />
+      <EvidenceBoard />
+      <Cutscene />
+    </div>
+  );
+}
+
+export function CaseComplete() {
+  const c = useGame((s) => s.caseBundle());
+  const p = useGame((s) => s.save.current);
+  const quit = useGame((s) => s.quitToSelect);
+  if (!c || !p) return null;
+  const optional = c.objectives.filter((o) => o.optional);
+  return (
+    <div className="complete">
+      <h1>Case closed</h1>
+      <h2>{c.meta.title}</h2>
+      <div className="grade-big">{grade(c, p)}</div>
+      <ul>
+        <li>Objectives: {p.done.length} / {c.objectives.length}</li>
+        <li>Side jobs: {optional.filter((o) => p.done.includes(o.id)).length} / {optional.length}</li>
+        <li>Tully's tips used: {p.tipsUsed} · Solutions used: {p.solutionsUsed}</li>
+      </ul>
+      <section className="debrief">
+        <h3>Debrief</h3>
+        <p>
+          You filtered rows with <code>WHERE</code>, matched patterns with <code>LIKE</code>, sorted with <code>ORDER BY</code>, cut to the
+          answer with <code>LIMIT</code>, and summarised with <code>COUNT</code>, <code>GROUP BY</code> and <code>DISTINCT</code>. Every
+          answer was a question asked of a table. Next case, the tables start talking to each other: joins.
+        </p>
+      </section>
+      <button className="btn primary" onClick={quit}>Back to case select</button>
+    </div>
+  );
+}

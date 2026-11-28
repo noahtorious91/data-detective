@@ -1,0 +1,40 @@
+id: tully
+speaker: tully
+entries:
+  - when: [{has_item: dead_drop_chip}]
+    node: idle
+  - when: [{flag_set: tully_errand}]
+    node: errand_reminder
+  - node: hello
+nodes:
+  hello:
+    speaker: tully
+    line: "Kid. You've got the look of somebody with a question and no money. ST-09, is it? I sell maps. Sort of."
+    choices:
+      - text: "(Spend a favour) Just give me the map."
+        when: [{favours_at_least: 1}]
+        next: paid
+        effects: [{add_favour: -1}, {give_item: dead_drop_chip}, {start_objective: dl_stations}]
+      - text: "What do you want for it?"
+        next: errand
+      - text: "Who's Wren been running for?"
+        when: [{flag_set: pressed_dex}]
+        next: halcyon
+  halcyon:
+    speaker: tully
+    line: "Halcyon. Big money, late hours, Dockside. Couriers who ask questions stop getting runs. Couriers who don't... stop coming back."
+    effects: [{add_clue_to_board: halcyon_private_runs}]
+    next: hello
+  paid:
+    speaker: tully
+    line: "Pleasure doing business. The chip's a dead drop. Plug it into your deck and `scan`."
+  errand:
+    speaker: tully
+    line: "Tell me which dish sells best. The register's on the counter, orders.csv. Do it right and the chip's yours, and I'll owe you one."
+    effects: [{set_flag: tully_errand}, {start_objective: side_tully_orders}]
+  errand_reminder:
+    speaker: tully
+    line: "The register, kid. Which dish sells the most? Group 'em up and count."
+  idle:
+    speaker: tully
+    line: "Eat something. You look like a query that never returns."

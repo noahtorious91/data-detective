@@ -1,0 +1,8 @@
+# Planned: not playable yet. Shown locked on the case select screen.
+id: case-03-dead-time
+number: 3
+title: Dead Time
+tier: Senior Detective
+status: planned
+skills_summary: "messy timestamps; NULL handling; window functions"
+prerequisites: [case-02-ghost-on-the-payroll]

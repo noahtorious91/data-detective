@@ -1,0 +1,9 @@
+id: finale
+shots:
+  - {speaker: juno, line: "H. Vale. Halcyon. Pier 4, Bay 9. Five minutes after her last tap."}
+  - narration: "The deck buzzes. An encrypted message, no sender."
+  - {speaker: wren, line: "Stop looking. They'll see you."}
+  - {speaker: juno, line: "Too late, Wren. I already saw them."}
+  - narration: "CASE CLOSED: The Last Stop. Case 2, Ghost on the Payroll, is now open."
+on_end:
+  - complete_case: true

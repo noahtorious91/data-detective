@@ -1,0 +1,199 @@
+// Shapes of the case YAML files. See docs/CASE_FORMAT.md.
+
+export type Condition =
+  | { has_item: string }
+  | { objective_done: string }
+  | { flag_set: string }
+  | { choice_made: string }
+  | { favours_at_least: number }
+  | { not: Condition };
+
+export type Effect =
+  | { give_item: string }
+  | { remove_item: string }
+  | { set_flag: string }
+  | { unlock_location: string }
+  | { unlock_machine: string }
+  | { add_favour: number }
+  | { play_cutscene: string }
+  | { start_objective: string }
+  | { add_clue_to_board: string }
+  | { play_dialogue: string | { id: string; node: string } }
+  | { say: string }
+  | { add_note: { path: string; content: string } }
+  | { complete_case: boolean };
+
+/** One entry in a hotspot verb list. The first entry whose `when` holds runs. */
+export interface Action {
+  when?: Condition[];
+  say?: string;
+  effects?: Effect[];
+}
+
+export type Verb = 'look' | 'talk' | 'use' | 'pickup';
+
+export interface Hotspot {
+  id: string;
+  name: string;
+  kind: 'object' | 'npc' | 'exit';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  target?: string;
+  rig?: string;
+  look?: Action[];
+  talk?: Action[];
+  use?: Action[];
+  pickup?: Action[];
+  use_item?: Record<string, Action[]>;
+  when_blocked?: Action[];
+}
+
+export interface SceneDef {
+  id: string;
+  name: string;
+  location: string;
+  width: number;
+  palette: { sky: string; far: string; mid: string; floor: string; accent: string };
+  walkable: { x_min: number; x_max: number; y_min: number; y_max: number };
+  spawn: { x: number; y: number };
+  machines?: string[];
+  on_enter?: Action[];
+  hotspots: Hotspot[];
+}
+
+export interface DialogueNode {
+  speaker: string;
+  line: string;
+  next?: string;
+  effects?: Effect[];
+  choices?: { text: string; next?: string; when?: Condition[]; effects?: Effect[]; id?: string }[];
+}
+
+export interface DialogueDef {
+  id: string;
+  speaker: string;
+  entries: { when?: Condition[]; node: string }[];
+  nodes: Record<string, DialogueNode>;
+}
+
+export interface CutsceneShot {
+  narration?: string;
+  speaker?: string;
+  line?: string;
+}
+
+export interface CutsceneDef {
+  id: string;
+  shots: CutsceneShot[];
+  on_end?: Effect[];
+}
+
+export interface ItemDef {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+}
+
+export interface MachineFile {
+  path: string;
+  data?: string;
+  content?: string;
+}
+
+export interface MachineDef {
+  host: string;
+  scene: string;
+  when?: Condition[];
+  passcode?: string;
+  banner?: string;
+  files: MachineFile[];
+}
+
+export type Check =
+  | { type: 'command_run'; pattern: string }
+  | { type: 'file_exists'; paths: string[] }
+  | {
+      type: 'result_match';
+      solution: string;
+      key_columns?: string[];
+      ordered?: boolean;
+      first_row_only?: boolean;
+      row_count?: number;
+      requires_columns?: string[];
+    }
+  | {
+      type: 'deduction';
+      questions: { prompt: string; options: string[]; answer: string }[];
+      wrong_line?: string;
+    };
+
+export interface ObjectiveDef {
+  id: string;
+  title: string;
+  prompt: string;
+  skill?: string;
+  optional?: boolean;
+  check: Check;
+  rewards?: Effect[];
+}
+
+export interface ClueDef {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export interface HintDef {
+  nudge: string;
+  concept: string;
+  tip: string;
+  solution: string;
+}
+
+export interface CaseMeta {
+  id: string;
+  number: number;
+  title: string;
+  tier: string;
+  status: 'playable' | 'planned';
+  skills_summary?: string;
+  summary?: string;
+  prerequisites?: string[];
+  unlocks?: string[];
+  intro_cutscene?: string;
+  outro_cutscene?: string;
+  starting_scene?: string;
+  starting_favours?: number;
+  locations?: { id: string; scene: string; unlocked?: boolean }[];
+  deck_files?: { path: string; content: string }[];
+}
+
+export interface CaseBundle {
+  meta: CaseMeta;
+  scenes: Record<string, SceneDef>;
+  dialogues: Record<string, DialogueDef>;
+  cutscenes: Record<string, CutsceneDef>;
+  items: Record<string, ItemDef>;
+  machines: Record<string, MachineDef>;
+  objectives: ObjectiveDef[];
+  clues: Record<string, ClueDef>;
+  hints: Record<string, HintDef>;
+  /** data file name -> served asset URL */
+  dataUrls: Record<string, string>;
+}
+
+export interface WorldLocation {
+  id: string;
+  name: string;
+  district: string;
+  x: number;
+  y: number;
+}
+
+export interface CastMember {
+  name: string;
+  color: string;
+}

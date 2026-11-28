@@ -1,0 +1,15 @@
+# Speaker ids used by dialogue and cutscenes. Colours follow the art bible accents.
+cast:
+  juno: {name: Juno Kade, color: "#22e4ff"}
+  mags: {name: Mags Okafor, color: "#ffb347"}
+  wren: {name: Wren Sato, color: "#ff2bd6"}
+  tully: {name: Tully, color: "#ffc76b"}
+  p7: {name: Unit P-7, color: "#5ff2ff"}
+  dex: {name: Dex Morrow, color: "#9fe870"}
+  rosa: {name: Rosa Ibarra, color: "#d9534f"}
+  ansel: {name: Ansel Pike, color: "#a8e6a1"}
+  sol: {name: Old Sol, color: "#c9a227"}
+  mira: {name: Mira Quell, color: "#a78bfa"}
+  selene: {name: Selene Hart, color: "#f5f7ff"}
+  adeyemi: {name: DA Adeyemi, color: "#3b5bdb"}
+  narrator: {name: "", color: "#9aa4c7"}

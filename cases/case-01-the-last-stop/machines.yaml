@@ -1,0 +1,40 @@
+# Emulated computers. `scan` lists machines in the current scene whose conditions hold.
+# A file with `data:` serves that CSV from this case's data/ folder.
+machines:
+  - host: dispatch-01
+    scene: depot
+    banner: "COURIER ROW DISPATCH // authorised staff only (Mags said you're staff now)"
+    files:
+      - {path: deliveries.csv, data: deliveries.csv}
+      - {path: couriers.csv, data: couriers.csv}
+      - path: motd.txt
+        content: "Rain bonus is OFF. Stop asking. -M"
+  - host: maint-panel
+    scene: station
+    banner: "TRANSIT MAINTENANCE PANEL // turnstile diagnostics"
+    files:
+      - {path: kiosk_status.csv, data: kiosk_status.csv}
+  - host: kiosk-04
+    scene: station
+    passcode: P7-0451
+    banner: "TICKET KIOSK 04 // maintenance shell"
+    files:
+      - {path: transit_taps.csv, data: transit_taps.csv}
+  - host: tully-register
+    scene: noodle_bar
+    when: [{flag_set: tully_errand}]
+    banner: "TULLY'S // the register. Don't touch the tip jar."
+    files:
+      - {path: orders.csv, data: orders.csv}
+  - host: chip-dd
+    scene: "*"
+    when: [{has_item: dead_drop_chip}]
+    banner: "DEAD DROP // compliments of Tully. You owe him."
+    files:
+      - {path: stations.csv, data: stations.csv}
+  - host: usb-drive
+    scene: warehouse
+    when: [{has_item: usb_drive}]
+    banner: "UNLABELLED VOLUME // last write 2026-11-25 00:03"
+    files:
+      - {path: drop_log.csv, data: drop_log.csv}

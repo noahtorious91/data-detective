@@ -1,0 +1,8 @@
+# Planned: not playable yet. Shown locked on the case select screen.
+id: case-06-live-wire
+number: 6
+title: Live Wire
+tier: Commissioner
+status: planned
+skills_summary: "incremental models; Data Vault; bridges; snapshot facts; One Big Table"
+prerequisites: [case-05-the-big-picture]

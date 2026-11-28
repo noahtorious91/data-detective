@@ -1,0 +1,78 @@
+# Four tiers per objective: nudge (free), concept (free), tip (1 favour), solution (2 favours).
+# Objectives without an entry fall back to their own prompt as the nudge.
+hints:
+  q_preview:
+    nudge: "Just look at the table first. Ten rows is plenty."
+    concept: "SELECT * picks every column; LIMIT n stops after n rows. e.g. SELECT * FROM cats LIMIT 3"
+    tip: "SELECT * FROM ______ LIMIT __"
+    solution: "SELECT * FROM deliveries LIMIT 10"
+  q_wren_deliveries:
+    nudge: "Her courier ID is on the badge photo. C-1182."
+    concept: "WHERE keeps only rows that match a condition. Text goes in single quotes: WHERE colour = 'red'"
+    tip: "SELECT * FROM deliveries WHERE courier_id = '______'"
+    solution: "SELECT * FROM deliveries WHERE courier_id = 'C-1182'"
+  q_last_delivery:
+    nudge: "Her deliveries, newest first, and only the top one."
+    concept: "ORDER BY col DESC sorts biggest/latest first. LIMIT 1 keeps one row."
+    tip: "SELECT * FROM deliveries WHERE courier_id = 'C-1182' ORDER BY ______ DESC LIMIT _"
+    solution: "SELECT * FROM deliveries WHERE courier_id = 'C-1182' ORDER BY dropoff_time DESC LIMIT 1"
+  side_dex:
+    nudge: "Two conditions: Dex's courier ID and the recipient."
+    concept: "Combine conditions with AND: WHERE a = 1 AND b = 'x'"
+    tip: "... WHERE courier_id = 'C-0457' AND recipient = '______'"
+    solution: "SELECT * FROM deliveries WHERE courier_id = 'C-0457' AND recipient = 'Kessler Optics'"
+  q_card_like:
+    nudge: "I only have the last four digits. I need a pattern, not an exact match."
+    concept: "LIKE matches patterns. % means 'anything'. '%cat' ends with cat; 'cat%' starts with it."
+    tip: "SELECT * FROM couriers WHERE transit_card_id LIKE '%____'"
+    solution: "SELECT * FROM couriers WHERE transit_card_id LIKE '%7731'"
+  q_card_active:
+    nudge: "One of those two couriers is retired. Wren isn't."
+    concept: "Add another condition with AND."
+    tip: "... LIKE '%7731' AND status = '______'"
+    solution: "SELECT * FROM couriers WHERE transit_card_id LIKE '%7731' AND status = 'active'"
+  q_broken_count:
+    nudge: "P-7 wants a number, not a list."
+    concept: "COUNT(*) counts rows. Put WHERE before it to count only some. e.g. SELECT COUNT(*) FROM cats WHERE fluffy = true"
+    tip: "SELECT COUNT(*) FROM kiosk_status WHERE status = '______'"
+    solution: "SELECT COUNT(*) FROM kiosk_status WHERE status = 'broken'"
+  q_first_broken:
+    nudge: "Only broken ones. Earliest report first. Careful: 'degraded' isn't 'broken'."
+    concept: "ORDER BY with no DESC sorts oldest first. Filter with WHERE before you sort."
+    tip: "SELECT * FROM kiosk_status WHERE status = 'broken' ORDER BY ______ LIMIT 1"
+    solution: "SELECT * FROM kiosk_status WHERE status = 'broken' ORDER BY reported_at LIMIT 1"
+  q_wren_taps:
+    nudge: "Filter the taps by her card. It's in notes/wren_card.txt."
+    concept: "WHERE column = 'value'."
+    tip: "SELECT * FROM transit_taps WHERE card_id = '______'"
+    solution: "SELECT * FROM transit_taps WHERE card_id = 'TC-40027731'"
+  q_last_tap:
+    nudge: "Same trick as her last delivery."
+    concept: "ORDER BY time DESC LIMIT 1 gives the latest row."
+    tip: "SELECT * FROM transit_taps WHERE card_id = 'TC-40027731' ORDER BY ______ DESC LIMIT 1"
+    solution: "SELECT * FROM transit_taps WHERE card_id = 'TC-40027731' ORDER BY tap_time DESC LIMIT 1"
+  side_tully_orders:
+    nudge: "One row per dish, with a count, biggest first."
+    concept: "GROUP BY col makes one row per value; COUNT(*) counts each group. e.g. SELECT colour, COUNT(*) FROM cats GROUP BY colour"
+    tip: "SELECT dish, COUNT(*) AS n FROM orders GROUP BY ____ ORDER BY n DESC LIMIT 1"
+    solution: "SELECT dish, COUNT(*) AS orders FROM orders GROUP BY dish ORDER BY orders DESC LIMIT 1"
+  q_st09:
+    nudge: "Look the code up in the stations table."
+    concept: "WHERE station_code = '...'"
+    tip: "SELECT * FROM stations WHERE station_code = '_____'"
+    solution: "SELECT * FROM stations WHERE station_code = 'ST-09'"
+  q_pattern:
+    nudge: "Her taps, grouped by station, counted."
+    concept: "WHERE filters rows first, then GROUP BY groups what's left."
+    tip: "SELECT station_code, COUNT(*) FROM transit_taps WHERE card_id = 'TC-40027731' GROUP BY ____________"
+    solution: "SELECT station_code, COUNT(*) AS taps FROM transit_taps WHERE card_id = 'TC-40027731' GROUP BY station_code"
+  q_distinct:
+    nudge: "Each station once, no repeats."
+    concept: "SELECT DISTINCT col returns each value once."
+    tip: "SELECT DISTINCT ____________ FROM transit_taps WHERE card_id = 'TC-40027731'"
+    solution: "SELECT DISTINCT station_code FROM transit_taps WHERE card_id = 'TC-40027731'"
+  q_final_drop:
+    nudge: "Drops at or after 23:47 on the 24th. The earliest one."
+    concept: "Compare timestamps like numbers: WHERE t >= TIMESTAMP '2026-01-01 00:00:00'. Then ORDER BY t LIMIT 1."
+    tip: "SELECT * FROM drop_log WHERE drop_time >= TIMESTAMP '2026-11-24 23:47:00' ORDER BY _________ LIMIT 1"
+    solution: "SELECT * FROM drop_log WHERE drop_time >= TIMESTAMP '2026-11-24 23:47:00' ORDER BY drop_time LIMIT 1"

@@ -1,0 +1,68 @@
+id: station
+name: Central transit station
+location: station
+width: 2400
+palette: {sky: "#06101f", far: "#0f2238", mid: "#16304a", floor: "#0f1720", accent: "#22e4ff"}
+walkable: {x_min: 80, x_max: 2320, y_min: 800, y_max: 990}
+spawn: {x: 160, y: 900}
+machines: [maint-panel, kiosk-04]
+hotspots:
+  - id: p7
+    name: Unit P-7
+    kind: npc
+    x: 560
+    y: 700
+    w: 150
+    h: 240
+    talk:
+      - effects: [{play_dialogue: p7}]
+    look:
+      - say: "A squat maintenance bot. Its screen face flickers between :( and :|"
+  - id: maint_panel
+    name: Maintenance panel
+    kind: object
+    x: 860
+    y: 480
+    w: 180
+    h: 260
+    look:
+      - say: "maint-panel. Turnstile diagnostics. Deck, `scan`, `connect maint-panel`."
+  - id: kiosk
+    name: Ticket kiosk 04
+    kind: object
+    x: 1260
+    y: 460
+    w: 200
+    h: 340
+    look:
+      - say: "kiosk-04. Its maintenance shell wants a passcode."
+    use:
+      - when: [{not: {has_item: passcode}}]
+        say: "It wants a passcode. P-7 looks like it knows one."
+      - say: "`connect kiosk-04` and give it P-7's passcode."
+  - id: turnstiles
+    name: Turnstiles
+    kind: object
+    x: 1620
+    y: 600
+    w: 420
+    h: 220
+    look:
+      - say: "Half of them are flashing red. Commuters vault the dead ones like it's a sport."
+  - id: commuter
+    name: Commuter
+    kind: npc
+    x: 2100
+    y: 620
+    w: 120
+    h: 320
+    talk:
+      - say: "\"Don't look at me. I'm late. I've been late since 2019.\""
+  - id: to_map
+    name: Street
+    kind: exit
+    target: map
+    x: 20
+    y: 420
+    w: 110
+    h: 400

@@ -1,0 +1,47 @@
+id: case-01-the-last-stop
+number: 1
+title: The Last Stop
+tier: Rookie
+status: playable
+seed: 1182
+skills: [SELECT, WHERE, ORDER BY, LIMIT, DISTINCT, COUNT, GROUP BY, LIKE]
+skills_summary: "SELECT, WHERE, ORDER BY, LIMIT, DISTINCT, COUNT and GROUP BY on CSVs"
+prerequisites: []
+unlocks: [case-02-ghost-on-the-payroll]
+summary: >
+  A courier named Wren Sato has missed two shifts and her tracker went dark.
+  Her dispatcher, Mags Okafor, can't get the cops to care. You can.
+intro_cutscene: intro
+outro_cutscene: finale
+starting_scene: office
+# Map locations this case uses, and the scene each one opens on.
+locations:
+  - {id: office, scene: office, unlocked: true}
+  - {id: depot, scene: depot}
+  - {id: station, scene: station}
+  - {id: noodle_bar, scene: noodle_bar}
+  - {id: warehouse, scene: warehouse}
+starting_favours: 1
+# Files on the deck when the case starts. Paths are relative to ~ (/home/juno).
+deck_files:
+  - path: notes/welcome.txt
+    content: |
+      DECK OS 0.9 // property of J. KADE // if found, keep it, I can't pay you
+
+      Every case leaves a trail. Every trail is a table.
+
+        ls            list files here
+        cd <dir>      move into a folder (cd .. to go back)
+        cat <file>    print a file
+        head <file>   first ten lines of a file
+        scan          find machines nearby
+        sql           open the query workbench
+        hint          ask for help
+
+      Files you download land in ~/data. Every CSV in ~/data is a SQL table.
+  - path: notes/rent.txt
+    content: |
+      RENT: 3 months behind.
+      Landlord says "one more month". Landlord said that last month.
+  - path: data/.keep
+    content: ""

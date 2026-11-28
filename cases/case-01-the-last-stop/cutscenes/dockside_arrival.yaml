@@ -1,0 +1,5 @@
+id: dockside_arrival
+shots:
+  - narration: "Dockside. Fog off the water, cranes like sleeping animals."
+  - {speaker: juno, line: "ST-09. Five late nights in one week. What were you doing down here, Wren?"}
+  - narration: "A shutter hangs half open. Somewhere, a sign flickers HALCYON, then gives up."

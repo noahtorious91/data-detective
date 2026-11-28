@@ -1,0 +1,85 @@
+id: depot
+name: Courier depot
+location: depot
+width: 2400
+palette: {sky: "#0a0d24", far: "#1a1440", mid: "#2a1a52", floor: "#16121f", accent: "#ffb347"}
+walkable: {x_min: 80, x_max: 2320, y_min: 800, y_max: 990}
+spawn: {x: 160, y: 900}
+machines: [dispatch-01]
+hotspots:
+  - id: mags
+    name: Mags Okafor
+    kind: npc
+    x: 440
+    y: 560
+    w: 140
+    h: 380
+    talk:
+      - effects: [{play_dialogue: mags}]
+    look:
+      - say: "Headset, sleeves rolled up, a clipboard tablet she's gripping like a weapon. She hasn't slept."
+  - id: dispatch_terminal
+    name: Dispatch terminal
+    kind: object
+    x: 760
+    y: 560
+    w: 220
+    h: 240
+    look:
+      - say: "dispatch-01. If I open the deck here, `scan` should find it."
+    use:
+      - when: [{not: {flag_set: mags_access}}]
+        say: "Locked. Mags has the access. Talk to her first."
+      - say: "Open the deck, run `scan`, then `connect dispatch-01`."
+  - id: wren_desk
+    name: "Wren's desk"
+    kind: object
+    x: 1180
+    y: 660
+    w: 260
+    h: 150
+    look:
+      - say: "Tidy. Too tidy. A helmet hook, a sticker from a noodle bar, and a key on a tag."
+    pickup:
+      - when: [{not: {has_item: locker_key}}, {not: {flag_set: locker_opened}}]
+        say: "A locker key, tag 14. Wren won't mind. Wren isn't here to mind."
+        effects: [{give_item: locker_key}]
+      - say: "Nothing else worth taking."
+  - id: bulletin
+    name: Bulletin board
+    kind: object
+    x: 1520
+    y: 320
+    w: 240
+    h: 200
+    look:
+      - say: "Shift rota. Wren's name is on every late run this week. Somebody's been crossing it out in red."
+  - id: dex
+    name: Dex
+    kind: npc
+    x: 1880
+    y: 600
+    w: 130
+    h: 340
+    talk:
+      - effects: [{play_dialogue: dex}]
+    look:
+      - say: "A courier on break, vibrating with caffeine and something else. Guilt, maybe."
+  - id: to_lockers
+    name: Lockers
+    kind: exit
+    target: lockers
+    x: 2200
+    y: 420
+    w: 160
+    h: 400
+    look:
+      - say: "The locker room. Smells like wet jackets."
+  - id: to_map
+    name: Street
+    kind: exit
+    target: map
+    x: 20
+    y: 420
+    w: 110
+    h: 400

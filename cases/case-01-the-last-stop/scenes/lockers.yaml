@@ -1,0 +1,48 @@
+id: lockers
+name: Depot lockers
+location: depot
+width: 1920
+palette: {sky: "#090c1c", far: "#151a33", mid: "#202848", floor: "#12131c", accent: "#ff2bd6"}
+walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
+spawn: {x: 180, y: 900}
+hotspots:
+  - id: locker_14
+    name: Locker 14
+    kind: object
+    x: 860
+    y: 360
+    w: 150
+    h: 440
+    look:
+      - when: [{flag_set: locker_opened}]
+        say: "Empty now, apart from a smell of rain."
+      - say: "Locker 14. Wren's, if the tag on her key means anything."
+    use:
+      - when: [{not: {has_item: locker_key}}, {not: {flag_set: locker_opened}}]
+        say: "Locked. There's a key around here somewhere. Wren's desk, maybe."
+    use_item:
+      locker_key:
+        - say: "Click. Inside: half a transit card ending ...7731, and a sticker from Tully's noodle bar."
+          effects:
+            - {remove_item: locker_key}
+            - {give_item: card_stub}
+            - {set_flag: locker_opened}
+            - {add_clue_to_board: card_stub_7731}
+            - {start_objective: q_card_like}
+  - id: other_lockers
+    name: Other lockers
+    kind: object
+    x: 420
+    y: 360
+    w: 360
+    h: 440
+    look:
+      - say: "Dented, stickered, padlocked. None of them are Wren's."
+  - id: back
+    name: Depot floor
+    kind: exit
+    target: depot
+    x: 20
+    y: 420
+    w: 110
+    h: 400

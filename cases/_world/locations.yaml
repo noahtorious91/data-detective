@@ -1,0 +1,21 @@
+# Lumen Bay: one persistent city map shared by every case.
+# x/y are percentages on the overhead map. Later cases model this file as dim_location.
+city: Lumen Bay
+districts:
+  - {id: old_quarter, name: Old Quarter}
+  - {id: courier_row, name: Courier Row}
+  - {id: central, name: Central}
+  - {id: market_steps, name: Market Steps}
+  - {id: dockside, name: Dockside}
+  - {id: uptown, name: Uptown}
+  - {id: precinct_9, name: Precinct 9}
+  - {id: undercity, name: The Undercity}
+locations:
+  - {id: office, name: "Juno's office", district: old_quarter, x: 22, y: 30}
+  - {id: depot, name: Courier depot, district: courier_row, x: 44, y: 22}
+  - {id: station, name: Transit station, district: central, x: 52, y: 50}
+  - {id: noodle_bar, name: "Tully's noodle bar", district: market_steps, x: 30, y: 66}
+  - {id: warehouse, name: Halcyon warehouse, district: dockside, x: 78, y: 76}
+  - {id: spire, name: Halcyon Spire, district: uptown, x: 74, y: 18}
+  - {id: precinct, name: Precinct 9 records, district: precinct_9, x: 62, y: 34}
+  - {id: server_farm, name: Undercity server farm, district: undercity, x: 50, y: 88}

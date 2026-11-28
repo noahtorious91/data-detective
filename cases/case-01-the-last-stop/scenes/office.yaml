@@ -1,0 +1,58 @@
+id: office
+name: "Juno's office"
+location: office
+width: 1920
+palette: {sky: "#070b1f", far: "#121a3d", mid: "#1b2353", floor: "#141026", accent: "#22e4ff"}
+walkable: {x_min: 120, x_max: 1800, y_min: 800, y_max: 990}
+spawn: {x: 600, y: 900}
+on_enter:
+  - when: [{not: {flag_set: seen_intro}}]
+    effects: [{set_flag: seen_intro}, {play_cutscene: intro}]
+hotspots:
+  - id: desk
+    name: Desk
+    kind: object
+    x: 760
+    y: 640
+    w: 320
+    h: 170
+    look:
+      - say: "Takeout boxes, three unpaid invoices, and my cyberdeck. Two of those are mine."
+    pickup:
+      - when: [{not: {flag_set: has_deck}}]
+        say: "The deck hums awake on my forearm. Old, battered, mine. Press the DECK button any time."
+        effects: [{set_flag: has_deck}, {start_objective: t_ls}]
+      - say: "Already wearing it."
+    use:
+      - say: "I'd rather use the deck than the desk."
+  - id: corkboard
+    name: Corkboard
+    kind: object
+    x: 260
+    y: 300
+    w: 280
+    h: 220
+    look:
+      - say: "Old cases. A lost cat. A lost husband. Found the cat."
+  - id: window
+    name: Window
+    kind: object
+    x: 1240
+    y: 220
+    w: 380
+    h: 320
+    look:
+      - say: "Lumen Bay. Rain like static, neon like a fever. Everybody leaves a trail out there, and every trail is a table."
+  - id: door
+    name: Door to the street
+    kind: exit
+    target: map
+    x: 1660
+    y: 380
+    w: 170
+    h: 440
+    look:
+      - say: "The street. The city. The case."
+    when_blocked:
+      - when: [{not: {flag_set: has_deck}}]
+        say: "I'm not going out there without my deck. It's on the desk."

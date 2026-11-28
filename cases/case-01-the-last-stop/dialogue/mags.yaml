@@ -1,0 +1,66 @@
+id: mags
+speaker: mags
+entries:
+  - when: [{not: {flag_set: mags_access}}]
+    node: depot_hello
+  - when: [{not: {objective_done: q_last_delivery}}]
+    node: depot_reminder
+  - node: depot_idle
+nodes:
+  # Played from the intro cutscene in the office.
+  office_choices:
+    speaker: mags
+    line: "Two missed shifts. Tracker dark since the night of the twenty-fourth. Wren never misses a run."
+    choices:
+      - text: "Why not the cops?"
+        next: office_cops
+      - text: "What's in it for me?"
+        next: office_fee
+      - text: "Tell me about Wren."
+        next: office_wren
+      - text: "I'll take the case."
+        next: office_accept
+  office_cops:
+    speaker: mags
+    line: "Cops don't look for couriers. They look for reasons not to."
+    next: office_choices
+  office_fee:
+    speaker: mags
+    line: "Two months' rent. Up front, if you find her. I've seen your door, detective."
+    effects: [{set_flag: fee_agreed}]
+    next: office_choices
+  office_wren:
+    speaker: mags
+    line: "Fast. Careful. Never late, never lost. Lately she's been taking the late runs nobody wants."
+    next: office_choices
+  office_accept:
+    speaker: mags
+    line: "Here. Her badge photo. Her courier ID is on it. Come to the depot when you're ready, I'll open dispatch for you."
+    effects:
+      - {give_item: badge_photo}
+      - add_note:
+          path: notes/badge_photo.txt
+          content: |
+            BADGE PHOTO // COURIER ROW DISPATCH
+            Name:        Wren Sato
+            Courier ID:  C-1182
+            Clearance:   Late runs
+      - {unlock_location: depot}
+      - {add_clue_to_board: wren_courier_id}
+  depot_hello:
+    speaker: mags
+    line: "You came. dispatch-01 is open for you. Deliveries, couriers, all of it. Find her."
+    effects: [{set_flag: mags_access}, {start_objective: dl_dispatch}]
+    choices:
+      - text: "Did Wren have enemies?"
+        next: depot_enemies
+      - text: "I'm on it."
+  depot_enemies:
+    speaker: mags
+    line: "Wren had customers. Some nights that's the same thing."
+  depot_reminder:
+    speaker: mags
+    line: "Dispatch terminal's right there. Her ID is C-1182. What was her last run?"
+  depot_idle:
+    speaker: mags
+    line: "A drop with no name on it. That's not how I run this depot. Keep going."
