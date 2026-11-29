@@ -95,23 +95,30 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/ac_unit.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single ac unit prop, as seen in ac_unit (Dockside warehouse), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/barrels.png",
       "size": "fit to its hotspot box",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single barrels prop, as seen in barrels (Dockside warehouse), isolated on a transparent background, side-on, lit by neon rim light.",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single barrels prop, as seen in Barrels (Dockside warehouse), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {
       "kind": "prop",
       "path": "art/props/bench.png",
       "size": "fit to its hotspot box",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single bench prop, as seen in bench (Depot lockers), isolated on a transparent background, side-on, lit by neon rim light.",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single bench prop, as seen in Bench (Depot lockers), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {
       "kind": "prop",
       "path": "art/props/bikes.png",
       "size": "fit to its hotspot box",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single bikes prop, as seen in bikes (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single bikes prop, as seen in Bike rack (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {
@@ -130,6 +137,27 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/ceiling_fan.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single ceiling fan prop, as seen in ceiling_fan (Tully's noodle bar), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/coat_rack.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single coat rack prop, as seen in Coat rack (Depot lockers), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/cones.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single cones prop, as seen in cones (Central transit station), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/corkboard.png",
       "size": "fit to its hotspot box",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single corkboard prop, as seen in Corkboard (Juno's office), isolated on a transparent background, side-on, lit by neon rim light.",
@@ -139,7 +167,7 @@
       "kind": "prop",
       "path": "art/props/counter.png",
       "size": "fit to its hotspot box",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single counter prop, as seen in counter (Tully's noodle bar), isolated on a transparent background, side-on, lit by neon rim light.",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single counter prop, as seen in Counter (Tully's noodle bar), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {
@@ -151,9 +179,44 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/cubbies.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single cubbies prop, as seen in Mail cubbies (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/desk.png",
       "size": "fit to its hotspot box",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single desk prop, as seen in Wren's desk (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/extinguisher.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single extinguisher prop, as seen in extinguisher (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/filing_cabinet.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single filing cabinet prop, as seen in Filing cabinet (Juno's office), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/floodlight.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single floodlight prop, as seen in floodlight (Central transit station), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/fridge.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single fridge prop, as seen in Fridge (Tully's noodle bar), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {
@@ -172,6 +235,13 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/lifebuoy.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single lifebuoy prop, as seen in Lifebuoy (Dockside warehouse), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/locker.png",
       "size": "fit to its hotspot box",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single locker prop, as seen in Locker 14 (Depot lockers), isolated on a transparent background, side-on, lit by neon rim light.",
@@ -182,6 +252,13 @@
       "path": "art/props/lockers.png",
       "size": "fit to its hotspot box",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single lockers prop, as seen in Other lockers (Depot lockers), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/menu_board.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single menu board prop, as seen in Menu (Tully's noodle bar), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {
@@ -200,6 +277,13 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/parcels.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single parcels prop, as seen in Parcels (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/pipes.png",
       "size": "fit to its hotspot box",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single pipes prop, as seen in pipes (Depot lockers), isolated on a transparent background, side-on, lit by neon rim light.",
@@ -207,9 +291,51 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/plant.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single plant prop, as seen in plant (Tully's noodle bar), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/pole.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single pole prop, as seen in pole (Dockside warehouse), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/poster.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single poster prop, as seen in Poster (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/radiator.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single radiator prop, as seen in radiator (Juno's office), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/rope_coil.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single rope coil prop, as seen in rope_coil (Dockside warehouse), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/route_map.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single route map prop, as seen in Route map (Central transit station), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/screens.png",
       "size": "fit to its hotspot box",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single screens prop, as seen in screens (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single screens prop, as seen in Dispatch screens (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {
@@ -235,6 +361,13 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/stove.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single stove prop, as seen in Stove (Tully's noodle bar), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/terminal.png",
       "size": "fit to its hotspot box",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single terminal prop, as seen in Dispatch terminal (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
@@ -242,9 +375,44 @@
     },
     {
       "kind": "prop",
+      "path": "art/props/trash_can.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single trash can prop, as seen in trash_can (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
       "path": "art/props/turnstiles.png",
       "size": "fit to its hotspot box",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single turnstiles prop, as seen in Turnstiles (Central transit station), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/vending_machine.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single vending machine prop, as seen in Vending machine (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/wall_clock.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single wall clock prop, as seen in wall_clock (Courier depot), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/warehouse_wall.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single warehouse wall prop, as seen in warehouse_wall (Dockside warehouse), isolated on a transparent background, side-on, lit by neon rim light.",
+      "exists": false
+    },
+    {
+      "kind": "prop",
+      "path": "art/props/water_cooler.png",
+      "size": "fit to its hotspot box",
+      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. A single water cooler prop, as seen in Water cooler (Juno's office), isolated on a transparent background, side-on, lit by neon rim light.",
       "exists": false
     },
     {

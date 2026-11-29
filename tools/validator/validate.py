@@ -21,6 +21,9 @@ from pathlib import Path
 import duckdb
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from layout import check_scene  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "cases"
 
@@ -32,10 +35,6 @@ EFFECTS = {
     "play_dialogue", "say", "add_note", "complete_case", "stage",
 }
 TEMPLATES = {"street", "interior", "station", "waterfront"}
-# Keep in sync with PROP_NAMES in src/scene/props.ts.
-PROPS = {"desk", "corkboard", "window", "terminal", "bulletin", "locker", "lockers", "panel", "kiosk", "turnstiles",
-         "lanterns", "counter", "crates", "pallet", "camera", "shutter", "bikes", "screens", "bench", "stools", "pipes",
-         "barrels", "sign"}
 CHECK_TYPES = {"command_run", "file_exists", "result_match", "deduction", "dbt_build", "python_output"}
 REQUIRED = {
     "case.yaml": ["id", "title", "tier", "starting_scene", "locations"],
@@ -117,6 +116,7 @@ def validate_case(folder: Path) -> Report:
     dialogues = {p.stem: load(p) for p in sorted((folder / "dialogue").glob("*.yaml"))}
     cutscenes = {p.stem: load(p) for p in sorted((folder / "cutscenes").glob("*.yaml"))}
     world = load(CASES / "_world" / "locations.yaml")
+    catalog = load(CASES / "_world" / "props.yaml")["props"]
     cast = load(CASES / "_world" / "cast.yaml").get("cast", {})
 
     items = {i["id"] for i in docs["items.yaml"]["items"]}
@@ -142,9 +142,7 @@ def validate_case(folder: Path) -> Report:
         for m in s.get("machines", []):
             r.check(m in machines, f"scene {sid}: unknown machine '{m}'")
         r.check(s.get("template", "street") in TEMPLATES, f"scene {sid}: unknown template '{s.get('template')}'")
-        for h in s.get("hotspots", []) + s.get("decor", []):
-            if "prop" in h:
-                r.check(h["prop"] in PROPS, f"scene {sid}: unknown prop '{h['prop']}'")
+        check_scene(s, catalog, r)
         for d in s.get("decor", []):
             for k in ("prop", "x", "y", "w", "h"):
                 r.check(k in d, f"scene {sid} decor: missing '{k}'")

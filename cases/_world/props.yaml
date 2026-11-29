@@ -1,0 +1,62 @@
+# Prop catalog: every object that can appear in a scene, where it belongs and how big it is.
+# The validator checks each placed object against this, then checks the whole arrangement.
+#
+# place:
+#   floor    stands on the floor against the back wall (bottom on the floor line)
+#   front    foreground object below the walk lane, drawn over characters (needs front: true)
+#   wall     hangs on a wall between the floor and the ceiling; outdoors it must be on a facade
+#   window   cut into an interior wall
+#   ceiling  hangs from the ceiling
+#   facade   a building front standing on the floor outdoors (walls hang on it)
+#   mounted  fixed to a facade or a pole (outdoors) or a wall (indoors)
+# size: [min, max] width and height in scene pixels (a scene is 1080 px tall).
+# templates: the kinds of scene it belongs in.
+props:
+  desk:            {place: floor,   w: [220, 380], h: [120, 240], templates: [interior]}
+  filing_cabinet:  {place: floor,   w: [80, 130],  h: [180, 260], templates: [interior]}
+  coat_rack:       {place: floor,   w: [60, 100],  h: [220, 300], templates: [interior]}
+  plant:           {place: floor,   w: [60, 120],  h: [110, 200], templates: [interior, station]}
+  radiator:        {place: floor,   w: [120, 240], h: [70, 110],  templates: [interior]}
+  water_cooler:    {place: floor,   w: [60, 90],   h: [200, 260], templates: [interior]}
+  trash_can:       {place: floor,   w: [50, 90],   h: [70, 110],  templates: [interior, station, street, waterfront]}
+  vending_machine: {place: floor,   w: [140, 200], h: [280, 360], templates: [interior, station, street]}
+  terminal:        {place: floor,   w: [160, 280], h: [180, 280], templates: [interior, station]}
+  locker:          {place: floor,   w: [100, 170], h: [360, 460], templates: [interior]}
+  lockers:         {place: floor,   w: [180, 600], h: [360, 460], templates: [interior]}
+  shelves:         {place: floor,   w: [180, 360], h: [260, 380], templates: [interior]}
+  parcels:         {place: floor,   w: [140, 300], h: [90, 200],  templates: [interior, waterfront, street]}
+  bikes:           {place: floor,   w: [240, 480], h: [100, 150], templates: [interior, street]}
+  bench:           {place: floor,   w: [200, 380], h: [40, 80],   templates: [interior, station, street]}
+  stools:          {place: floor,   w: [200, 420], h: [60, 90],   templates: [interior]}
+  counter:         {place: floor,   w: [300, 600], h: [90, 140],  templates: [interior]}
+  stove:           {place: floor,   w: [160, 280], h: [150, 240], templates: [interior]}
+  fridge:          {place: floor,   w: [110, 170], h: [260, 340], templates: [interior]}
+  kiosk:           {place: floor,   w: [140, 220], h: [260, 360], templates: [station, street]}
+  turnstiles:      {place: floor,   w: [300, 480], h: [160, 240], templates: [station]}
+  cones:           {place: floor,   w: [100, 240], h: [60, 100],  templates: [station, street, waterfront]}
+  crates:          {place: floor,   w: [240, 480], h: [180, 300], templates: [interior, street, waterfront]}
+  pallet:          {place: floor,   w: [140, 260], h: [60, 140],  templates: [interior, street, waterfront]}
+  barrels:         {place: floor,   w: [120, 300], h: [90, 130],  templates: [street, waterfront]}
+  rope_coil:       {place: floor,   w: [80, 140],  h: [30, 60],   templates: [waterfront]}
+  pole:            {place: floor,   w: [16, 40],   h: [380, 620], templates: [street, waterfront]}
+  warehouse_wall:  {place: facade,  w: [600, 1400], h: [500, 700], templates: [street, waterfront]}
+  shutter:         {place: wall,    w: [300, 480], h: [300, 420], templates: [street, waterfront]}
+  corkboard:       {place: wall,    w: [180, 320], h: [140, 260], templates: [interior]}
+  bulletin:        {place: wall,    w: [160, 280], h: [120, 220], templates: [interior, station]}
+  screens:         {place: wall,    w: [240, 520], h: [100, 200], templates: [interior, station]}
+  panel:           {place: wall,    w: [120, 220], h: [160, 280], templates: [interior, station, street, waterfront]}
+  sign:            {place: wall,    w: [180, 420], h: [50, 100],  templates: [interior, station, street, waterfront]}
+  poster:          {place: wall,    w: [100, 200], h: [140, 260], templates: [interior, station, street]}
+  wall_clock:      {place: wall,    w: [60, 110],  h: [60, 110],  templates: [interior, station]}
+  menu_board:      {place: wall,    w: [200, 380], h: [120, 220], templates: [interior]}
+  cubbies:         {place: wall,    w: [240, 480], h: [160, 260], templates: [interior]}
+  route_map:       {place: wall,    w: [300, 520], h: [160, 260], templates: [station]}
+  extinguisher:    {place: wall,    w: [30, 60],   h: [70, 110],  templates: [interior, station]}
+  ac_unit:         {place: wall,    w: [100, 180], h: [70, 120],  templates: [interior, street, waterfront]}
+  lifebuoy:        {place: wall,    w: [60, 100],  h: [60, 100],  templates: [waterfront]}
+  camera:          {place: mounted, w: [90, 180],  h: [70, 140],  templates: [interior, station, street, waterfront]}
+  floodlight:      {place: mounted, w: [80, 140],  h: [60, 120],  templates: [station, street, waterfront]}
+  window:          {place: window,  w: [240, 480], h: [160, 340], templates: [interior]}
+  lanterns:        {place: ceiling, w: [260, 480], h: [100, 180], templates: [interior]}
+  ceiling_fan:     {place: ceiling, w: [140, 240], h: [40, 80],   templates: [interior]}
+  pipes:           {place: ceiling, w: [200, 3000], h: [40, 90],  templates: [interior, station]}

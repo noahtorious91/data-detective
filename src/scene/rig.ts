@@ -289,7 +289,7 @@ function humanoid(id: string, o: HumanOpts): RigDef {
       parent: 'head',
       at: [0, 0],
       draw: (g) => {
-        g.arc(-4, -30, 25, Math.PI * 1.08, Math.PI * 1.92).stroke({ width: 4, color: '#1d2235' });
+        g.moveTo(-4 + Math.cos(Math.PI * 1.08) * 25, -30 + Math.sin(Math.PI * 1.08) * 25).arc(-4, -30, 25, Math.PI * 1.08, Math.PI * 1.92).stroke({ width: 4, color: '#1d2235' });
         g.roundRect(-13, -35, 13, 17, 5).fill('#1d2235').stroke({ width: 2, color: INK });
         g.moveTo(-6, -20).quadraticCurveTo(8, -6, 22, -10).stroke({ width: 2.5, color: o.accent });
         g.circle(22, -10, 2.5).fill(o.accent);

@@ -9,15 +9,7 @@ const METAL = '#2b3146';
 const WOOD = '#4a3424';
 const line = { width: 3, color: INK, alpha: 0.9 } as const;
 
-export type PropName =
-  | 'desk' | 'corkboard' | 'window' | 'terminal' | 'bulletin' | 'locker' | 'lockers' | 'panel' | 'kiosk'
-  | 'turnstiles' | 'lanterns' | 'counter' | 'crates' | 'pallet' | 'camera' | 'shutter' | 'bikes' | 'screens'
-  | 'bench' | 'stools' | 'pipes' | 'barrels' | 'sign';
-
-export const PROP_NAMES: PropName[] = [
-  'desk', 'corkboard', 'window', 'terminal', 'bulletin', 'locker', 'lockers', 'panel', 'kiosk', 'turnstiles',
-  'lanterns', 'counter', 'crates', 'pallet', 'camera', 'shutter', 'bikes', 'screens', 'bench', 'stools', 'pipes', 'barrels', 'sign',
-];
+// Prop names, placement rules and size ranges live in cases/_world/props.yaml (the catalog).
 
 function glow(g: Graphics, x: number, y: number, w: number, h: number, color: string, r = 6) {
   g.roundRect(x - 6, y - 6, w + 12, h + 12, r + 6).fill({ color, alpha: 0.08 });
@@ -35,23 +27,28 @@ export function drawProp(prop: string, x: number, y: number, w: number, h: numbe
     c.addChild(t);
   };
 
-  switch (prop as PropName) {
+  switch (prop) {
     case 'desk': {
-      const top = y + h * 0.42;
+      // The desktop sits low enough that the monitor and lamp always fit inside the box.
+      const top = y + Math.max(h * 0.42, 96);
       g.rect(x + 14, top + 18, 14, h - (top - y) - 18).fill(WOOD).stroke(line);
       g.rect(x + w - 90, top + 18, 76, h - (top - y) - 18).fill(WOOD).stroke(line);
-      for (let i = 0; i < 3; i++) g.rect(x + w - 82, top + 28 + i * 26, 60, 18).stroke({ width: 2, color: INK, alpha: 0.6 });
+      const drawers = Math.max(1, Math.min(3, Math.floor((y + h - top - 28) / 26)));
+      for (let i = 0; i < drawers; i++) g.rect(x + w - 82, top + 28 + i * 26, 60, 18).stroke({ width: 2, color: INK, alpha: 0.6 });
       g.roundRect(x, top, w, 20, 4).fill('#5a4030').stroke(line);
       // monitor, lamp, takeout box, papers
       g.roundRect(x + 40, top - 92, 110, 74, 6).fill('#10182c').stroke(line);
       glow(g, x + 48, top - 84, 94, 58, accent, 2);
       g.rect(x + 48, top - 84, 94, 58).fill({ color: accent, alpha: 0.35 });
       g.rect(x + 86, top - 18, 18, 18).fill(METAL).stroke(line);
-      g.moveTo(x + w - 70, top).lineTo(x + w - 54, top - 70).lineTo(x + w - 30, top - 80).stroke({ width: 4, color: METAL });
-      g.poly([x + w - 44, top - 86, x + w - 14, top - 76, x + w - 30, top - 64]).fill('#d8b35a').stroke(line);
-      g.ellipse(x + w - 30, top - 2, 46, 8).fill({ color: '#ffd27a', alpha: 0.2 });
-      g.poly([x + 170, top, x + 186, top - 28, x + 214, top - 28, x + 226, top]).fill('#e8e2d0').stroke(line);
-      g.rect(x + 238, top - 6, 40, 6).fill('#c9d2e6');
+      if (w >= 300) {
+        // room for a desk lamp and loose papers on a wide desk
+        g.moveTo(x + w - 70, top).lineTo(x + w - 54, top - 70).lineTo(x + w - 30, top - 80).stroke({ width: 4, color: METAL });
+        g.poly([x + w - 48, top - 86, x + w - 20, top - 76, x + w - 34, top - 64]).fill('#d8b35a').stroke(line);
+        g.ellipse(x + w - 34, top - 2, 30, 7).fill({ color: '#ffd27a', alpha: 0.2 });
+        g.rect(x + w - 130, top - 6, 40, 6).fill('#c9d2e6');
+      }
+      g.poly([x + 168, top, x + 180, top - 26, x + 206, top - 26, x + 216, top]).fill('#e8e2d0').stroke(line); // takeout box
       break;
     }
     case 'corkboard': {
@@ -160,7 +157,7 @@ export function drawProp(prop: string, x: number, y: number, w: number, h: numbe
       for (let i = 0; i < 4; i++) {
         const bx = x + 60 + i * ((w - 120) / 3);
         g.ellipse(bx, y - 4, 28, 10).fill('#e8e2d0').stroke(line);
-        for (let s = 0; s < 3; s++) g.moveTo(bx - 10 + s * 10, y - 16).quadraticCurveTo(bx - 4 + s * 10, y - 34, bx - 10 + s * 10, y - 52).stroke({ width: 2, color: '#ffffff', alpha: 0.25 });
+        for (let s = 0; s < 3; s++) g.moveTo(bx - 10 + s * 10, y - 14).quadraticCurveTo(bx - 4 + s * 10, y - 26, bx - 10 + s * 10, y - 38).stroke({ width: 2, color: '#ffffff', alpha: 0.25 });
       }
       g.rect(x, y + 50, w, 4).fill({ color: accent, alpha: 0.5 });
       break;
@@ -244,6 +241,223 @@ export function drawProp(prop: string, x: number, y: number, w: number, h: numbe
       glow(g, x, y, w, h, accent, 8);
       g.roundRect(x, y, w, h, 8).fill('#0a0d1a').stroke({ width: 3, color: accent });
       if (label) text(label, x + w / 2, y + h / 2, Math.min(40, h * 0.5), accent);
+      break;
+    }
+
+    case 'filing_cabinet': {
+      g.roundRect(x, y, w, h, 4).fill('#3a4058').stroke(line);
+      const n = 3;
+      for (let i = 0; i < n; i++) {
+        const dy = y + 8 + i * ((h - 16) / n);
+        g.rect(x + 8, dy, w - 16, (h - 16) / n - 8).fill('#4a5270').stroke({ width: 2, color: INK, alpha: 0.6 });
+        g.roundRect(x + w / 2 - 14, dy + 10, 28, 6, 3).fill('#8a90a8');
+      }
+      g.poly([x + w * 0.2, y, x + w * 0.5, y - 14, x + w * 0.8, y]).fill('#e8e2d0').stroke({ width: 2, color: INK, alpha: 0.6 }); // papers on top
+      break;
+    }
+    case 'coat_rack': {
+      const cx = x + w / 2;
+      g.rect(cx - 4, y + 20, 8, h - 30).fill(WOOD).stroke({ width: 2, color: INK });
+      g.ellipse(cx, y + h - 6, w / 2 - 4, 8).fill(WOOD).stroke({ width: 2, color: INK });
+      g.moveTo(cx, y + 24).lineTo(cx - 22, y + 10).moveTo(cx, y + 24).lineTo(cx + 22, y + 10).stroke({ width: 4, color: WOOD, cap: 'round' });
+      g.poly([cx - 6, y + 26, cx + 22, y + 28, cx + 30, y + h * 0.62, cx - 14, y + h * 0.6]).fill('#3a2a4a').stroke(line); // hanging coat
+      g.ellipse(cx - 18, y + 12, 16, 7).fill('#1a1f33').stroke({ width: 2, color: INK }); // hat
+      break;
+    }
+    case 'plant': {
+      g.poly([x + w * 0.2, y + h * 0.62, x + w * 0.8, y + h * 0.62, x + w * 0.7, y + h, x + w * 0.3, y + h]).fill('#6a3a28').stroke(line);
+      for (const [dx, dy, r] of [[0.5, 0.25, 0.28], [0.3, 0.4, 0.22], [0.7, 0.4, 0.22], [0.5, 0.48, 0.2]] as const) {
+        g.ellipse(x + w * dx, y + h * dy, w * r, h * 0.16).fill('#2f6a4a').stroke({ width: 2, color: INK, alpha: 0.7 });
+      }
+      g.moveTo(x + w * 0.5, y + h * 0.62).lineTo(x + w * 0.5, y + h * 0.3).stroke({ width: 3, color: '#24503a' });
+      break;
+    }
+    case 'radiator': {
+      g.roundRect(x, y, w, h, 6).fill('#5a6280').stroke(line);
+      for (let rx = x + 10; rx < x + w - 6; rx += 16) g.roundRect(rx, y + 6, 10, h - 16, 4).fill('#6e7696');
+      g.rect(x + 6, y + h - 10, 8, 10).fill(INK);
+      g.rect(x + w - 14, y + h - 10, 8, 10).fill(INK);
+      break;
+    }
+    case 'water_cooler': {
+      g.roundRect(x + w * 0.18, y, w * 0.64, h * 0.34, 10).fill({ color: '#8fd6ff', alpha: 0.75 }).stroke(line);
+      g.roundRect(x, y + h * 0.34, w, h * 0.66, 6).fill('#d9dde8').stroke(line);
+      g.rect(x + w * 0.3, y + h * 0.42, 10, 8).fill('#ff4f6c');
+      g.rect(x + w * 0.55, y + h * 0.42, 10, 8).fill('#22a8ff');
+      break;
+    }
+    case 'trash_can': {
+      g.poly([x + 4, y + 8, x + w - 4, y + 8, x + w - 10, y + h, x + 10, y + h]).fill('#3a4058').stroke(line);
+      g.roundRect(x, y, w, 10, 4).fill('#4a5270').stroke({ width: 2, color: INK });
+      for (let i = 1; i < 4; i++) g.moveTo(x + (w / 4) * i, y + 14).lineTo(x + (w / 4) * i - 2, y + h - 6).stroke({ width: 2, color: INK, alpha: 0.4 });
+      g.poly([x + w * 0.3, y, x + w * 0.45, y - 12, x + w * 0.6, y]).fill('#e8e2d0'); // crumpled paper
+      break;
+    }
+    case 'vending_machine': {
+      g.roundRect(x, y, w, h, 8).fill('#7a1f3a').stroke(line);
+      glow(g, x + 12, y + 14, w * 0.62, h * 0.6, accent, 4);
+      g.rect(x + 12, y + 14, w * 0.62, h * 0.6).fill('#0b1a2a');
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) g.roundRect(x + 20 + k * (w * 0.19), y + 24 + r * (h * 0.14), w * 0.13, h * 0.09, 3).fill(['#ffb347', '#22e4ff', '#ff2bd6', '#6dff9e'][(r + k) % 4]);
+      g.rect(x + w * 0.72, y + 30, w * 0.18, h * 0.3).fill('#2a0f1a');
+      g.rect(x + 12, y + h * 0.8, w * 0.62, h * 0.1).fill(INK);
+      break;
+    }
+    case 'shelves': {
+      g.rect(x, y, w, h).fill('#2a2f45').stroke(line);
+      const rows = 4;
+      for (let r = 0; r < rows; r++) {
+        const sy = y + (h / rows) * (r + 1) - 8;
+        g.rect(x + 4, sy, w - 8, 8).fill(METAL);
+        let bx = x + 10;
+        let k = 0;
+        while (bx < x + w - 30) {
+          const bw = 26 + ((r * 7 + k * 13) % 30);
+          const bh = h / rows - 20 - ((k * 11) % 20);
+          g.rect(bx, sy - bh, bw, bh).fill(['#8a6440', '#5a4a32', '#6a5440'][(r + k) % 3]).stroke({ width: 2, color: INK, alpha: 0.6 });
+          bx += bw + 6;
+          k++;
+        }
+      }
+      break;
+    }
+    case 'parcels': {
+      const boxes = [[0, 0.45, 0.42, 0.55], [0.44, 0.35, 0.36, 0.65], [0.08, 0, 0.3, 0.43], [0.82, 0.6, 0.18, 0.4]] as const;
+      for (const [bx, by, bw, bh] of boxes) {
+        g.rect(x + w * bx, y + h * by, w * bw, h * bh).fill('#8a6440').stroke(line);
+        g.rect(x + w * bx + (w * bw) / 2 - 4, y + h * by, 8, h * bh).fill({ color: '#d8c09a', alpha: 0.7 }); // tape
+      }
+      g.rect(x + w * 0.48, y + h * 0.5, w * 0.2, h * 0.12).fill('#e8e2d0'); // label
+      break;
+    }
+    case 'stove': {
+      g.rect(x, y + h * 0.4, w, h * 0.6).fill('#3a4058').stroke(line);
+      g.rect(x + 10, y + h * 0.55, w - 20, h * 0.3).fill('#2a2f45').stroke({ width: 2, color: INK });
+      for (let i = 0; i < 2; i++) {
+        const px = x + w * 0.28 + i * w * 0.44;
+        g.roundRect(px - w * 0.18, y + h * 0.12, w * 0.36, h * 0.28, 6).fill('#8a90a8').stroke(line); // pot
+        g.ellipse(px, y + h * 0.4, w * 0.16, 6).fill({ color: '#ff7a2b', alpha: 0.8 }); // flame
+        for (let k = 0; k < 3; k++) g.moveTo(px - 12 + k * 12, y + h * 0.1).quadraticCurveTo(px - 4 + k * 12, y - 10, px - 12 + k * 12, y - 30).stroke({ width: 2, color: '#ffffff', alpha: 0.25 });
+      }
+      break;
+    }
+    case 'fridge': {
+      g.roundRect(x, y, w, h, 8).fill('#c9d2e6').stroke(line);
+      g.moveTo(x, y + h * 0.36).lineTo(x + w, y + h * 0.36).stroke({ width: 3, color: INK, alpha: 0.7 });
+      g.rect(x + w - 16, y + 20, 6, h * 0.12).fill('#5a6280');
+      g.rect(x + w - 16, y + h * 0.44, 6, h * 0.2).fill('#5a6280');
+      for (const [mx, my, c] of [[0.2, 0.5, '#ff2bd6'], [0.42, 0.58, '#ffb347'], [0.25, 0.7, '#22e4ff']] as const) g.rect(x + w * mx, y + h * my, 18, 14).fill(c); // magnets and notes
+      break;
+    }
+    case 'cones': {
+      const n = Math.max(2, Math.round(w / 60));
+      for (let i = 0; i < n; i++) {
+        const cx = x + (w / n) * (i + 0.5);
+        g.poly([cx - 22, y + h, cx + 22, y + h, cx + 6, y, cx - 6, y]).fill('#ff7a2b').stroke(line);
+        g.rect(cx - 14, y + h * 0.45, 28, 8).fill('#f4f6ff');
+      }
+      break;
+    }
+    case 'rope_coil': {
+      for (let i = 0; i < 4; i++) g.ellipse(x + w / 2, y + h - 10 - i * 7, w / 2 - i * 6, 10).fill('#8a6440').stroke({ width: 2, color: INK });
+      break;
+    }
+    case 'pole': {
+      g.rect(x + w / 2 - 6, y, 12, h).fill('#1c2134').stroke({ width: 2, color: INK });
+      g.rect(x, y + h - 12, w, 12).fill('#1c2134');
+      break;
+    }
+    case 'warehouse_wall': {
+      g.rect(x, y, w, h).fill('#1c2a3a').stroke(line);
+      for (let cx = x + 10; cx < x + w; cx += 24) g.rect(cx, y + 30, 3, h - 30).fill({ color: '#000000', alpha: 0.25 }); // corrugation
+      g.rect(x - 14, y, w + 28, 30).fill('#26364a').stroke(line); // roof edge
+      g.rect(x, y + h - 20, w, 20).fill('#141e2a');
+      for (let i = 0; i < 3; i++) g.rect(x + 40 + i * (w / 3), y + 60, 60, 26).fill({ color: '#ffd27a', alpha: 0.15 }).stroke({ width: 2, color: INK }); // high windows
+      break;
+    }
+    case 'poster': {
+      g.rect(x, y, w, h).fill('#e8e2d0').stroke(line);
+      g.rect(x + 8, y + 8, w - 16, h * 0.55).fill(accent);
+      g.circle(x + w / 2, y + h * 0.32, Math.min(w, h) * 0.16).fill('#0a0d1a');
+      for (let i = 0; i < 3; i++) g.rect(x + 12, y + h * 0.7 + i * 12, (w - 24) * (1 - i * 0.25), 5).fill('#3a4058');
+      g.poly([x + w - 18, y + h, x + w, y + h - 18, x + w, y + h]).fill('#b8ae96'); // curled corner
+      break;
+    }
+    case 'wall_clock': {
+      const r = Math.min(w, h) / 2;
+      g.circle(x + w / 2, y + h / 2, r).fill('#e8e2d0').stroke({ width: 4, color: INK });
+      g.moveTo(x + w / 2, y + h / 2).lineTo(x + w / 2, y + h / 2 - r * 0.6).stroke({ width: 3, color: INK });
+      g.moveTo(x + w / 2, y + h / 2).lineTo(x + w / 2 + r * 0.45, y + h / 2 + r * 0.2).stroke({ width: 3, color: INK });
+      break;
+    }
+    case 'menu_board': {
+      g.roundRect(x, y, w, h, 6).fill('#1a1410').stroke({ width: 4, color: WOOD });
+      const items = ['TONKOTSU', 'SHOYU', 'DAN DAN', 'MISO', 'UDON'];
+      items.slice(0, Math.max(2, Math.floor((h - 30) / 30))).forEach((it, i) => {
+        text(it, x + w * 0.38, y + 26 + i * 30, 16, '#ffd27a');
+        text('¥' + (900 + i * 150), x + w * 0.82, y + 26 + i * 30, 16, accent);
+      });
+      break;
+    }
+    case 'cubbies': {
+      g.rect(x, y, w, h).fill('#3a2c22').stroke(line);
+      const cols = Math.round(w / 60);
+      const rows = Math.round(h / 60);
+      for (let r = 0; r < rows; r++)
+        for (let k = 0; k < cols; k++) {
+          const cx = x + 6 + k * ((w - 12) / cols);
+          const cy = y + 6 + r * ((h - 12) / rows);
+          g.rect(cx, cy, (w - 12) / cols - 6, (h - 12) / rows - 6).fill('#1a120c');
+          if ((r * 3 + k) % 3) g.rect(cx + 6, cy + 10, (w - 12) / cols - 18, (h - 12) / rows - 18).fill(['#e8e2d0', '#cfe6ff', '#f3c6d6'][(r + k) % 3]);
+        }
+      break;
+    }
+    case 'route_map': {
+      g.roundRect(x, y, w, h, 6).fill('#e9ecf5').stroke(line);
+      const lines = [['#22e4ff', 0.3], ['#ff2bd6', 0.55], ['#ffb347', 0.78]] as const;
+      for (const [c, ly] of lines) {
+        g.moveTo(x + 20, y + h * ly).lineTo(x + w * 0.45, y + h * ly).lineTo(x + w * 0.6, y + h * (ly - 0.12)).lineTo(x + w - 20, y + h * (ly - 0.12)).stroke({ width: 6, color: c, cap: 'round' });
+        for (let i = 0; i < 5; i++) g.circle(x + 20 + i * ((w - 40) / 4), y + h * (i < 3 ? ly : ly - 0.12), 6).fill('#ffffff').stroke({ width: 2, color: INK });
+      }
+      text('LINES', x + 40, y + 16, 14, '#1b2550');
+      break;
+    }
+    case 'extinguisher': {
+      g.roundRect(x + 4, y + 16, w - 8, h - 16, 8).fill('#d92b3a').stroke(line);
+      g.rect(x + w / 2 - 5, y + 4, 10, 14).fill(INK);
+      g.moveTo(x + w / 2, y + 8).quadraticCurveTo(x + w + 6, y + 10, x + w - 4, y + h * 0.6).stroke({ width: 3, color: INK });
+      g.rect(x + 8, y + h * 0.5, w - 16, 10).fill('#f4f6ff');
+      break;
+    }
+    case 'ac_unit': {
+      g.roundRect(x, y, w, h, 6).fill('#8a90a8').stroke(line);
+      g.circle(x + w * 0.62, y + h / 2, h * 0.36).fill('#3a4058').stroke({ width: 2, color: INK });
+      for (let i = 0; i < 4; i++) g.rect(x + 10, y + 12 + i * ((h - 24) / 4), w * 0.3, 4).fill(INK);
+      g.moveTo(x + w * 0.2, y + h).lineTo(x + w * 0.2, y + h + 14).stroke({ width: 2, color: '#9fdcff', alpha: 0.5 }); // drip
+      break;
+    }
+    case 'lifebuoy': {
+      const r = Math.min(w, h) / 2;
+      g.circle(x + w / 2, y + h / 2, r).fill('#f4f6ff').stroke(line);
+      for (let i = 0; i < 4; i++) {
+        // Start each band at its own arc: an arc without a moveTo is joined from (0, 0).
+        const a0 = (i * Math.PI) / 2;
+        g.moveTo(x + w / 2 + Math.cos(a0) * r * 0.8, y + h / 2 + Math.sin(a0) * r * 0.8).arc(x + w / 2, y + h / 2, r * 0.8, a0, a0 + 0.6).stroke({ width: r * 0.35, color: '#e0303c' });
+      }
+      g.circle(x + w / 2, y + h / 2, r * 0.45).fill('#1c2a3a').stroke({ width: 2, color: INK });
+      break;
+    }
+    case 'floodlight': {
+      g.rect(x + w * 0.4, y + h * 0.5, w * 0.2, h * 0.5).fill(METAL);
+      g.poly([x, y, x + w, y + h * 0.1, x + w * 0.85, y + h * 0.55, x + w * 0.1, y + h * 0.5]).fill('#2a2f45').stroke(line);
+      g.poly([x + 8, y + 8, x + w - 10, y + h * 0.15, x + w * 0.8, y + h * 0.45, x + w * 0.15, y + h * 0.42]).fill('#fff2c6');
+      break;
+    }
+    case 'ceiling_fan': {
+      const cx = x + w / 2;
+      g.rect(cx - 3, y, 6, h * 0.5).fill(INK);
+      g.ellipse(cx, y + h * 0.6, 16, 10).fill(METAL).stroke({ width: 2, color: INK });
+      g.ellipse(cx - w * 0.28, y + h * 0.62, w * 0.24, 6).fill(WOOD).stroke({ width: 2, color: INK });
+      g.ellipse(cx + w * 0.28, y + h * 0.62, w * 0.24, 6).fill(WOOD).stroke({ width: 2, color: INK });
       break;
     }
     default:

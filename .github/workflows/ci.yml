@@ -46,6 +46,10 @@ jobs:
         run: npx vite --port 5173 --strictPort &
       - name: Wait for it
         run: for i in $(seq 1 60); do curl -sf http://localhost:5173/ >/dev/null && break; sleep 1; done
+      - name: Every prop and placed object renders inside its box
+        run: npm run props
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - name: End-to-end playthrough (real terminal and workbench input)
         run: npm run e2e
         env:

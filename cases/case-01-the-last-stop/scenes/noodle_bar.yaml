@@ -13,7 +13,7 @@ hotspots:
     name: Tully
     kind: npc
     x: 860
-    y: 560
+    y: 415
     w: 160
     h: 380
     talk:
@@ -36,9 +36,9 @@ hotspots:
     name: Lanterns
     kind: object
     prop: lanterns
-    x: 400
-    y: 180
-    w: 340
+    x: 380
+    y: 150
+    w: 360
     h: 160
     look:
       - say: "Paper lanterns, steam, a warm amber glow. The only place in Lumen Bay that feels like a kitchen."
@@ -51,7 +51,13 @@ hotspots:
     w: 110
     h: 400
 decor:
+  - {prop: menu_board, x: 190, y: 260, w: 200, h: 160, name: Menu, look: "Five dishes. Tully says there's a sixth if you know who to ask."}
+  - {prop: stools, x: 330, y: 720, w: 360, h: 70}
+  - {prop: counter, x: 740, y: 690, w: 420, h: 110, name: Counter, look: "Scarred wood, chopstick burns, and a lot of secrets told over soup."}
+  - {prop: sign, x: 800, y: 110, w: 300, h: 70, label: "TULLY'S"}
+  - {prop: wall_clock, x: 1110, y: 330, w: 70, h: 70}
+  - {prop: stove, x: 1170, y: 580, w: 200, h: 210, name: Stove, look: "Two pots, always going. The broth is older than some of the couriers."}
   - {prop: window, x: 1240, y: 190, w: 420, h: 280}
-  - {prop: sign, x: 560, y: 100, w: 360, h: 80, label: "TULLY'S"}
-  - {prop: stools, x: 330, y: 820, w: 360, h: 70}
-  - {prop: counter, x: 740, y: 760, w: 420, h: 110, front: true}
+  - {prop: ceiling_fan, x: 1360, y: 100, w: 170, h: 60}
+  - {prop: fridge, x: 1560, y: 480, w: 140, h: 310, name: Fridge, look: "Covered in magnets and IOUs. One of them has my name on it."}
+  - {prop: plant, x: 1740, y: 640, w: 80, h: 150}

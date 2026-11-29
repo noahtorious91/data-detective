@@ -7,6 +7,20 @@ import type { Hotspot, SceneDef } from '../engine/types';
 import { Puppet, RIGS } from './rig';
 import { buildBackdrop } from './backdrops';
 import { drawProp } from './props';
+import { PROP_CATALOG } from '../engine/content';
+
+/**
+ * Draw order: building facades, then wall and ceiling things, then floor objects sorted by
+ * their base alongside the characters (who sort by their feet), then foreground objects.
+ */
+function depthOf(prop: string | undefined, y: number, h: number, front?: boolean): number {
+  if (front) return 5000;
+  const place = PROP_CATALOG[prop ?? '']?.place;
+  if (place === 'facade') return -9;
+  if (place === 'wall' || place === 'window' || place === 'mounted') return -6;
+  if (place === 'ceiling') return -5;
+  return y + h;
+}
 import { useSettings } from '../engine/settings';
 import { STAGE_WALK_SPEED, useGame } from '../engine/store';
 
@@ -23,6 +37,8 @@ export interface SceneCallbacks {
   onUseItem(h: Hotspot): void;
   talkingSpeaker(): string | null;
 }
+
+if (import.meta.env.DEV) (window as unknown as { __drawProp: typeof drawProp }).__drawProp = drawProp;
 
 export function SceneView({ scene, startX, callbacks, art = {} }: { scene: SceneDef; startX: number | null; callbacks: React.RefObject<SceneCallbacks>; art?: Record<string, string> }) {
   const host = useRef<HTMLDivElement>(null);
@@ -93,11 +109,16 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       backdrop.zIndex = -10;
       world.addChild(backdrop);
 
+      // Every placed object, for the layout test (dev only): id, prop, declared box, node.
+      const placed: { id: string; prop: string; rect: [number, number, number, number]; node: Container }[] = [];
+      if (import.meta.env.DEV) (window as unknown as { __SCENE_OBJECTS: typeof placed }).__SCENE_OBJECTS = placed;
+
       // Decor: props that set the scene but can't be clicked.
-      for (const d of scene.decor ?? []) {
+      for (const [i, d] of (scene.decor ?? []).entries()) {
         const node = (await sprite(`props/${d.prop}`, d.x, d.y, d.w, d.h)) ?? drawProp(d.prop, d.x, d.y, d.w, d.h, pal.accent, d.label);
-        node.zIndex = d.front ? 5000 : -5;
+        node.zIndex = depthOf(d.prop, d.y, d.h, d.front);
         world.addChild(node);
+        placed.push({ id: `decor[${i}] ${d.prop}`, prop: d.prop, rect: [d.x, d.y, d.w, d.h], node });
       }
       if (disposed) return;
 
@@ -187,7 +208,9 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
           g.moveTo(px - 8 * d, py - 12).lineTo(px + 8 * d, py).lineTo(px - 8 * d, py + 12).stroke({ width: 5, color: pal.accent, cap: 'round', join: 'round' });
         } else {
           const art = await sprite(`props/${h.prop ?? h.id}`, h.x, h.y, h.w, h.h);
-          node.addChild(art ?? drawProp(h.prop ?? '', h.x, h.y, h.w, h.h, pal.accent, h.label));
+          const drawn = art ?? drawProp(h.prop ?? '', h.x, h.y, h.w, h.h, pal.accent, h.label);
+          node.addChild(drawn);
+          placed.push({ id: h.id, prop: h.prop ?? '', rect: [h.x, h.y, h.w, h.h], node: drawn });
           g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 }); // hit area
         }
         // Glow outline on hover (and while Tab is held), instead of a permanent box.
@@ -198,7 +221,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
         node.addChild(outline);
         outlines.push({ outline, h });
         node.addChildAt(g, 0);
-        node.zIndex = h.kind === 'npc' ? h.y + h.h : 1;
+        node.zIndex = h.kind === 'npc' ? h.y + h.h : h.kind === 'exit' ? -7 : depthOf(h.prop, h.y, h.h);
         node.on('pointerover', () => {
           label.text = h.name;
           label.position.set(h.x + h.w / 2, h.y - 14);

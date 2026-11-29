@@ -27,7 +27,7 @@ hotspots:
     x: 760
     y: 560
     w: 220
-    h: 240
+    h: 230
     look:
       - say: "dispatch-01. If I open the deck here, `scan` should find it."
     use:
@@ -39,7 +39,7 @@ hotspots:
     kind: object
     prop: desk
     x: 1180
-    y: 660
+    y: 640
     w: 260
     h: 150
     look:
@@ -62,7 +62,7 @@ hotspots:
   - id: dex
     name: Dex
     kind: npc
-    x: 1880
+    x: 1850
     y: 600
     w: 130
     h: 340
@@ -89,7 +89,14 @@ hotspots:
     w: 110
     h: 400
 decor:
-  - {prop: screens, x: 560, y: 150, w: 460, h: 170}
+  - {prop: sign, x: 160, y: 120, w: 300, h: 70, label: "COURIER ROW"}
+  - {prop: cubbies, x: 200, y: 300, w: 280, h: 200, name: Mail cubbies, look: "One cubby per courier. Wren's is empty. Not tidy-empty. Cleared-out empty."}
+  - {prop: parcels, x: 200, y: 640, w: 200, h: 150, name: Parcels, look: "Tonight's undelivered runs. Nobody's touching the late ones."}
+  - {prop: screens, x: 560, y: 150, w: 460, h: 170, name: Dispatch screens, look: "Live routes. Every courier's a blinking dot, except one."}
+  - {prop: extinguisher, x: 1010, y: 560, w: 40, h: 90}
+  - {prop: trash_can, x: 1080, y: 700, w: 60, h: 90}
   - {prop: window, x: 1120, y: 110, w: 320, h: 170}
-  - {prop: bikes, x: 1480, y: 670, w: 360, h: 130}
-  - {prop: sign, x: 140, y: 120, w: 300, h: 70, label: "COURIER ROW"}
+  - {prop: wall_clock, x: 1460, y: 130, w: 80, h: 80}
+  - {prop: bikes, x: 1480, y: 660, w: 360, h: 130, name: Bike rack, look: "Wren's bike isn't here. She always rode home."}
+  - {prop: poster, x: 1800, y: 250, w: 140, h: 200, name: Poster, look: "'Rain bonus suspended until further notice.' Further notice never comes."}
+  - {prop: vending_machine, x: 2000, y: 450, w: 140, h: 340, name: Vending machine, look: "Noodle cups and energy drinks. The courier diet."}

@@ -72,6 +72,7 @@ npm test             # engine unit tests
 npm run build        # typecheck + production build into dist/
 npm run art          # write every AI-art prompt for a case to cases/<case>/art/PROMPTS.md
 npm run shots        # with `npm run dev` running: screenshot every major screen into shots/
+npm run props        # with `npm run dev` running: render-check every prop and every placed object
 npm run e2e          # with `npm run dev` running: play Case 1 by typing into the real terminal and
                      # workbench, checking each command's output and objective (123 checks)
 ```
@@ -107,7 +108,7 @@ docs/             build prompt, architecture and case format
 | | |
 | --- | --- |
 | ![The intro, staged in Juno's office](docs/screenshots/intro-cutscene.png) | ![Tully's noodle bar](docs/screenshots/noodle-bar.png) |
-| ![The Lumen Bay map](docs/screenshots/map.png) | ![Courier depot](docs/screenshots/depot.png) |
+| ![The Lumen Bay map](docs/screenshots/map.png) | ![Halcyon warehouse at Dockside](docs/screenshots/warehouse.png) |
 
 ## Contributing
 

@@ -82,6 +82,9 @@ export interface Decor {
   label?: string;
   /** draw in front of characters */
   front?: boolean;
+  /** give it a name and a line to make it examinable (Look) */
+  name?: string;
+  look?: string;
 }
 
 export interface DialogueNode {

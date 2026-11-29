@@ -27,6 +27,40 @@ function folderDocs<T extends { id: string }>(prefix: string): Record<string, T>
   return out;
 }
 
+export interface PropSpec {
+  place: 'floor' | 'front' | 'wall' | 'window' | 'ceiling' | 'facade' | 'mounted';
+  w: [number, number];
+  h: [number, number];
+  templates: string[];
+}
+export const PROP_CATALOG = doc<{ props: Record<string, PropSpec> }>('/cases/_world/props.yaml')!.props;
+
+/** Decor with a `look` line becomes a hotspot you can examine (Look only). */
+function withLookableDecor(scene: SceneDef): SceneDef {
+  const decor = scene.decor ?? [];
+  const lookable = decor.filter((d) => d.look);
+  if (!lookable.length) return scene;
+  return {
+    ...scene,
+    decor: decor.filter((d) => !d.look),
+    hotspots: [
+      ...scene.hotspots,
+      ...lookable.map((d, i) => ({
+        id: `decor_${i}_${d.prop}`,
+        name: d.name ?? d.prop,
+        kind: 'object' as const,
+        prop: d.prop,
+        label: d.label,
+        x: d.x,
+        y: d.y,
+        w: d.w,
+        h: d.h,
+        look: [{ say: d.look! }],
+      })),
+    ],
+  };
+}
+
 function loadCase(folder: string): CaseBundle {
   const base = `/cases/${folder}`;
   const meta = doc<CaseMeta>(`${base}/case.yaml`)!;
@@ -44,7 +78,7 @@ function loadCase(folder: string): CaseBundle {
   return {
     meta,
     artUrls,
-    scenes: folderDocs<SceneDef>(`${base}/scenes/`),
+    scenes: Object.fromEntries(Object.entries(folderDocs<SceneDef>(`${base}/scenes/`)).map(([k, v]) => [k, withLookableDecor(v)])),
     dialogues: folderDocs<DialogueDef>(`${base}/dialogue/`),
     cutscenes: folderDocs<CutsceneDef>(`${base}/cutscenes/`),
     items: Object.fromEntries(items.map((i) => [i.id, i])),

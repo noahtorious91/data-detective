@@ -90,6 +90,34 @@ of actions; the first whose `when` holds runs. `use_item` maps an item id to act
         effects: [{give_item: card_stub}]
 ```
 
+## Scene layout
+
+Every object in a scene is a prop from the catalog, `cases/_world/props.yaml`, which says where
+that kind of thing goes and how big it can be:
+
+| place | means | rule |
+| --- | --- | --- |
+| `floor` | stands against the back wall | its bottom sits on the floor line (walkable.y_min − 30 … y_min) |
+| `front` | foreground, drawn over characters | `front: true`, bottom below the walk lane |
+| `wall`, `window` | hangs on a wall | between the ceiling and the floor; outdoors it must be on a facade |
+| `mounted` | camera, floodlight | on a wall indoors; on a facade or the top of a `pole` outdoors |
+| `ceiling` | pipes, lanterns, fans | hangs from the ceiling, clear of heads |
+| `facade` | a building front outdoors | stands on the floor; walls hang on it |
+
+Decor is scenery: `{prop, x, y, w, h}`. Give it a `name` and a `look` line and it becomes
+something the player can examine.
+
+`npm run validate` checks each object (known prop, right template, plausible size, right place,
+inside the scene) and the arrangement: no overlaps in the same plane, no wall thing hidden behind
+furniture or covered by the ceiling, nothing crowding an exit or the station's tunnel mouth,
+nobody standing inside furniture (people may stand behind a counter or desk), no ambiguous
+overlapping click targets, everything reachable, the spawn point clear, sign text that fits, at
+least one object per ~240px of width and no empty stretch over 480px.
+
+`npm run props` (with the dev server running) draws every prop in a real browser, checks each
+stays inside its box and isn't blank, saves a contact sheet to `shots/props-sheet.png`, and checks
+every placed object in every scene is drawn where the scene file says.
+
 ## Objective checks
 
 | Type | Passes when |
