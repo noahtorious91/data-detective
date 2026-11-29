@@ -465,3 +465,41 @@ export function drawProp(prop: string, x: number, y: number, w: number, h: numbe
   }
   return c;
 }
+
+/**
+ * The words a prop carries in the story, drawn over its generated art (image generators can't
+ * be trusted with text): a sign's name, a locker's number, the HALCYON stencil, the menu.
+ */
+export function propText(prop: string, x: number, y: number, w: number, h: number, accent: string, label?: string): Container | null {
+  const c = new Container();
+  const text = (s: string, tx: number, ty: number, size: number, color: string) => {
+    const t = new Text({ text: s, style: { fontFamily: 'JetBrains Mono, monospace', fontSize: size, fill: color, fontWeight: '700', stroke: { color: INK, width: 4 } } });
+    t.anchor.set(0.5);
+    t.position.set(tx, ty);
+    c.addChild(t);
+  };
+  switch (prop) {
+    case 'sign':
+      if (label) text(label, x + w / 2, y + h / 2, Math.min(40, h * 0.5), accent);
+      break;
+    case 'locker':
+      text(label ?? '14', x + w / 2, y + h * 0.3, 26, accent);
+      break;
+    case 'crates':
+      text('HALCYON', x + w * 0.3, y + h * 0.75, 18, '#d9d2c0');
+      text('HALCYON', x + w * 0.7, y + h * 0.75, 18, '#d9d2c0');
+      text('HALCYON', x + w * 0.62, y + h * 0.42, 18, '#d9d2c0');
+      break;
+    case 'menu_board': {
+      const items = ['TONKOTSU', 'SHOYU', 'DAN DAN', 'MISO', 'UDON'];
+      items.slice(0, Math.max(2, Math.floor((h - 40) / 30))).forEach((it, i) => {
+        text(it, x + w * 0.4, y + 32 + i * 30, 16, '#ffd27a');
+        text('¥' + (900 + i * 150), x + w * 0.8, y + 32 + i * 30, 16, accent);
+      });
+      break;
+    }
+    default:
+      return null;
+  }
+  return c;
+}

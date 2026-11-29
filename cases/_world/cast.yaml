@@ -28,6 +28,14 @@ cast:
     name: Dex Morrow
     color: "#9fe870"
     signature: [hooded courier jacket with reflective stripes, jittery posture, wiry build]
+  regular:
+    name: Regular
+    color: "#b98b5a"
+    signature: [noodle bar regular, long tan hooded coat with the hood up, dark trousers, worn boots]
+  commuter:
+    name: Commuter
+    color: "#6b7392"
+    signature: [harried office commuter, grey-blue long coat, swept brown hair, briefcase]
   rosa:
     name: Rosa Ibarra
     color: "#d9534f"

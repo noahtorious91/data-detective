@@ -45,9 +45,9 @@ def snap(v: float) -> int:
     return max(512, int(round(v / 64)) * 64)
 
 
-def sdxl_size(w: int, h: int) -> tuple[int, int]:
+def sdxl_size(w: int, h: int, clamp: float = 2.5) -> tuple[int, int]:
     """About one megapixel at the target's aspect ratio (clamped to what SDXL handles well)."""
-    aspect = max(1 / 2.5, min(2.5, w / h))
+    aspect = max(1 / clamp, min(clamp, w / h))
     gh = (1024 * 1024 / aspect) ** 0.5
     return snap(gh * aspect), snap(gh)
 
@@ -108,16 +108,22 @@ def upload(server: str, path: Path) -> str:
         return json.loads(r.read())["name"]
 
 
+def variants(review: Path, a: dict) -> list[Path]:
+    """The review copies of an asset: name.png plus any name~2.png, name~3.png..."""
+    base = review / a["path"].removeprefix("art/")
+    return sorted(base.parent.glob(f"{base.stem}~*.png")) + ([base] if base.exists() else []) if base.parent.exists() else []
+
+
 def write_review_sheet(review: Path, manifest: dict) -> Path:
     """A simple page showing everything waiting for review, grouped by kind."""
     rows = []
     for kind in ("background", "prop", "character"):
-        items = [a for a in manifest["assets"] if a["kind"] == kind and (review / a["path"].removeprefix("art/")).exists()]
+        items = [(a, f) for a in manifest["assets"] if a["kind"] == kind for f in variants(review, a)]
         if not items:
             continue
         rows.append(f"<h2>{kind}s ({len(items)})</h2><div class='grid'>")
-        for a in items:
-            rel = a["path"].removeprefix("art/")
+        for a, f in items:
+            rel = str(f.relative_to(review))
             rows.append(
                 f"<figure><img src='{rel}?v={int(time.time())}' loading='lazy'><figcaption><b>{rel}</b> · {a['size']}"
                 f"<br><code>npm run art:promote -- {rel}</code></figcaption></figure>"
@@ -168,35 +174,41 @@ def fit(img: Image.Image, w: int, h: int) -> Image.Image:
     return img.crop((left, top, left + w, top + h))
 
 
-def remove_backdrop(img: Image.Image, tolerance: int = 42) -> Image.Image:
-    """Make the plain backdrop transparent: take its colour from the corners, then flood-fill
-    from the edges through every pixel close to that colour (white, grey or tinted alike)."""
+def remove_backdrop(img: Image.Image, tolerance: int = 42, step: int = 9, drift: int = 110) -> Image.Image:
+    """Make the plain backdrop transparent. Take its colour from the corners, then flood-fill
+    from the edges: a pixel joins if it is close to that colour, or close to the neighbour the
+    fill came from and not too far from the backdrop colour (so soft gradients and vignettes go
+    too). The bold outlines around the object stop the fill."""
     img = img.convert("RGBA")
     w, h = img.size
     px = img.load()
     corners = [px[x, y] for x, y in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (0, h // 2), (w - 1, h // 2))]
     bg = tuple(sorted(c[i] for c in corners)[len(corners) // 2] for i in range(3))
-    tol2 = tolerance * tolerance * 3
+    tol2, drift2 = tolerance * tolerance * 3, drift * drift * 3
+    near = lambda c: (c[0] - bg[0]) ** 2 + (c[1] - bg[1]) ** 2 + (c[2] - bg[2]) ** 2
     seen = bytearray(w * h)
-    stack = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+    stack = [(x, y, None) for x in range(w) for y in (0, h - 1)] + [(x, y, None) for y in range(h) for x in (0, w - 1)]
     while stack:
-        x, y = stack.pop()
+        x, y, came = stack.pop()
         i = y * w + x
         if seen[i]:
             continue
-        seen[i] = 1
         r, g, b, _ = px[x, y]
-        if (r - bg[0]) ** 2 + (g - bg[1]) ** 2 + (b - bg[2]) ** 2 > tol2:
+        d = near((r, g, b))
+        smooth = came is not None and max(abs(r - came[0]), abs(g - came[1]), abs(b - came[2])) <= step and d <= drift2
+        if d > tol2 and not smooth:
             continue
+        seen[i] = 1
         px[x, y] = (r, g, b, 0)
+        c = (r, g, b)
         if x > 0:
-            stack.append((x - 1, y))
+            stack.append((x - 1, y, c))
         if x < w - 1:
-            stack.append((x + 1, y))
+            stack.append((x + 1, y, c))
         if y > 0:
-            stack.append((x, y - 1))
+            stack.append((x, y - 1, c))
         if y < h - 1:
-            stack.append((x, y + 1))
+            stack.append((x, y + 1, c))
     return img
 
 
@@ -232,6 +244,41 @@ def drop_specks(img: Image.Image, keep: float = 0.02) -> Image.Image:
             r, g, b, _ = px[x, y]
             px[x, y] = (r, g, b, 0)
     return img
+
+
+def clean_figure(img, light=165, chroma=18, band=0.35, min_px=300):
+    """Clear leftover backdrop the outlines shut in (between the legs, under the arms): pale,
+    nearly colourless islands in the lower part of a cut-out figure."""
+    img = img.convert("RGBA")
+    w, h = img.size
+    px = img.load()
+    y0 = int(h * (1 - band))
+    pale = lambda p: p[3] > 16 and min(p[:3]) >= light and max(p[:3]) - min(p[:3]) <= chroma
+    seen = bytearray(w * h)
+    for sy in range(y0, h):
+        for sx in range(w):
+            if seen[sy * w + sx] or not pale(px[sx, sy]):
+                continue
+            comp, stack = [], [(sx, sy)]
+            seen[sy * w + sx] = 1
+            while stack:
+                x, y = stack.pop()
+                comp.append((x, y))
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < w and y0 <= ny < h and not seen[ny * w + nx] and pale(px[nx, ny]):
+                        seen[ny * w + nx] = 1
+                        stack.append((nx, ny))
+            if len(comp) >= min_px:
+                for x, y in comp:
+                    r, g, b, _ = px[x, y]
+                    px[x, y] = (r, g, b, 0)
+    return img
+
+
+def trim_to_height(img: Image.Image, height: int) -> Image.Image:
+    """Crop a cut-out to its pixels and scale it to the given height."""
+    img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox() or (0, 0, *img.size))
+    return img.resize((max(1, round(img.width * height / img.height)), height), Image.LANCZOS)
 
 
 def place_in_box(img: Image.Image, w: int, h: int) -> Image.Image:
@@ -270,8 +317,9 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="list what would be generated")
     ap.add_argument("--direct", action="store_true", help="save straight into art/ (skip the review folder)")
     ap.add_argument("--experimental", action="store_true", help="include experimental assets (character rig parts)")
-    ap.add_argument("--ref-weight", type=float, default=0.35, help="how strongly a reference sheet steers the result (too high copies the sheet)")
-    ap.add_argument("--ref-end", type=float, default=0.6, help="stop applying the reference after this fraction of the steps")
+    ap.add_argument("--ref-weight", type=float, help="how strongly a reference sheet steers the result (default 0.35, or the asset's own; too high copies the sheet)")
+    ap.add_argument("--ref-end", type=float, help="stop applying the reference after this fraction of the steps (default 0.6, or the asset's own)")
+    ap.add_argument("--variants", type=int, default=1, help="takes per asset, saved as name.png, name~2.png... (promote the one you like)")
     args = ap.parse_args()
 
     folder = ROOT / "cases" / args.case
@@ -314,25 +362,32 @@ def main() -> int:
             if rel not in uploaded:
                 uploaded[rel] = upload(args.server, src)
             ref_name = uploaded[rel]
-        # Props render square and are trimmed and fitted afterwards; a wide canvas invites a whole scene.
-        gw, gh = (1024, 1024) if a.get("transparent") else sdxl_size(a["width"], a["height"])
-        # A fixed --seed stays reproducible but still differs per image, so layers don't repeat.
-        seed = (args.seed + zlib.crc32(a["path"].encode())) % 2**31 if args.seed is not None else random.randint(0, 2**31)
-        print(f"[{n}/{len(todo)}] {a['path']}  ({gw}x{gh} -> {a['width']}x{a['height']}, seed {seed})", flush=True)
-        t = time.time()
-        img = run(args.server, workflow(a["prompt"], a.get("negative", NEGATIVE), gw, gh, seed, args.checkpoint, not args.quality, args.steps, ref_name, args.ref_weight, args.ref_end))
-        if a.get("transparent"):
-            img = place_in_box(drop_specks(remove_backdrop(img)), a["width"], a["height"])
-        else:
-            img = fit(img, a["width"], a["height"])
-        if a.get("cutouts"):
-            img = cut_windows(img, a["cutouts"])
-        out = dest(a)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        img.save(out)
-        print(f"      saved {out.relative_to(ROOT)} in {time.time() - t:.0f}s", flush=True)
-        if not args.direct:
-            write_review_sheet(review, manifest)
+        # Cut-outs render near their own shape, but never wider than 1.6:1: a wide canvas
+        # invites a whole scene instead of one object.
+        gw, gh = sdxl_size(a["width"], a["height"], 1.6) if a.get("transparent") else sdxl_size(a["width"], a["height"])
+        for v in range(1, args.variants + 1):
+            # A fixed --seed stays reproducible but still differs per image, so layers don't repeat.
+            seed = (args.seed + zlib.crc32(a["path"].encode()) + 7919 * (v - 1)) % 2**31 if args.seed is not None else random.randint(0, 2**31)
+            out = dest(a) if v == 1 else dest(a).with_name(f"{dest(a).stem}~{v}.png")
+            print(f"[{n}/{len(todo)}] {out.name if v > 1 else a['path']}  ({gw}x{gh} -> {a['width']}x{a['height']}, seed {seed})", flush=True)
+            t = time.time()
+            img = run(args.server, workflow(a["prompt"], a.get("negative", NEGATIVE), gw, gh, seed, args.checkpoint, not args.quality, args.steps,
+                                            ref_name, args.ref_weight if args.ref_weight is not None else a.get("ref_weight", 0.35), args.ref_end if args.ref_end is not None else a.get("ref_end", 0.6)))
+            if a.get("trim"):
+                # in-scene figures: cropped to the figure and scaled to the target height (the
+                # game sizes them by height, so their width follows the pose)
+                img = trim_to_height(clean_figure(drop_specks(remove_backdrop(img))), a["height"])
+            elif a.get("transparent"):
+                img = place_in_box(drop_specks(remove_backdrop(img)), a["width"], a["height"])
+            else:
+                img = fit(img, a["width"], a["height"])
+            if a.get("cutouts"):
+                img = cut_windows(img, a["cutouts"])
+            out.parent.mkdir(parents=True, exist_ok=True)
+            img.save(out)
+            print(f"      saved {out.relative_to(ROOT)} in {time.time() - t:.0f}s", flush=True)
+            if not args.direct:
+                write_review_sheet(review, manifest)
     if not args.direct and review.exists():
         print(f"Review: open {write_review_sheet(review, manifest).relative_to(ROOT)}")
     return 0

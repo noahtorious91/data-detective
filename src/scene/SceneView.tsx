@@ -2,11 +2,12 @@
 // hotspots, exits and NPCs. Placeholder art is drawn procedurally from the scene palette
 // until the AI-generated backgrounds from the art bible land.
 import { useEffect, useRef } from 'react';
-import { Application, Assets, Container, Graphics, Sprite, Text, type FederatedPointerEvent } from 'pixi.js';
+import { Application, Assets, Container, Graphics, Sprite, Text, type FederatedPointerEvent, type Texture } from 'pixi.js';
 import type { Hotspot, SceneDef } from '../engine/types';
-import { Puppet, RIGS } from './rig';
+import { Puppet, RIGS, type RigDef } from './rig';
+import { CutoutPuppet, type Actor } from './cutout';
 import { buildBackdrop } from './backdrops';
-import { drawProp } from './props';
+import { drawProp, propText } from './props';
 import { PROP_CATALOG } from '../engine/content';
 
 /**
@@ -83,12 +84,38 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
           return null;
         }
       };
+      // A prop's art plus any text it carries in the story (a sign's name, the HALCYON stencil).
+      const propArt = async (prop: string, x: number, y: number, w: number, h: number, label?: string) => {
+        const s = await sprite(`props/${prop}`, x, y, w, h);
+        if (!s) return null;
+        s.tint = 0xc9cde0; // generated art is lit brighter than the night scenes
+        const c = new Container();
+        c.addChild(s);
+        const words = propText(prop, x, y, w, h, pal.accent, label);
+        if (words) c.addChild(words);
+        return c;
+      };
       const layerArt = async (layer: string, fallback: Container | null, width: number) => {
         const s = await sprite(`backgrounds/${scene.id}/${layer}`, -200, 0, width + 400, VH);
         if (!s) return fallback;
         const c = new Container();
         c.addChild(s);
         return c;
+      };
+      // Generated full-body figures replace the drawn rigs (see src/scene/cutout.ts).
+      const figures = new Map<string, Texture>();
+      for (const [key, url] of Object.entries(art)) {
+        const m = /^characters\/([^/]+)\/scene$/.exec(key);
+        if (!m) continue;
+        try {
+          figures.set(m[1], await Assets.load(url));
+        } catch {
+          // keep the rig
+        }
+      }
+      const makeActor = (id: string, rig: RigDef): Actor => {
+        const tex = figures.get(id);
+        return tex ? new CutoutPuppet(tex, rig) : new Puppet(rig);
       };
       if (disposed) return;
 
@@ -115,7 +142,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
 
       // Decor: props that set the scene but can't be clicked.
       for (const [i, d] of (scene.decor ?? []).entries()) {
-        const node = (await sprite(`props/${d.prop}`, d.x, d.y, d.w, d.h)) ?? drawProp(d.prop, d.x, d.y, d.w, d.h, pal.accent, d.label);
+        const node = (await propArt(d.prop, d.x, d.y, d.w, d.h, d.label)) ?? drawProp(d.prop, d.x, d.y, d.w, d.h, pal.accent, d.label);
         node.zIndex = depthOf(d.prop, d.y, d.h, d.front);
         world.addChild(node);
         placed.push({ id: `decor[${i}] ${d.prop}`, prop: d.prop, rect: [d.x, d.y, d.w, d.h], node });
@@ -136,7 +163,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       world.addChild(label);
 
       // --- player
-      const juno = new Puppet(RIGS.juno);
+      const juno = makeActor('juno', RIGS.juno);
       world.addChild(juno.root);
       const pos = { x: startX ?? scene.spawn.x, y: scene.spawn.y };
       let target: { x: number; y: number } | null = null;
@@ -153,7 +180,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       };
 
       // --- hotspots and NPCs
-      const npcs: { puppet: Puppet; id: string }[] = [];
+      const npcs: { puppet: Actor; id: string }[] = [];
       const outlines: { outline: Graphics; h: Hotspot }[] = [];
       let hovered: string | null = null;
       // Hold Tab to reveal every hotspot with its name.
@@ -190,7 +217,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
         const g = new Graphics();
         if (h.kind === 'npc') {
           const rigId = h.rig ?? (RIGS[h.id] ? h.id : 'generic');
-          const p = new Puppet(RIGS[rigId]);
+          const p = makeActor(h.id, RIGS[rigId]);
           const s = BASE_SCALE * depth(h.y + h.h);
           p.root.scale.set(-s, s); // face left, towards the entrance
           p.root.position.set(h.x + h.w / 2, h.y + h.h - p.def.feet * s);
@@ -207,7 +234,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
           const d = left ? -1 : 1;
           g.moveTo(px - 8 * d, py - 12).lineTo(px + 8 * d, py).lineTo(px - 8 * d, py + 12).stroke({ width: 5, color: pal.accent, cap: 'round', join: 'round' });
         } else {
-          const art = await sprite(`props/${h.prop ?? h.id}`, h.x, h.y, h.w, h.h);
+          const art = await propArt(h.prop ?? h.id, h.x, h.y, h.w, h.h, h.label);
           const drawn = art ?? drawProp(h.prop ?? '', h.x, h.y, h.w, h.h, pal.accent, h.label);
           node.addChild(drawn);
           placed.push({ id: h.id, prop: h.prop ?? '', rect: [h.x, h.y, h.w, h.h], node: drawn });
@@ -272,7 +299,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       const drops = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.8 }));
 
       // --- stage actors placed by cutscenes and stage effects
-      const actors = new Map<string, Puppet>();
+      const actors = new Map<string, Actor>();
       const actorY = scene.walkable.y_min + (scene.walkable.y_max - scene.walkable.y_min) * 0.35;
       let camSmooth: number | null = null;
 
@@ -323,7 +350,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
         for (const [id, a] of Object.entries(stage.actors)) {
           let puppet = actors.get(id);
           if (!puppet) {
-            puppet = new Puppet(RIGS[id] ?? RIGS.generic);
+            puppet = makeActor(id, RIGS[id] ?? RIGS.generic);
             (puppet.root as unknown as { stageX: number }).stageX = a.x;
             actors.set(id, puppet);
             world.addChild(puppet.root);

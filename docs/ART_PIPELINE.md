@@ -45,23 +45,49 @@ sampling instead of the fast 8-step Hyper-SD LoRA.
    it as an IP-Adapter style reference (`--ref-weight 0.35 --ref-end 0.6` by default; higher
    copies the whole sheet). Reference sheets are kept in `art/` but left out of the web build.
 
+4. `--variants N` renders N takes per asset (`desk.png`, `desk~2.png`...). Promote the one you
+   want by its file name (`npm run art:promote -- props/desk~2.png`); it's saved as `desk.webp`
+   and the other takes are discarded.
+
 A fixed `--seed` is offset per image, so a batch is reproducible without every layer repeating.
 
-**Status (first batch):**
+**Props** use their own recipe (`PROP_DESC` and `PROP_STYLE` in `tools/art/prompts.py`): a plain
+description of the object first, then "isolated object on a pure white background, cut-out,
+seen straight from the side, clean cel-shaded 2D illustration, bold dark outlines". Words like
+"game asset" or "sprite" make SDXL draw a sheet of variations, and "painterly" brings in paper
+texture that the cut-out can't remove. Use `--quality` for props: the 8-step fast mode
+ignores "plain background" far more often. The backdrop is removed by a flood fill from the
+edges that follows soft gradients and stops at the bold outlines. Text that matters in the
+story (sign names, the HALCYON stencil, the menu, locker numbers) is drawn by the game over the
+art (`propText` in `src/scene/props.ts`). Pipes, poles and windows stay procedural.
+
+**Characters in the scene**: `characters/<id>/scene.png` is one full-body side view, trimmed to
+the figure. Once promoted, the game draws it in place of the rig, at the rig's height
+(`src/scene/cutout.ts`): it breathes, nods while talking and bounces while walking, but has no
+moving limbs. Delete the file to go back to the rig.
+
+**Status:**
 
 | Asset | Result |
 | --- | --- |
-| Far skyline layers | ✅ in the game for every interior and Dockside |
-| Dialogue portraits | ✅ Juno, Mags, Tully, Wren. Dex and P-7 came out full-body; retry |
-| Reference sheets | ✅ Juno, Mags, Tully, Wren, Dex. P-7 keeps coming out as a humanoid mech |
+| Far skyline layers | ✅ every interior and Dockside |
+| Dialogue portraits | ✅ all 8 characters (Juno, Mags, Tully, Wren, Dex, P-7, the Regular, the Commuter) |
+| In-scene figures | ✅ all 8 characters replace the drawn rigs (`scene.webp`) |
+| Reference sheets | ✅ all 8 (P-7 needed a "product design sheet" prompt to stop it becoming a mech) |
+| Props | ✅ 40 of 47. Kept procedural: pipes, pole, window, counter, menu board, sign, warehouse wall |
 | Interior back walls | ❌ drawn in one-point perspective and full of furniture; paint these in Krita |
 | Dockside mid layer | ❌ opaque sky hides the far layer; needs a transparent sky |
-| Props | ❌ recognisable but not side-on or consistent; procedural props stay for now |
-| Rig parts | ❌ SDXL redraws the whole character; cut parts from a side view in Krita instead |
+| Rig parts | ❌ SDXL redraws the whole character; the cut-out figures replace the rigs instead |
 
-Earlier note: far skyline layers come out well. Props are recognisable but not yet consistent with
-each other or truly side-on; a style LoRA or a Krita touch-up pass is the next step before they
-beat the procedural props.
+What worked, for the next case:
+
+- Two or three takes per asset (`--variants`) and picking by eye. About half the first takes were usable.
+- Portraits need a light reference (`--ref-weight 0.15 --ref-end 0.35`); at 0.3 the full-body
+  sheet still produced full-body shots.
+- Figures often face left; promote them with `--flip` (the game expects them facing right).
+- Backdrop trapped inside an object (a desk's knee hole, between lantern wires) is cleared with
+  `--clear-holes` on promote. Don't use it on white objects.
+- Generated art is lit brighter than the night scenes, so the game tints it slightly.
 
 ## How it works
 
