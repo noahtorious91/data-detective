@@ -1,4 +1,5 @@
 import { CASES } from '../engine/content';
+import { Icon } from './Icon';
 import { exportSave } from '../engine/save';
 import { useGame } from '../engine/store';
 import { SaveControls } from './CaseFile';
@@ -11,7 +12,7 @@ export function CaseSelect() {
   return (
     <div className="case-select">
       <header className="title-block">
-        <p className="wip-banner">🚧 Work in progress: Case 1 is being built. Cases 2–6 are planned.</p>
+        <p className="wip-banner"><span className="wip-stripe" aria-hidden /> Work in progress: Case 1 is being built. Cases 2–6 are planned.</p>
         <h1>
           DATA <span>DETECTIVE</span>
         </h1>
@@ -44,14 +45,19 @@ export function CaseSelect() {
                     </button>
                   </div>
                 ) : (
-                  <p className="lock">🔒 {c.meta.status === 'planned' ? 'Coming soon' : 'Close the previous case first'}</p>
+                  <p className="lock"><Icon name="lock" size={16} /> {c.meta.status === 'planned' ? 'Coming soon' : 'Close the previous case first'}</p>
                 )}
               </article>
             );
           }),
         )}
       </div>
-      <SaveControls onExport={() => exportSave(save)} />
+      <div className="select-footer">
+        <SaveControls onExport={() => exportSave(save)} />
+        <button className="btn small" onClick={() => useGame.getState().setSettingsOpen(true)}>
+          <Icon name="settings" size={16} /> Settings
+        </button>
+      </div>
     </div>
   );
 }

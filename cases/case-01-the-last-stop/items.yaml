@@ -1,26 +1,26 @@
 items:
   - id: badge_photo
     name: Badge photo
-    icon: "🪪"
+    icon: badge
     description: "A photo of Wren's courier badge. Courier ID C-1182. The note is on your deck: notes/badge_photo.txt"
   - id: locker_key
     name: Locker key
-    icon: "🔑"
+    icon: key
     description: "A small brass key on a tag that reads 14."
     use_on: [locker_14]
   - id: card_stub
     name: Transit card stub
-    icon: "🎫"
+    icon: ticket
     description: "Half a transit card. Only the last digits survive: ...7731"
   - id: passcode
     name: Kiosk passcode
-    icon: "🔢"
+    icon: keypad
     description: "Unit P-7's maintenance passcode for kiosk-04: P7-0451"
   - id: dead_drop_chip
     name: Dead-drop chip
-    icon: "💾"
+    icon: chip
     description: "Tully's chip. Plug it in with `scan` anywhere: it shows up as chip-dd."
   - id: usb_drive
     name: USB drive
-    icon: "🔌"
+    icon: usb
     description: "A scuffed USB drive with a Halcyon sticker half peeled off."

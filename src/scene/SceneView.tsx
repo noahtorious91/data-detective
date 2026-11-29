@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { Application, Container, Graphics, Text, type FederatedPointerEvent } from 'pixi.js';
 import type { Hotspot, SceneDef } from '../engine/types';
 import { Puppet, RIGS } from './rig';
+import { useSettings } from '../engine/settings';
 
 const VH = 1080;
 const BASE_SCALE = 1.5; // characters ~40% of screen height
@@ -257,8 +258,9 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
         far.x = -camX * 0.2 - 200;
         mid.x = -camX * 0.5 - 200;
 
+        const still = useSettings.getState().reducedMotion;
         // edge arrows
-        pulse += dt;
+        if (!still) pulse += dt;
         edges.clear();
         const a = 0.35 + 0.35 * Math.abs(Math.sin(pulse * 2.4));
         const midY = app.screen.height * 0.55;
@@ -270,6 +272,10 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
         const sw = app.screen.width;
         const sh = app.screen.height;
         for (const d of drops) {
+          if (still) {
+            rain.moveTo(d.x * sw, d.y * sh).lineTo(d.x * sw - 2, d.y * sh + 8 * d.v);
+            continue;
+          }
           d.y += d.v * dt * 1.4;
           d.x -= dt * 0.08;
           if (d.y > 1) {

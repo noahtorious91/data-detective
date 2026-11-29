@@ -1,5 +1,6 @@
 // Corkboard of collected clues, plus the deduction screen when a case is ready to close.
 import { useState } from 'react';
+import { Icon } from './Icon';
 import { activeObjectives } from '../engine/progress';
 import { useGame } from '../engine/store';
 
@@ -20,7 +21,7 @@ export function EvidenceBoard() {
       <div className="board" onClick={(e) => e.stopPropagation()}>
         <header>
           <h2>Evidence board</h2>
-          <button className="btn small" onClick={() => setBoard(false)}>Close ✕</button>
+          <button className="btn small" onClick={() => setBoard(false)}><Icon name="close" size={16} /> Close</button>
         </header>
         <div className="cork">
           {!p.clues.length && <p className="muted">Nothing pinned yet. Clues land here as you find them.</p>}

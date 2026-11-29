@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Icon } from './Icon';
 import { CAST } from '../engine/content';
 import { allHold } from '../engine/progress';
 import { useGame } from '../engine/store';
@@ -113,10 +114,10 @@ export function Toasts() {
 }
 
 const VERBS: { verb: Verb; label: string; icon: string }[] = [
-  { verb: 'look', label: 'Look', icon: '👁' },
-  { verb: 'talk', label: 'Talk', icon: '💬' },
-  { verb: 'use', label: 'Use', icon: '✋' },
-  { verb: 'pickup', label: 'Pick up', icon: '🫳' },
+  { verb: 'look', label: 'Look', icon: 'look' },
+  { verb: 'talk', label: 'Talk', icon: 'talk' },
+  { verb: 'use', label: 'Use', icon: 'use' },
+  { verb: 'pickup', label: 'Pick up', icon: 'pickup' },
 ];
 
 export function VerbMenu({ hotspot, at, onClose }: { hotspot: Hotspot; at: { x: number; y: number }; onClose: () => void }) {
@@ -133,7 +134,7 @@ export function VerbMenu({ hotspot, at, onClose }: { hotspot: Hotspot; at: { x: 
             interact(hotspot, v.verb);
           }}
         >
-          <span>{v.icon}</span> {v.label}
+          <Icon name={v.icon} size={18} /> {v.label}
         </button>
       ))}
     </div>

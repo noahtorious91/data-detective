@@ -155,7 +155,7 @@ export class Shell {
       }
       case 'inv': {
         if (!p.items.length) return 'Pockets: lint.';
-        return p.items.map((i) => `${c.items[i]?.icon ?? '•'} ${c.items[i]?.name ?? i}: ${c.items[i]?.description ?? ''}`).join('\r\n');
+        return p.items.map((i) => `• ${c.items[i]?.name ?? i}: ${c.items[i]?.description ?? ''}`).join('\r\n');
       }
       case 'hint':
         return `${C.amber}${s.hint()}${C.reset}`;

@@ -7,6 +7,7 @@ import { activeObjectives, allHold, grade, newProgress, pickAction, type CasePro
 import { emptySave, writeAutosave, type SaveData } from './save';
 import type { Action, CaseBundle, Effect, Hotspot, ObjectiveDef, Verb } from './types';
 import { dropAllTables, loadCsvTable, runSql } from '../exec/duckdb';
+import { play } from '../audio/sound';
 
 export interface Caption {
   speaker?: string; // cast id; omitted = Juno's inner voice
@@ -45,6 +46,7 @@ interface UiState {
   travelling: string | null;
   lastActivity: number;
   workbenchSql: string;
+  settingsOpen: boolean;
 }
 
 interface Store extends UiState {
@@ -77,6 +79,7 @@ interface Store extends UiState {
   setDeck(open: boolean, tab?: UiState['deckTab']): void;
   setBoard(open: boolean): void;
   setWorkbenchSql(sql: string): void;
+  setSettingsOpen(open: boolean): void;
   touch(): void;
 
   addFile(file: DeckFile): Promise<void>;
@@ -112,6 +115,7 @@ export const useGame = create<Store>((set, get) => {
     if (!p || p.done.includes(o.id)) return;
     mutate((p) => p.done.push(o.id));
     get().toast(`Objective complete: ${o.title}`, 'objective');
+    play('success');
     get().run(o.rewards);
   };
 
@@ -161,6 +165,7 @@ export const useGame = create<Store>((set, get) => {
     travelling: null,
     lastActivity: Date.now(),
     workbenchSql: 'SELECT * FROM deliveries LIMIT 10;',
+    settingsOpen: false,
     save: emptySave(),
 
     caseBundle: () => {
@@ -208,6 +213,7 @@ export const useGame = create<Store>((set, get) => {
           case 'give_item':
             mutate((p) => void (!p.items.includes(val) && p.items.push(val)));
             get().toast(`Got: ${get().caseBundle()?.items[val]?.name ?? val}`, 'item');
+            play('item');
             break;
           case 'remove_item':
             mutate((p) => void (p.items = p.items.filter((i) => i !== val)));
@@ -241,6 +247,7 @@ export const useGame = create<Store>((set, get) => {
             if (!get().progress()?.clues.includes(val)) {
               mutate((p) => void p.clues.push(val));
               get().toast(`Clue pinned: ${get().caseBundle()?.clues[val]?.title ?? val}`, 'clue');
+              play('clue');
             }
             break;
           case 'play_dialogue':
@@ -312,6 +319,7 @@ export const useGame = create<Store>((set, get) => {
       const loc = c?.meta.locations?.find((l) => l.id === locationId);
       if (!loc) return;
       set({ travelling: locationId, dialogue: null });
+      play('travel');
       setTimeout(() => {
         set({ travelling: null });
         get().enterScene(loc.scene);
@@ -412,6 +420,7 @@ export const useGame = create<Store>((set, get) => {
         get().say("My deck's on the desk. I should pick it up first.");
         return;
       }
+      if (open !== get().deckOpen) play(open ? 'open' : 'close');
       set({ deckOpen: open, ...(tab ? { deckTab: tab } : {}) });
     },
     setBoard(open) {
@@ -419,6 +428,9 @@ export const useGame = create<Store>((set, get) => {
     },
     setWorkbenchSql(sql) {
       set({ workbenchSql: sql });
+    },
+    setSettingsOpen(open) {
+      set({ settingsOpen: open });
     },
     touch() {
       set({ lastActivity: Date.now() });
@@ -485,7 +497,10 @@ export const useGame = create<Store>((set, get) => {
       if (ok) {
         set({ boardOpen: false });
         complete(o);
-      } else get().say(o.check.wrong_line ?? "That doesn't fit. Look again.");
+      } else {
+        play('error');
+        get().say(o.check.wrong_line ?? "That doesn't fit. Look again.");
+      }
       return ok;
     },
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Icon } from '../ui/Icon';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import './monaco';
 import { useGame } from '../engine/store';
@@ -88,11 +89,11 @@ export function Workbench({ visible }: { visible: boolean }) {
         </div>
         <div className="wb-bar">
           <button className="btn primary" onClick={() => void run()} disabled={running}>
-            {running ? 'Running…' : 'Run ▶'}
+            {running ? 'Running…' : <>Run <Icon name="play" size={14} /></>}
           </button>
           <span className="muted">Ctrl/⌘ + Enter</span>
           {passed.map((p) => (
-            <span key={p} className="pass">✔ {p}</span>
+            <span key={p} className="pass"><Icon name="check" size={15} /> {p}</span>
           ))}
         </div>
         <div className="wb-results">

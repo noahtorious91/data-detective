@@ -1,6 +1,7 @@
 // Right-hand panel with three separate menus: Case, Objectives and Inventory.
 // Tabs show a badge when something new lands there that the player hasn't looked at yet.
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './Icon';
 import { activeObjectives } from '../engine/progress';
 import { exportSave, importSave } from '../engine/save';
 import { useGame } from '../engine/store';
@@ -10,9 +11,9 @@ import type { CaseProgress } from '../engine/progress';
 type Tab = 'case' | 'objectives' | 'inventory';
 
 const TABS: { id: Tab; label: string; icon: string; key: string }[] = [
-  { id: 'case', label: 'Case', icon: '🗂', key: 'c' },
-  { id: 'objectives', label: 'Objectives', icon: '🎯', key: 'o' },
-  { id: 'inventory', label: 'Inventory', icon: '🎒', key: 'i' },
+  { id: 'case', label: 'Case', icon: 'case', key: 'c' },
+  { id: 'objectives', label: 'Objectives', icon: 'objectives', key: 'o' },
+  { id: 'inventory', label: 'Inventory', icon: 'inventory', key: 'i' },
 ];
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLElement && t.isContentEditable);
@@ -22,6 +23,7 @@ export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle
   const p = useGame((s) => s.save.current)!;
   const setBoard = useGame((s) => s.setBoard);
   const hint = useGame((s) => s.hint);
+  const openSettings = () => useGame.getState().setSettingsOpen(true);
   const [tab, setTab] = useState<Tab>('objectives');
   const open = (t: Tab) => {
     setTab(t);
@@ -68,21 +70,24 @@ export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle
     return (
       <aside className="casefile collapsed" aria-label="Case menu (collapsed)">
         <button className="rail-toggle" onClick={() => onToggle(false)} title="Expand menu (M)" aria-label="Expand menu">
-          ‹
+          <Icon name="left" />
         </button>
         {TABS.map((t) => (
           <button key={t.id} className="rail-btn" onClick={() => open(t.id)} title={`${t.label} (${t.key.toUpperCase()})`} aria-label={t.label}>
-            <span className="menu-icon">{t.icon}</span>
+            <span className="menu-icon"><Icon name={t.icon} size={22} /></span>
             {unseen[t.id] > 0 && <span className="badge">{unseen[t.id]}</span>}
           </button>
         ))}
         <button className="rail-btn" onClick={() => setBoard(true)} title="Evidence board" aria-label="Evidence board">
-          <span className="menu-icon">📌</span>
+          <span className="menu-icon"><Icon name="evidence" size={22} /></span>
         </button>
         <button className="rail-btn" onClick={() => hint()} title="Hint" aria-label="Hint">
-          <span className="menu-icon">💡</span>
+          <span className="menu-icon"><Icon name="hint" size={22} /></span>
         </button>
-        <span className="rail-favours" title="Favours">★{p.favours}</span>
+        <button className="rail-btn" onClick={openSettings} title="Settings" aria-label="Settings">
+          <span className="menu-icon"><Icon name="settings" size={22} /></span>
+        </button>
+        <span className="rail-favours" title="Favours"><Icon name="star" size={14} />{p.favours}</span>
       </aside>
     );
   }
@@ -91,11 +96,11 @@ export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle
     <aside className="casefile">
       <nav className="menu-tabs" role="tablist">
         <button className="collapse-btn" onClick={() => onToggle(true)} title="Collapse menu (M)" aria-label="Collapse menu">
-          ›
+          <Icon name="right" size={18} />
         </button>
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)} title={`${t.label} (${t.key.toUpperCase()})`}>
-            <span className="menu-icon">{t.icon}</span>
+            <span className="menu-icon"><Icon name={t.icon} size={22} /></span>
             <span>{t.label}</span>
             {unseen[t.id] > 0 && <span className="badge">{unseen[t.id]}</span>}
           </button>
@@ -109,9 +114,9 @@ export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle
       </div>
 
       <footer className="menu-footer">
-        <button className="btn" onClick={() => setBoard(true)}>📌 Evidence ({p.clues.length})</button>
-        <button className="btn" onClick={() => hint()}>💡 Hint</button>
-        <span className="favours" title="Earn favours from side jobs; spend them on Tully's tips">★ {p.favours}</span>
+        <button className="btn" onClick={() => setBoard(true)}><Icon name="evidence" size={18} /> Evidence ({p.clues.length})</button>
+        <button className="btn" onClick={() => hint()}><Icon name="hint" size={18} /> Hint</button>
+        <span className="favours" title="Earn favours from side jobs; spend them on Tully's tips"><Icon name="star" size={16} /> {p.favours}</span>
       </footer>
     </aside>
   );
@@ -146,7 +151,7 @@ function CaseMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
       {p.clues.length ? (
         <ul className="clue-list">
           {p.clues.slice(-4).reverse().map((id) => (
-            <li key={id}>📌 {c.clues[id]?.title}</li>
+            <li key={id}><Icon name="pin" size={15} /> {c.clues[id]?.title}</li>
           ))}
         </ul>
       ) : (
@@ -154,8 +159,11 @@ function CaseMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
       )}
       <button className="btn small" onClick={() => setBoard(true)}>Open evidence board</button>
 
-      <h3>Save</h3>
+      <h3>Save and settings</h3>
       <SaveControls onExport={() => exportSave(save)} />
+      <button className="btn small" style={{ alignSelf: 'flex-start' }} onClick={() => useGame.getState().setSettingsOpen(true)}>
+        <Icon name="settings" size={16} /> Settings
+      </button>
       <p className="small muted">Progress autosaves in this browser. Export a save file to move it to another one.</p>
       <button className="link small" onClick={quit}>← Back to case select</button>
     </div>
@@ -205,7 +213,7 @@ function ObjectivesMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
       {current && c.hints[current.id] && (
         <div className="hint-box">
           <p className="small">Stuck on <strong>{current.title}</strong>? Next hint: {tier > 3 ? 'all used' : nextHint}</p>
-          <button className="btn small" onClick={() => hint()} disabled={tier > 3}>💡 Get hint</button>
+          <button className="btn small" onClick={() => hint()} disabled={tier > 3}><Icon name="hint" size={16} /> Get hint</button>
         </div>
       )}
 
@@ -217,7 +225,7 @@ function ObjectivesMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
           {showDone && (
             <ul className="objectives done">
               {done.map((o) => (
-                <li key={o.id}>✔ {o.title}</li>
+                <li key={o.id}><Icon name="check" size={14} /> {o.title}</li>
               ))}
             </ul>
           )}
@@ -243,7 +251,7 @@ function InventoryMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
           const item = c.items[id];
           return (
             <button key={id} className={`item-slot ${inspect === id ? 'inspecting' : ''} ${selected === id ? 'selected' : ''}`} onClick={() => setInspect(id)} title={item?.name}>
-              <span className="item-icon">{item?.icon}</span>
+              <span className="item-icon"><Icon name={item?.icon ?? 'case'} size={30} /></span>
               <span className="item-name">{item?.name}</span>
             </button>
           );
@@ -253,15 +261,15 @@ function InventoryMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
       {shown && (
         <div className="item-detail">
           <div className="item-detail-head">
-            <span className="item-icon big">{shown.icon}</span>
+            <span className="item-icon big"><Icon name={shown.icon} size={34} /></span>
             <strong>{shown.name}</strong>
           </div>
           <p className="small">{shown.description}</p>
           <div className="row">
             <button className="btn small primary" onClick={() => selectItem(selected === shown.id ? null : shown.id)}>
-              {selected === shown.id ? 'Put it away' : '✋ Use on…'}
+              {selected === shown.id ? 'Put it away' : <><Icon name="use" size={16} /> Use on…</>}
             </button>
-            <button className="btn small" onClick={() => say(shown.description)}>👁 Look</button>
+            <button className="btn small" onClick={() => say(shown.description)}><Icon name="look" size={16} /> Look</button>
           </div>
         </div>
       )}
@@ -278,8 +286,8 @@ export function SaveControls({ onExport }: { onExport: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   return (
     <section className="save-controls">
-      <button className="btn small" onClick={onExport}>⬇ Export save</button>
-      <button className="btn small" onClick={() => input.current?.click()}>⬆ Import save</button>
+      <button className="btn small" onClick={onExport}><Icon name="export" size={16} /> Export save</button>
+      <button className="btn small" onClick={() => input.current?.click()}><Icon name="import" size={16} /> Import save</button>
       <input
         ref={input}
         type="file"

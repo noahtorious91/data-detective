@@ -10,6 +10,8 @@ import { CaseFile } from './CaseFile';
 import { EvidenceBoard } from './EvidenceBoard';
 import { MapView } from './MapView';
 import { Captions, Cutscene, DialogueBox, VerbMenu } from './Overlays';
+import { Icon } from './Icon';
+import { useSettings } from '../engine/settings';
 
 const IDLE_NUDGE_MS = 90_000;
 const PANEL_KEY = 'data-detective:panel-collapsed';
@@ -20,6 +22,21 @@ function readCollapsed(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Small HUD buttons beside the deck: sound on/off and settings. */
+function HudTools() {
+  const muted = useSettings((s) => s.muted);
+  return (
+    <div className="hud-tools">
+      <button className="hud-icon" onMouseDown={(e) => e.preventDefault()} onClick={(e) => (e.stopPropagation(), useSettings.getState().set({ muted: !muted }))} title={muted ? 'Sound off' : 'Sound on'} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>
+        <Icon name={muted ? 'mute' : 'sound'} size={18} />
+      </button>
+      <button className="hud-icon" onMouseDown={(e) => e.preventDefault()} onClick={(e) => (e.stopPropagation(), useGame.getState().setSettingsOpen(true))} title="Settings" aria-label="Settings">
+        <Icon name="settings" size={18} />
+      </button>
+    </div>
+  );
 }
 
 /** While a conversation is open the scene is dimmed and can't be clicked. */
@@ -46,7 +63,7 @@ function DeckButton() {
       }}
       title={hasDeck ? 'Cyberdeck (` key)' : 'Your deck is on the desk in your office'}
     >
-      <span className="hud-deck-icon">⌨</span>
+      <Icon name="deck" size={20} />
       <span>{hasDeck ? (deckOpen ? 'Close deck' : 'Deck') : 'Deck: on the desk'}</span>
       {hasDeck && <kbd>`</kbd>}
     </button>
@@ -132,6 +149,7 @@ export function Game() {
           {scene ? <SceneView key={scene.id} scene={scene} startX={startX} callbacks={callbacks} /> : <MapView />}
           {scene && <div className="scene-name">{scene.name}</div>}
           <DeckButton />
+          <HudTools />
           {menu && <VerbMenu hotspot={menu.h} at={menu.at} onClose={() => setMenu(null)} />}
           <Captions />
           <DialogueDim />
@@ -152,7 +170,7 @@ export function Game() {
               SQL workbench
             </button>
             <button className="close" onClick={() => setDeck(false)}>
-              ▾ close
+              <Icon name="down" size={16} /> close
             </button>
           </nav>
           <div className="deck-body">
