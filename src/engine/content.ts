@@ -3,7 +3,7 @@
 import { parse } from 'yaml';
 import type {
   CaseBundle, CaseMeta, CastMember, ClueDef, CutsceneDef, DialogueDef, HintDef, ItemDef,
-  MachineDef, ObjectiveDef, SceneDef, WorldLocation,
+  MachineDef, ObjectiveDef, SceneDef, SkillNode, SkillTree, WorldLocation,
 } from './types';
 
 const yamlFiles = import.meta.glob('/cases/**/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -71,3 +71,5 @@ export function getCase(id: string): CaseBundle {
   if (!c) throw new Error(`Unknown case ${id}`);
   return c;
 }
+
+export const SKILLS = doc<{ trees: SkillTree[]; nodes: SkillNode[] }>('/cases/_world/skills.yaml')!;

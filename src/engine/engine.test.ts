@@ -78,3 +78,17 @@ describe('save files', () => {
     expect(() => migrate({ schemaVersion: 999 })).toThrow(/newer/);
   });
 });
+
+describe('skill trees', async () => {
+  const { skillState } = await import('./skills');
+  const node = (n: number, id = 'sql.where') => ({ id, tree: 'sql' as const, case: n, name: '', summary: '', tutorial: { intro: '', examples: [] } });
+  const bundle = { meta: { number: 1 }, objectives: [{ id: 'q1', teaches: ['sql.where'] }] } as never;
+  it('learns a node when an objective that teaches it is done', () => {
+    expect(skillState(node(1), { closed: [], bundle, progress: progress({ done: [] }) })).toBe('current');
+    expect(skillState(node(1), { closed: [], bundle, progress: progress({ done: ['q1'] }) })).toBe('learned');
+  });
+  it('locks later chapters and learns closed ones', () => {
+    expect(skillState(node(3), { closed: [], bundle, progress: progress() })).toBe('locked');
+    expect(skillState(node(1), { closed: [1], bundle: null, progress: null })).toBe('learned');
+  });
+});

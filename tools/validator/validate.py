@@ -285,6 +285,52 @@ def validate_case(folder: Path) -> Report:
     return r
 
 
+def validate_skills(case_folders: list[Path]) -> Report:
+    """Skill trees: structure, objective links, coverage, and runnable tutorial SQL."""
+    r = Report("skill trees")
+    doc = load(CASES / "_world" / "skills.yaml")
+    trees = {t["id"] for t in doc.get("trees", [])}
+    nodes = {n["id"]: n for n in doc.get("nodes", [])}
+    r.check(len(nodes) == len(doc.get("nodes", [])), "skills.yaml: duplicate node ids")
+    for nid, n in nodes.items():
+        r.check(n.get("tree") in trees, f"skill {nid}: unknown tree '{n.get('tree')}'")
+        r.check(nid.split(".")[0] == n.get("tree"), f"skill {nid}: id prefix should match tree '{n.get('tree')}'")
+        for req in n.get("requires", []):
+            r.check(req in nodes, f"skill {nid}: requires unknown node '{req}'")
+        tut = n.get("tutorial") or {}
+        r.check(bool(tut.get("intro")), f"skill {nid}: tutorial needs an intro")
+        r.check(len(tut.get("examples", [])) > 0, f"skill {nid}: tutorial needs at least one example")
+
+    for folder in case_folders:
+        case = load(folder / "case.yaml")
+        if case.get("status") != "playable":
+            continue
+        objectives = load(folder / "objectives.yaml").get("objectives", [])
+        taught = set()
+        for o in objectives:
+            for t in o.get("teaches", []):
+                r.check(t in nodes, f"{folder.name} objective {o['id']}: teaches unknown skill '{t}'")
+                taught.add(t)
+        for nid, n in nodes.items():
+            if n.get("case") == case.get("number"):
+                r.check(nid in taught, f"skill {nid}: chapter {n['case']} never teaches it (no objective lists it)")
+        # Tutorial SQL marked run: true must work on this chapter's data.
+        con = duckdb.connect()
+        for csv in sorted((folder / "data").glob("*.csv")):
+            con.execute(f"CREATE TABLE {csv.stem} AS SELECT * FROM read_csv_auto('{csv.as_posix()}')")
+        for nid, n in nodes.items():
+            if n.get("case") != case.get("number"):
+                continue
+            for ex in n["tutorial"].get("examples", []):
+                if ex.get("run"):
+                    try:
+                        rows = con.execute(ex["code"]).fetchall()
+                        r.check(len(rows) > 0, f"skill {nid}: example '{ex['title']}' returns no rows")
+                    except duckdb.Error as e:
+                        r.err(f"skill {nid}: example '{ex['title']}' fails: {e}")
+    return r
+
+
 def normalise(rows) -> list[list[str]]:
     def cell(v):
         if v is None:
@@ -309,6 +355,11 @@ def main() -> int:
         for e in r.errors:
             print(f"    - {e}")
         failed += bool(r.errors)
+    r = validate_skills(folders)
+    print(f"[{'PASS' if not r.errors else 'FAIL'}] {r.case}: {r.passed} checks passed, {len(r.errors)} failed")
+    for e in r.errors:
+        print(f"    - {e}")
+    failed += bool(r.errors)
     return 1 if failed else 0
 
 

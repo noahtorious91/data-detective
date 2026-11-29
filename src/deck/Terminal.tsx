@@ -7,6 +7,9 @@ import { C } from './format';
 
 export const shell = new Shell();
 
+/** Lets other UI (tutorial "Try it" buttons) type a command at the prompt, ready to run. */
+export const terminalApi = { type: (_text: string) => {} };
+
 export function DeckTerminal({ visible }: { visible: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const termRef = useRef<Terminal | null>(null);
@@ -33,6 +36,12 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
     const replaceLine = (text: string) => {
       term.write('\x1b[2K\r' + shell.prompt() + text);
       buffer = text;
+    };
+
+    terminalApi.type = (text: string) => {
+      if (busy) return;
+      replaceLine(text);
+      term.focus();
     };
 
     term.writeln(`${C.cyan}DECK OS 0.9${C.reset}  ${C.dim}type \`help\` to start${C.reset}`);

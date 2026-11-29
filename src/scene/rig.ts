@@ -42,100 +42,218 @@ const box = (x: number, y: number, w: number, h: number, color: string, r = 0, s
   (r ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h)).fill(color).stroke({ width: stroke, color: INK, alpha: 0.9 });
 };
 
-type HairStyle = 'undercut' | 'crop' | 'curls' | 'bun' | 'swept';
+type HairStyle = 'undercut' | 'crop' | 'curls' | 'bun' | 'swept' | 'long';
 type Extra = 'deck' | 'longcoat' | 'headset' | 'clipboard' | 'rolled' | 'stripes' | 'helmet' | 'apron' | 'loudshirt' | 'chopsticks' | 'hood';
+type Build = 'slim' | 'average' | 'broad' | 'round';
 
 interface HumanOpts {
   coat: string;
   pants: string;
+  shoes?: string;
   skin: string;
   hair: string;
   hairStyle: HairStyle;
   accent: string;
   tall?: number;
-  slim?: boolean;
+  build?: Build;
   extras?: Extra[];
   jitter?: boolean;
 }
 
+/** Darken a hex colour (k < 1) for shadow sides. */
+function shade(hex: string, k: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join('');
+}
+
+/*
+ * Heads are true side profiles facing +x: one visible eye, nose and lips on the front edge,
+ * the ear at the back. (The old rig put a front-facing pair of eyes on a profile head, which
+ * read as one eye drawn twice.) Coordinates are relative to the head joint at the top of the
+ * neck; the head rises to about y = -60.
+ */
+function headPath(g: Graphics) {
+  g.moveTo(-6, 2)
+    .quadraticCurveTo(-21, -4, -22, -22) // back of the head
+    .quadraticCurveTo(-25, -50, -6, -57) // crown
+    .quadraticCurveTo(12, -62, 21, -49) // top to forehead
+    .quadraticCurveTo(26, -42, 25, -35) // forehead to brow
+    .lineTo(23, -31) // into the bridge of the nose
+    .lineTo(31, -22) // nose tip
+    .quadraticCurveTo(29, -19, 25, -19) // under the nose
+    .lineTo(27, -15) // upper lip
+    .lineTo(24.5, -12.5) // mouth line
+    .lineTo(26, -9) // lower lip
+    .quadraticCurveTo(26, 0, 16, 2) // chin to jaw
+    .lineTo(8, 5) // under the jaw into the neck
+    .closePath();
+}
+
 function hairDraw(style: HairStyle, color: string) {
   return (g: Graphics) => {
+    const cap = () =>
+      g
+        .moveTo(-22, -22)
+        .quadraticCurveTo(-28, -54, -6, -61)
+        .quadraticCurveTo(15, -66, 25, -46)
+        .lineTo(18, -48)
+        .quadraticCurveTo(4, -51, -9, -45)
+        .quadraticCurveTo(-15, -37, -13, -22)
+        .closePath()
+        .fill(color)
+        .stroke({ width: 3, color: INK });
     switch (style) {
       case 'undercut':
-        // shaved sides, long swept top that falls toward the face
-        g.roundRect(-24, -54, 44, 16, 7).fill(color).stroke({ width: 3, color: INK });
-        g.poly([2, -52, 30, -46, 24, -36, 6, -42]).fill(color).stroke({ width: 3, color: INK });
-        g.rect(-22, -40, 10, 14).fill({ color, alpha: 0.45 });
+        // shaved back and sides, a long top swept forward over the brow
+        g.moveTo(-21, -22).quadraticCurveTo(-25, -40, -15, -46).lineTo(-9, -30).closePath().fill({ color, alpha: 0.35 });
+        g.moveTo(-15, -46)
+          .quadraticCurveTo(-18, -62, 2, -64)
+          .quadraticCurveTo(24, -64, 32, -45)
+          .lineTo(26, -40)
+          .lineTo(22, -47)
+          .quadraticCurveTo(6, -51, -10, -44)
+          .closePath()
+          .fill(color)
+          .stroke({ width: 3, color: INK });
         break;
       case 'curls':
-        for (const [x, y] of [[-18, -48], [-6, -54], [8, -54], [18, -48], [-22, -36], [-14, -40]]) g.circle(x, y, 9).fill(color).stroke({ width: 2.5, color: INK });
+        for (const [x, y] of [[-21, -24], [-24, -36], [-20, -48], [-10, -57], [3, -61], [15, -57], [-14, -30]]) g.circle(x, y, 8.5).fill(color).stroke({ width: 2.5, color: INK });
         break;
       case 'bun':
-        g.circle(-14, -58, 9).fill(color).stroke({ width: 3, color: INK });
-        g.roundRect(-24, -54, 46, 14, 7).fill(color).stroke({ width: 3, color: INK });
+        cap();
+        g.circle(-19, -58, 9).fill(color).stroke({ width: 3, color: INK });
         break;
       case 'swept':
-        g.poly([-24, -40, -20, -56, 10, -58, 26, -48, 18, -44, -10, -46]).fill(color).stroke({ width: 3, color: INK });
+        cap();
+        g.poly([-20, -50, -34, -56, -22, -40, -30, -40, -20, -30]).fill(color).stroke({ width: 2.5, color: INK });
+        break;
+      case 'long':
+        g.moveTo(-14, -44).quadraticCurveTo(-30, -20, -24, 14).lineTo(-10, 12).quadraticCurveTo(-12, -10, -8, -30).closePath().fill(color).stroke({ width: 3, color: INK });
+        cap();
         break;
       default:
-        g.roundRect(-24, -55, 46, 16, 8).fill(color).stroke({ width: 3, color: INK });
+        cap();
     }
   };
 }
 
+const BUILDS: Record<Build, { sh: number; waist: number; belly: number }> = {
+  slim: { sh: 54, waist: 42, belly: 0 },
+  average: { sh: 62, waist: 50, belly: 0 },
+  broad: { sh: 72, waist: 58, belly: 0 },
+  round: { sh: 66, waist: 60, belly: 14 },
+};
+
 function humanoid(id: string, o: HumanOpts): RigDef {
   const t = o.tall ?? 1;
   const leg = 110 * t;
-  const w = o.slim ? 0.86 : 1;
+  const torsoH = 112 * t;
+  const b = BUILDS[o.build ?? 'average'];
   const ex = new Set(o.extras ?? []);
   const sleeve = o.coat;
   const forearm = ex.has('rolled') ? o.skin : sleeve;
+  const shoes = o.shoes ?? '#0c0f1a';
+  const sh = b.sh / 2;
+  const wa = b.waist / 2;
+
+  // A limb segment: rounded, slightly tapered, with a darker back edge for volume.
+  const limb = (w: number, h: number, color: string, taper = 0.85) => (g: Graphics) => {
+    const top = w / 2;
+    const bot = (w * taper) / 2;
+    g.moveTo(-top, 0).lineTo(top, 0).lineTo(bot, h).quadraticCurveTo(0, h + bot, -bot, h).closePath().fill(color).stroke({ width: 3, color: INK, alpha: 0.9 });
+    g.moveTo(-top + 2, 2).lineTo(-top * 0.2, 2).lineTo(-bot * 0.2, h - 2).lineTo(-bot + 2, h - 2).closePath().fill({ color: '#000000', alpha: 0.18 });
+  };
+  const hand = (g: Graphics) => {
+    g.roundRect(-7, -1, 14, 17, 7).fill(o.skin).stroke({ width: 2.5, color: INK });
+    g.circle(7, 4, 4).fill(o.skin).stroke({ width: 2, color: INK });
+  };
+  const shoe = (g: Graphics) => {
+    g.moveTo(-11, -6).lineTo(14, -6).quadraticCurveTo(26, -5, 26, 4).lineTo(-11, 6).closePath().fill(shoes).stroke({ width: 3, color: INK });
+    g.rect(-11, 3, 37, 3).fill({ color: '#ffffff', alpha: 0.12 });
+  };
+
   const parts: PartDef[] = [
-    { id: 'hips', at: [0, 0], draw: box(-26 * w, -10, 52 * w, 24, o.pants, 6), z: 3 },
-    { id: 'legBackU', parent: 'hips', at: [-6, 8], draw: box(-11, 0, 22, leg / 2, o.pants, 4), z: 1 },
-    { id: 'legBackL', parent: 'legBackU', at: [0, leg / 2], draw: box(-10, 0, 20, leg / 2, o.pants, 4), z: 1 },
-    { id: 'footBack', parent: 'legBackL', at: [0, leg / 2], draw: box(-9, -6, 31, 12, '#0c0f1a', 4), z: 1 },
-    { id: 'legFrontU', parent: 'hips', at: [6, 8], draw: box(-11, 0, 22, leg / 2, o.pants, 4), z: 4 },
-    { id: 'legFrontL', parent: 'legFrontU', at: [0, leg / 2], draw: box(-10, 0, 20, leg / 2, o.pants, 4), z: 4 },
-    { id: 'footFront', parent: 'legFrontL', at: [0, leg / 2], draw: box(-9, -6, 31, 12, '#0c0f1a', 4), z: 4 },
+    { id: 'hips', at: [0, 0], draw: (g) => void g.roundRect(-wa, -10, wa * 2, 24, 8).fill(o.pants).stroke({ width: 3, color: INK }), z: 3 },
+    { id: 'legBackU', parent: 'hips', at: [-6, 8], draw: limb(22, leg / 2, shade(o.pants, 0.8)), z: 1 },
+    { id: 'legBackL', parent: 'legBackU', at: [0, leg / 2], draw: limb(19, leg / 2, shade(o.pants, 0.8), 0.9), z: 1 },
+    { id: 'footBack', parent: 'legBackL', at: [0, leg / 2], draw: shoe, z: 1 },
+    { id: 'legFrontU', parent: 'hips', at: [6, 8], draw: limb(22, leg / 2, o.pants), z: 4 },
+    { id: 'legFrontL', parent: 'legFrontU', at: [0, leg / 2], draw: limb(19, leg / 2, o.pants, 0.9), z: 4 },
+    { id: 'footFront', parent: 'legFrontL', at: [0, leg / 2], draw: shoe, z: 4 },
     {
       id: 'torso',
       parent: 'hips',
       at: [0, -6],
       draw: (g) => {
-        box(-30 * w, -112 * t, 60 * w, 118 * t, o.coat, 12)(g);
-        // lapel and collar line
-        g.moveTo(6, -110 * t).lineTo(-4, -60 * t).stroke({ width: 3, color: INK, alpha: 0.6 });
+        // Tapered from shoulders to waist; a round build pushes the belly forward.
+        g.moveTo(-wa, 6)
+          .lineTo(wa + 2, 6)
+          .quadraticCurveTo(wa + b.belly + 4, -torsoH * 0.35, sh, -torsoH * 0.86)
+          .quadraticCurveTo(sh, -torsoH, sh - 14, -torsoH - 2)
+          .lineTo(-sh + 12, -torsoH - 2)
+          .quadraticCurveTo(-sh, -torsoH, -sh, -torsoH * 0.86)
+          .closePath()
+          .fill(o.coat)
+          .stroke({ width: 3, color: INK });
+        // back-side shadow and a neon rim light down the front edge
+        g.moveTo(-wa + 2, 4).lineTo(-6, 4).lineTo(-8, -torsoH + 2).lineTo(-sh + 10, -torsoH + 2).quadraticCurveTo(-sh + 3, -torsoH * 0.9, -sh + 3, -torsoH * 0.84).closePath().fill({ color: '#000000', alpha: 0.2 });
+        g.moveTo(sh - 2, -torsoH * 0.84).quadraticCurveTo(wa + b.belly + 1, -torsoH * 0.35, wa, 2).stroke({ width: 2, color: o.accent, alpha: 0.55 });
+        // collar
+        g.moveTo(4, -torsoH - 1).lineTo(14, -torsoH + 18).lineTo(20, -torsoH - 1).stroke({ width: 3, color: INK, alpha: 0.7 });
         if (ex.has('loudshirt')) {
-          for (let i = 0; i < 14; i++) g.circle(-22 * w + (i % 4) * 14, -100 * t + Math.floor(i / 4) * 24, 4).fill('#ffd23f');
+          for (let i = 0; i < 12; i++) g.circle(-wa + 10 + (i % 4) * 13, -torsoH + 22 + Math.floor(i / 4) * 24, 3.5).fill('#ffd23f');
         }
       },
       z: 3,
     },
-    { id: 'neck', parent: 'torso', at: [4, -110 * t], draw: box(-7, -6, 14, 10, o.skin, 3, 2), z: 4 },
-    { id: 'armBackU', parent: 'torso', at: [-4, -100 * t], draw: box(-9, 0, 18, 52, sleeve, 6), z: 2 },
-    { id: 'armBackL', parent: 'armBackU', at: [0, 50], draw: box(-8, 0, 16, 46, forearm, 6), z: 2 },
-    { id: 'handBack', parent: 'armBackL', at: [0, 48], draw: (g) => void g.circle(0, 4, 8).fill(o.skin).stroke({ width: 2.5, color: INK }), z: 2 },
+    { id: 'neck', parent: 'torso', at: [6, -torsoH], draw: (g) => void g.roundRect(-8, -12, 16, 16, 4).fill(shade(o.skin, 0.85)).stroke({ width: 2.5, color: INK }), z: 4 },
+    { id: 'armBackU', parent: 'torso', at: [-4, -torsoH + 12], draw: limb(19, 52, shade(sleeve, 0.8)), z: 2 },
+    { id: 'armBackL', parent: 'armBackU', at: [0, 50], draw: limb(16, 44, shade(forearm, 0.85), 0.9), z: 2 },
+    { id: 'handBack', parent: 'armBackL', at: [0, 44], draw: hand, z: 2 },
     {
       id: 'head',
       parent: 'torso',
-      at: [4, -114 * t],
+      at: [8, -torsoH - 8],
       draw: (g) => {
-        g.roundRect(-22, -50, 46, 54, 20).fill(o.skin).stroke({ width: 3, color: INK });
-        g.poly([22, -26, 30, -16, 22, -12]).fill(o.skin).stroke({ width: 2.5, color: INK }); // nose
-        g.ellipse(-12, -22, 4, 6).fill({ color: '#000000', alpha: 0.18 }); // ear, a soft shadow so it never reads as an eye
+        headPath(g);
+        g.fill(o.skin).stroke({ width: 3, color: INK });
+        // cheek shadow along the jaw, and the ear at the back of the head
+        g.moveTo(-14, -4).quadraticCurveTo(4, 2, 16, 0).quadraticCurveTo(6, -6, -14, -10).closePath().fill({ color: '#000000', alpha: 0.12 });
       },
       z: 5,
     },
     { id: 'hair', parent: 'head', at: [0, 0], draw: hairDraw(o.hairStyle, o.hair), z: 6 },
-    { id: 'eyeFar', parent: 'head', at: [6, -30], draw: (g) => void g.ellipse(0, 0, 3.2, 4.2).fill('#f4f6ff').circle(1, 0, 2).fill('#141626'), z: 6 },
-    { id: 'eyeNear', parent: 'head', at: [16, -30], draw: (g) => void g.ellipse(0, 0, 4, 5).fill('#f4f6ff').circle(1.5, 0.3, 2.6).fill('#141626'), z: 6 },
-    { id: 'brow', parent: 'head', at: [11, -38], draw: (g) => void g.moveTo(-8, 1).lineTo(10, -1).stroke({ width: 3.5, color: o.hair, cap: 'round' }), z: 7 },
-    { id: 'mouth', parent: 'head', at: [15, -12], draw: () => {}, z: 7 },
-    { id: 'armFrontU', parent: 'torso', at: [6, -100 * t], draw: box(-9, 0, 18, 52, sleeve, 6), z: 8 },
-    { id: 'armFrontL', parent: 'armFrontU', at: [0, 50], draw: box(-8, 0, 16, 46, forearm, 6), z: 8 },
-    { id: 'handFront', parent: 'armFrontL', at: [0, 48], draw: (g) => void g.circle(0, 4, 8).fill(o.skin).stroke({ width: 2.5, color: INK }), z: 8 },
-    { id: 'trim', parent: 'torso', at: [0, -62 * t], draw: (g) => void g.rect(-30 * w, 0, 60 * w, 6).fill(o.accent), z: 4 },
+    {
+      id: 'ear',
+      parent: 'head',
+      at: [-7, -25],
+      draw: (g) => {
+        // An open "C" (outline on the back edge only), so it never reads as a second eye.
+        g.moveTo(3, -7).quadraticCurveTo(-7, -9, -6, 1).quadraticCurveTo(-5, 9, 3, 7).closePath().fill(shade(o.skin, 0.92));
+        g.moveTo(3, -7).quadraticCurveTo(-7, -9, -6, 1).quadraticCurveTo(-5, 9, 3, 7).stroke({ width: 2.5, color: INK, cap: 'round' });
+        g.moveTo(1, -3).quadraticCurveTo(-3, 0, 0.5, 3.5).stroke({ width: 1.6, color: INK, alpha: 0.35, cap: 'round' });
+      },
+      z: 7,
+    },
+    {
+      id: 'eye',
+      parent: 'head',
+      at: [15, -31],
+      draw: (g) => {
+        g.moveTo(-5, 0).quadraticCurveTo(0, -4.5, 5, -0.5).quadraticCurveTo(0, 3.5, -5, 0).closePath().fill('#f4f6ff');
+        g.circle(1.6, -0.3, 2.6).fill('#141626');
+        g.circle(2.4, -1.2, 0.9).fill('#ffffff');
+        g.moveTo(-5.5, -0.3).quadraticCurveTo(0, -5.5, 5.5, -1).stroke({ width: 2, color: INK, cap: 'round' });
+      },
+      z: 7,
+    },
+    { id: 'brow', parent: 'head', at: [15, -39], draw: (g) => void g.moveTo(-6, 1).lineTo(7, -0.5).stroke({ width: 3.5, color: shade(o.hair, 1.1), cap: 'round' }), z: 8 },
+    { id: 'mouth', parent: 'head', at: [25, -12.5], draw: () => {}, z: 7 },
+    { id: 'armFrontU', parent: 'torso', at: [8, -torsoH + 12], draw: limb(19, 52, sleeve), z: 8 },
+    { id: 'armFrontL', parent: 'armFrontU', at: [0, 50], draw: limb(16, 44, forearm, 0.9), z: 8 },
+    { id: 'handFront', parent: 'armFrontL', at: [0, 44], draw: hand, z: 8 },
+    { id: 'trim', parent: 'torso', at: [0, -torsoH * 0.55], draw: (g) => void g.rect(-wa - 4, 0, wa * 2 + 8 + b.belly * 0.6, 6).fill(o.accent), z: 4 },
   ];
 
   if (ex.has('longcoat')) {
@@ -144,14 +262,10 @@ function humanoid(id: string, o: HumanOpts): RigDef {
       id: 'coatTail',
       parent: 'hips',
       at: [0, 0],
-      draw: (g) => void g.poly([-31, -6, 29, -6, 34, leg * 0.82, -38, leg * 0.86]).fill(o.coat).stroke({ width: 3, color: INK }),
-      z: 2,
-    });
-    parts.push({
-      id: 'coatSheen',
-      parent: 'coatTail',
-      at: [0, 0],
-      draw: (g) => void g.moveTo(18, 6).lineTo(24, leg * 0.75).stroke({ width: 2, color: o.accent, alpha: 0.6 }),
+      draw: (g) => {
+        g.poly([-wa - 2, -6, wa + 2, -6, wa + 8, leg * 0.82, -wa - 10, leg * 0.86]).fill(shade(o.coat, 0.9)).stroke({ width: 3, color: INK });
+        g.moveTo(wa - 2, 4).lineTo(wa + 4, leg * 0.78).stroke({ width: 2, color: o.accent, alpha: 0.5 });
+      },
       z: 2,
     });
   }
@@ -160,11 +274,11 @@ function humanoid(id: string, o: HumanOpts): RigDef {
     parts.push({
       id: 'deck',
       parent: 'armFrontL',
-      at: [0, 16],
+      at: [0, 14],
       draw: (g) => {
-        g.roundRect(-13, -2, 26, 22, 4).fill('#0b1a2a').stroke({ width: 2.5, color: INK });
-        g.rect(-9, 2, 18, 12).fill({ color: o.accent, alpha: 0.9 });
-        g.rect(-9, 2, 18, 12).stroke({ width: 6, color: o.accent, alpha: 0.25 });
+        g.roundRect(-12, -2, 24, 20, 4).fill('#0b1a2a').stroke({ width: 2.5, color: INK });
+        g.rect(-8, 2, 16, 11).fill({ color: o.accent, alpha: 0.9 });
+        g.rect(-8, 2, 16, 11).stroke({ width: 6, color: o.accent, alpha: 0.25 });
       },
       z: 9,
     });
@@ -175,11 +289,12 @@ function humanoid(id: string, o: HumanOpts): RigDef {
       parent: 'head',
       at: [0, 0],
       draw: (g) => {
-        g.arc(-2, -26, 26, Math.PI * 1.05, Math.PI * 1.95).stroke({ width: 4, color: '#1d2235' });
-        g.roundRect(-12, -32, 12, 18, 4).fill('#1d2235').stroke({ width: 2, color: INK });
-        g.moveTo(-6, -16).quadraticCurveTo(4, -2, 18, -8).stroke({ width: 2.5, color: o.accent });
+        g.arc(-4, -30, 25, Math.PI * 1.08, Math.PI * 1.92).stroke({ width: 4, color: '#1d2235' });
+        g.roundRect(-13, -35, 13, 17, 5).fill('#1d2235').stroke({ width: 2, color: INK });
+        g.moveTo(-6, -20).quadraticCurveTo(8, -6, 22, -10).stroke({ width: 2.5, color: o.accent });
+        g.circle(22, -10, 2.5).fill(o.accent);
       },
-      z: 7,
+      z: 9,
     });
   }
   if (ex.has('clipboard')) {
@@ -200,8 +315,8 @@ function humanoid(id: string, o: HumanOpts): RigDef {
       parent: 'torso',
       at: [0, 0],
       draw: (g) => {
-        g.rect(-30 * w, -96 * t, 60 * w, 5).fill('#e8f4ff');
-        g.rect(-30 * w, -40 * t, 60 * w, 5).fill('#e8f4ff');
+        g.rect(-wa - 2, -torsoH * 0.82, wa * 2 + 6, 5).fill('#e8f4ff');
+        g.rect(-wa, -torsoH * 0.35, wa * 2 + 4, 5).fill('#e8f4ff');
       },
       z: 4,
     });
@@ -210,11 +325,11 @@ function humanoid(id: string, o: HumanOpts): RigDef {
     parts.push({
       id: 'helmet',
       parent: 'torso',
-      at: [-30, -78 * t],
+      at: [-sh - 2, -torsoH * 0.7],
       draw: (g) => {
-        g.arc(0, 0, 20, Math.PI * 0.5, Math.PI * 1.5).fill(o.accent).stroke({ width: 3, color: INK });
-        g.rect(-4, -18, 6, 36).fill(o.accent);
-        g.moveTo(-12, -6).lineTo(-12, 8).stroke({ width: 3, color: '#ffffff', alpha: 0.7 });
+        g.arc(0, 0, 19, Math.PI * 0.5, Math.PI * 1.5).fill(o.accent).stroke({ width: 3, color: INK });
+        g.rect(-3, -17, 5, 34).fill(o.accent);
+        g.moveTo(-11, -6).lineTo(-11, 8).stroke({ width: 3, color: '#ffffff', alpha: 0.7 });
       },
       z: 2,
     });
@@ -225,9 +340,9 @@ function humanoid(id: string, o: HumanOpts): RigDef {
       parent: 'torso',
       at: [0, 0],
       draw: (g) => {
-        g.roundRect(-22 * w, -84 * t, 44 * w, 100 * t, 6).fill('#e8e2d0').stroke({ width: 3, color: INK });
-        g.moveTo(-22 * w, -60 * t).lineTo(-30 * w, -64 * t).stroke({ width: 3, color: '#e8e2d0' });
-        g.circle(0, -30 * t, 7).fill({ color: o.accent, alpha: 0.6 }); // noodle-steam glow spot
+        g.moveTo(-wa + 6, 10).lineTo(wa + b.belly, 10).quadraticCurveTo(wa + b.belly + 6, -torsoH * 0.35, wa + 2, -torsoH * 0.72).lineTo(-wa + 10, -torsoH * 0.72).closePath().fill('#e8e2d0').stroke({ width: 3, color: INK });
+        g.moveTo(-wa + 10, -torsoH * 0.72).lineTo(2, -torsoH).stroke({ width: 3, color: '#e8e2d0' });
+        g.circle(wa * 0.4, -torsoH * 0.3, 7).fill({ color: o.accent, alpha: 0.5 }); // noodle-steam glow spot
       },
       z: 4,
     });
@@ -236,16 +351,16 @@ function humanoid(id: string, o: HumanOpts): RigDef {
     parts.push({
       id: 'chopsticks',
       parent: 'head',
-      at: [-6, -40],
+      at: [-6, -32],
       draw: (g) => {
-        g.moveTo(-14, -14).lineTo(10, 10).stroke({ width: 3, color: '#d8b35a', cap: 'round' });
-        g.moveTo(-10, -18).lineTo(13, 6).stroke({ width: 3, color: '#d8b35a', cap: 'round' });
+        g.moveTo(-14, -16).lineTo(8, 8).stroke({ width: 3, color: '#d8b35a', cap: 'round' });
+        g.moveTo(-10, -19).lineTo(11, 4).stroke({ width: 3, color: '#d8b35a', cap: 'round' });
       },
-      z: 5,
+      z: 6,
     });
   }
   if (ex.has('hood')) {
-    parts.push({ id: 'hood', parent: 'torso', at: [-10, -108 * t], draw: (g) => void g.roundRect(-26, -8, 34, 22, 10).fill(o.coat).stroke({ width: 3, color: INK }), z: 4 });
+    parts.push({ id: 'hood', parent: 'torso', at: [-8, -torsoH + 2], draw: (g) => void g.roundRect(-22, -10, 30, 22, 10).fill(shade(o.coat, 0.85)).stroke({ width: 3, color: INK }), z: 4 });
   }
 
   const idle = o.jitter
@@ -266,28 +381,31 @@ function humanoid(id: string, o: HumanOpts): RigDef {
     id,
     accent: o.accent,
     feet: leg + 6,
-    eyes: ['eyeFar', 'eyeNear'],
+    eyes: ['eye'],
     mouth: (g, shape) => {
+      // Profile mouth shapes at the front of the face.
       g.clear();
       const lip = '#4a1f2a';
       switch (shape) {
         case 'A':
-          g.ellipse(0, 1, 4.5, 5).fill(lip).rect(-3, -3, 6, 2).fill('#f4f6ff');
+          g.moveTo(-4, -1).lineTo(1.5, -1).lineTo(1, 4).quadraticCurveTo(-2, 5, -4, 2).closePath().fill(lip);
           break;
         case 'E':
-          g.roundRect(-6, -2, 12, 5, 2).fill(lip);
+          g.moveTo(-5, 0).lineTo(1.5, 0).stroke({ width: 3.5, color: lip, cap: 'round' });
+          g.rect(-2, -1.5, 3, 1.5).fill('#f4f6ff');
           break;
         case 'O':
-          g.circle(0, 1, 3.8).fill(lip);
+          g.ellipse(-0.5, 0.5, 2.4, 3).fill(lip);
           break;
         case 'M':
-          g.moveTo(-6, 0).lineTo(5, 0).stroke({ width: 4, color: lip, cap: 'round' });
+          g.moveTo(-4, 0).lineTo(1.5, 0).stroke({ width: 4, color: lip, cap: 'round' });
           break;
         case 'F':
-          g.roundRect(-5, -2, 10, 5, 2).fill(lip).rect(-4, -2, 8, 2).fill('#f4f6ff');
+          g.moveTo(-4, 0.5).lineTo(1.5, 0.5).stroke({ width: 3, color: lip, cap: 'round' });
+          g.rect(-1.5, -2, 3, 2).fill('#f4f6ff');
           break;
         default:
-          g.moveTo(-6, 0).quadraticCurveTo(0, 2, 5, -1).stroke({ width: 2.5, color: lip, cap: 'round' });
+          g.moveTo(-5, 0).quadraticCurveTo(-2, 1.5, 1.5, 0).stroke({ width: 2.4, color: lip, cap: 'round' });
       }
     },
     parts,
@@ -374,14 +492,15 @@ function bot(id: string, accent: string): RigDef {
 }
 
 export const RIGS: Record<string, RigDef> = {
-  juno: humanoid('juno', { coat: '#2b3350', pants: '#1d2235', skin: '#c9a48a', hair: '#0d0f1c', hairStyle: 'undercut', accent: '#22e4ff', tall: 1.08, extras: ['longcoat', 'deck'] }),
-  mags: humanoid('mags', { coat: '#5a4630', pants: '#2a2230', skin: '#8d5a3b', hair: '#1a120c', hairStyle: 'curls', accent: '#ffb347', extras: ['headset', 'rolled', 'clipboard'] }),
-  wren: humanoid('wren', { coat: '#3a2240', pants: '#1d1a2a', skin: '#e0b896', hair: '#26141f', hairStyle: 'crop', accent: '#ff2bd6', tall: 0.98, slim: true, extras: ['stripes', 'helmet'] }),
-  tully: humanoid('tully', { coat: '#9a2f5c', pants: '#2a1d22', skin: '#b07a55', hair: '#22160f', hairStyle: 'bun', accent: '#ffc76b', tall: 1.02, extras: ['apron', 'loudshirt', 'chopsticks'] }),
-  dex: humanoid('dex', { coat: '#2f4a2a', pants: '#1d2235', skin: '#d8b08c', hair: '#5a3a1a', hairStyle: 'swept', accent: '#9fe870', tall: 0.95, slim: true, extras: ['stripes', 'hood'], jitter: true }),
+  juno: humanoid('juno', { coat: '#2b3350', pants: '#1d2235', skin: '#c9a48a', hair: '#0d0f1c', hairStyle: 'undercut', accent: '#22e4ff', tall: 1.08, build: 'average', extras: ['longcoat', 'deck'] }),
+  mags: humanoid('mags', { coat: '#5a4630', pants: '#2a2230', skin: '#8d5a3b', hair: '#1a120c', hairStyle: 'curls', accent: '#ffb347', build: 'broad', extras: ['headset', 'rolled', 'clipboard'] }),
+  wren: humanoid('wren', { coat: '#3a2240', pants: '#1d1a2a', shoes: '#ff2bd6', skin: '#e0b896', hair: '#26141f', hairStyle: 'crop', accent: '#ff2bd6', tall: 0.98, build: 'slim', extras: ['stripes', 'helmet'] }),
+  tully: humanoid('tully', { coat: '#9a2f5c', pants: '#2a1d22', skin: '#b07a55', hair: '#22160f', hairStyle: 'bun', accent: '#ffc76b', tall: 1.02, build: 'round', extras: ['apron', 'loudshirt', 'chopsticks'] }),
+  dex: humanoid('dex', { coat: '#2f4a2a', pants: '#1d2235', shoes: '#9fe870', skin: '#d8b08c', hair: '#5a3a1a', hairStyle: 'swept', accent: '#9fe870', tall: 0.95, build: 'slim', extras: ['stripes', 'hood'], jitter: true }),
+  rosa: humanoid('rosa', { coat: '#4a2a2a', pants: '#20232f', skin: '#a8755a', hair: '#2b1b14', hairStyle: 'long', accent: '#d9534f', build: 'average', extras: ['longcoat'] }),
   generic: humanoid('generic', { coat: '#2a2f3f', pants: '#1d2235', skin: '#a98872', hair: '#2a2a2a', hairStyle: 'crop', accent: '#6b7392' }),
   commuter: humanoid('commuter', { coat: '#3a3f55', pants: '#20232f', skin: '#c49a7a', hair: '#3a2a20', hairStyle: 'swept', accent: '#6b7392', extras: ['longcoat'] }),
-  regular: humanoid('regular', { coat: '#43362a', pants: '#20232f', skin: '#8a6048', hair: '#141414', hairStyle: 'crop', accent: '#b98b5a', tall: 0.96, extras: ['hood'] }),
+  regular: humanoid('regular', { coat: '#43362a', pants: '#20232f', skin: '#8a6048', hair: '#141414', hairStyle: 'crop', accent: '#b98b5a', tall: 0.96, build: 'broad', extras: ['hood'] }),
   p7: bot('p7', '#5ff2ff'),
 };
 

@@ -56,6 +56,9 @@ export function CaseSelect() {
       </div>
       <div className="select-footer">
         <SaveControls onExport={() => exportSave(save)} />
+        <button className="btn small" onClick={() => useGame.getState().openTutorial('trees')}>
+          <Icon name="skills" size={16} /> Skill trees
+        </button>
         <button className="btn small" onClick={() => useGame.getState().setSettingsOpen(true)}>
           <Icon name="settings" size={16} /> Settings
         </button>

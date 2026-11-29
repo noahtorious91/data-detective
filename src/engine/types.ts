@@ -170,6 +170,8 @@ export interface ObjectiveDef {
   optional?: boolean;
   /** map location the lead points to */
   where?: string;
+  /** skill-tree node ids learned by finishing this objective */
+  teaches?: string[];
   check: Check;
   rewards?: Effect[];
 }
@@ -247,4 +249,40 @@ export interface WorldLocation {
 export interface CastMember {
   name: string;
   color: string;
+}
+
+export type TreeId = 'cli' | 'sql' | 'python' | 'dbt' | 'modeling';
+
+export interface SkillTree {
+  id: TreeId;
+  name: string;
+  icon: string;
+  blurb: string;
+}
+
+export interface SkillExample {
+  title: string;
+  code: string;
+  explain?: string;
+  /** SQL the validator runs against the chapter's data */
+  run?: boolean;
+  /** where the "Try it" button sends the code */
+  try?: 'terminal' | 'sql';
+}
+
+export interface SkillNode {
+  id: string;
+  tree: TreeId;
+  /** chapter (case number) that teaches it */
+  case: number;
+  name: string;
+  keywords?: string[];
+  requires?: string[];
+  summary: string;
+  tutorial: {
+    intro: string;
+    syntax?: string;
+    examples: SkillExample[];
+    pitfall?: string;
+  };
 }

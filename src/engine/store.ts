@@ -63,6 +63,8 @@ interface UiState {
   lastActivity: number;
   workbenchSql: string;
   settingsOpen: boolean;
+  /** open tutorial page (skill node id), or 'trees' for the full skill-tree browser */
+  tutorial: string | null;
 }
 
 interface Store extends UiState {
@@ -98,6 +100,7 @@ interface Store extends UiState {
   setBoard(open: boolean): void;
   setWorkbenchSql(sql: string): void;
   setSettingsOpen(open: boolean): void;
+  openTutorial(id: string | null): void;
   touch(): void;
 
   addFile(file: DeckFile): Promise<void>;
@@ -200,6 +203,7 @@ export const useGame = create<Store>((set, get) => {
     lastActivity: Date.now(),
     workbenchSql: 'SELECT * FROM deliveries LIMIT 10;',
     settingsOpen: false,
+    tutorial: null,
     save: emptySave(),
 
     caseBundle: () => {
@@ -505,6 +509,9 @@ export const useGame = create<Store>((set, get) => {
     },
     setSettingsOpen(open) {
       set({ settingsOpen: open });
+    },
+    openTutorial(id) {
+      set({ tutorial: id });
     },
     touch() {
       set({ lastActivity: Date.now() });

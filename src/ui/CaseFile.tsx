@@ -1,6 +1,8 @@
 // Right-hand panel with three separate menus: Case, Objectives and Inventory.
 // Tabs show a badge when something new lands there that the player hasn't looked at yet.
 import { useEffect, useRef, useState } from 'react';
+import { SkillTrees } from './Skills';
+import type { ObjectiveDef } from '../engine/types';
 import { Icon } from './Icon';
 import { activeObjectives } from '../engine/progress';
 import { exportSave, importSave } from '../engine/save';
@@ -8,12 +10,13 @@ import { useGame } from '../engine/store';
 import type { CaseBundle } from '../engine/types';
 import type { CaseProgress } from '../engine/progress';
 
-type Tab = 'case' | 'objectives' | 'inventory';
+type Tab = 'case' | 'objectives' | 'inventory' | 'skills';
 
 const TABS: { id: Tab; label: string; icon: string; key: string }[] = [
   { id: 'case', label: 'Case', icon: 'case', key: 'c' },
   { id: 'objectives', label: 'Objectives', icon: 'objectives', key: 'o' },
   { id: 'inventory', label: 'Inventory', icon: 'inventory', key: 'i' },
+  { id: 'skills', label: 'Skills', icon: 'skills', key: 'k' },
 ];
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLElement && t.isContentEditable);
@@ -35,6 +38,7 @@ export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle
   const [seen, setSeen] = useState<{ objectives: string[]; inventory: string[] }>({ objectives: active, inventory: p.items });
   const unseen = {
     case: 0,
+    skills: 0,
     objectives: active.filter((id) => !seen.objectives.includes(id)).length,
     inventory: p.items.filter((id) => !seen.inventory.includes(id)).length,
   };
@@ -111,6 +115,7 @@ export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle
         {tab === 'case' && <CaseMenu c={c} p={p} />}
         {tab === 'objectives' && <ObjectivesMenu c={c} p={p} />}
         {tab === 'inventory' && <InventoryMenu c={c} p={p} />}
+        {tab === 'skills' && <SkillTrees compact />}
       </div>
 
       <footer className="menu-footer">
@@ -189,7 +194,7 @@ function ObjectivesMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
         {mainActive.map((o) => (
           <li key={o.id}>
             <strong>{o.title}</strong>
-            {o.skill && <span className="tag skill">{o.skill}</span>}
+            {o.skill && <SkillTag o={o} />}
             <p>{o.prompt}</p>
           </li>
         ))}
@@ -202,7 +207,7 @@ function ObjectivesMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
             {side.map((o) => (
               <li key={o.id} className="optional">
                 <strong>{o.title}</strong>
-                {o.skill && <span className="tag skill">{o.skill}</span>}
+                {o.skill && <SkillTag o={o} />}
                 <p>{o.prompt}</p>
               </li>
             ))}
@@ -232,6 +237,17 @@ function ObjectivesMenu({ c, p }: { c: CaseBundle; p: CaseProgress }) {
         </>
       )}
     </div>
+  );
+}
+
+/** An objective's skill label; click it to open that skill's tutorial. */
+function SkillTag({ o }: { o: ObjectiveDef }) {
+  const first = o.teaches?.[0];
+  if (!first) return <span className="tag skill">{o.skill}</span>;
+  return (
+    <button className="tag skill tag-link" onClick={() => useGame.getState().openTutorial(first)} title="Open the tutorial">
+      {o.skill} <Icon name="book" size={11} />
+    </button>
   );
 }
 

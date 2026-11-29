@@ -51,7 +51,7 @@ export function SettingsPanel() {
           <span>Keyboard</span>
           <dl>
             <dt><kbd>`</kbd></dt><dd>Open or close the deck</dd>
-            <dt><kbd>C</kbd> <kbd>O</kbd> <kbd>I</kbd></dt><dd>Case, Objectives, Inventory</dd>
+            <dt><kbd>C</kbd> <kbd>O</kbd> <kbd>I</kbd> <kbd>K</kbd></dt><dd>Case, Objectives, Inventory, Skills</dd>
             <dt><kbd>M</kbd></dt><dd>Collapse or expand the menu</dd>
             <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Pick a dialogue choice</dd>
             <dt><kbd>Space</kbd></dt><dd>Continue dialogue and cutscenes</dd>

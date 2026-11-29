@@ -165,6 +165,18 @@ await shot('18-inventory-menu');
 await clickText('.menu-tabs button', 'Case');
 await wait(300);
 await shot('19-case-menu');
+await clickText('.menu-tabs button', 'Skills');
+await wait(300);
+await shot('19b-skills-tab');
+await G(() => window.__game.getState().openTutorial('sql.group_by'));
+await wait(400);
+await shot('19c-tutorial');
+await G(() => window.__game.getState().openTutorial('trees'));
+await wait(400);
+await clickText('.tree-browser .tree-tabs button', 'Data modeling');
+await wait(300);
+await shot('19d-tree-browser');
+await G(() => window.__game.getState().openTutorial(null));
 
 // Station, collapsed rail, P-7
 await G(() => { const s = window.__game.getState(); s.run([{ unlock_location: 'station' }]); s.enterScene('station'); });

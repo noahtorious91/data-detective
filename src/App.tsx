@@ -5,6 +5,7 @@ import { CaseSelect } from './ui/CaseSelect';
 import { CaseComplete, Game } from './ui/Game';
 import { Toasts, typewriter } from './ui/Overlays';
 import { SettingsPanel } from './ui/SettingsPanel';
+import { SkillOverlays } from './ui/Skills';
 import { unlockAudio } from './audio/sound';
 import { allHold } from './engine/progress';
 
@@ -16,13 +17,14 @@ const inField = (t: EventTarget | null) => t instanceof HTMLInputElement || t in
 function onKey(e: KeyboardEvent) {
   const s = useGame.getState();
   if (e.key === 'Escape' && !inMonaco(e.target)) {
+    if (s.tutorial) return s.openTutorial(null);
     if (s.settingsOpen) return s.setSettingsOpen(false);
     if (s.boardOpen) return s.setBoard(false);
     if (s.selectedItem) return s.selectItem(null);
     if (s.deckOpen) return s.setDeck(false);
     return;
   }
-  if (inEditor(e.target) || inField(e.target) || s.cutscene || !s.dialogue) return;
+  if (inEditor(e.target) || inField(e.target) || s.cutscene || !s.dialogue || s.tutorial) return;
   const c = s.caseBundle();
   const p = s.progress();
   if (!c || !p) return;
@@ -71,6 +73,7 @@ export function App() {
       {screen === 'game' && <Game />}
       {screen === 'complete' && <CaseComplete />}
       <Toasts />
+      <SkillOverlays />
       <SettingsPanel />
     </>
   );

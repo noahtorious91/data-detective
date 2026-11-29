@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CASES, WORLD } from '../engine/content';
+import { CASES, SKILLS, WORLD } from '../engine/content';
 import { Skyline } from './Skyline';
 import { activeObjectives, grade } from '../engine/progress';
 import { useGame } from '../engine/store';
@@ -252,7 +252,8 @@ export function CaseComplete() {
   if (!c || !p) return null;
   const optional = c.objectives.filter((o) => o.optional);
   const objectiveById = new Map(c.objectives.map((o) => [o.id, o]));
-  const skills = [...new Set(c.objectives.filter((o) => p.done.includes(o.id) && o.skill).flatMap((o) => o.skill!.split(',').map((x) => x.trim())))];
+  const learned = [...new Set(c.objectives.filter((o) => p.done.includes(o.id)).flatMap((o) => o.teaches ?? []))];
+  const skills = SKILLS.nodes.filter((n) => learned.includes(n.id));
   const next = c.meta.unlocks?.[0] ? CASES.find((x) => x.meta.id === c.meta.unlocks![0]) : undefined;
   return (
     <div className="complete">
@@ -290,8 +291,17 @@ export function CaseComplete() {
 
         <aside className="complete-side">
           <section>
-            <h3>Skills used</h3>
-            <div className="chips">{skills.map((s) => <span key={s} className="chip">{s}</span>)}</div>
+            <h3>Skills learned</h3>
+            <div className="chips">
+              {skills.map((s) => (
+                <button key={s.id} className="chip chip-link" onClick={() => useGame.getState().openTutorial(s.id)}>
+                  {s.name}
+                </button>
+              ))}
+            </div>
+            <button className="link small" onClick={() => useGame.getState().openTutorial('trees')}>
+              <Icon name="skills" size={14} /> Open the skill trees
+            </button>
           </section>
           <section>
             <h3>Case file</h3>

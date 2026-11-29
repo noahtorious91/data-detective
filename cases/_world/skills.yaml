@@ -1,0 +1,992 @@
+# Skill trees: every skill the game teaches, grouped into five trees.
+# Each node names the chapter (case number) that teaches it, the nodes it builds on, and a
+# tutorial page. Objectives point at nodes with `teaches: [...]`; finishing one learns them.
+# Examples with `run: true` are SQL that the validator runs against that chapter's data.
+trees:
+  - id: cli
+    name: Command line
+    icon: deck
+    blurb: Get around a machine, read files, reach other machines and pull evidence onto your deck.
+  - id: sql
+    name: SQL
+    icon: db
+    blurb: Ask tables questions. Filter, sort, count, join, and look across rows with windows.
+  - id: python
+    name: Python
+    icon: code
+    blurb: Load messy data with pandas, walk APIs, survive bad records and make loads safe to rerun.
+  - id: dbt
+    name: dbt
+    icon: graph
+    blurb: Turn queries into a tested, versioned project of models that build on each other.
+  - id: modeling
+    name: Data modeling
+    icon: model
+    blurb: "Shape data so questions are easy: grain, facts and dimensions, history, and when to break the rules."
+
+nodes:
+  # ---------------------------------------------------------------- command line
+  - id: cli.navigate
+    tree: cli
+    case: 1
+    name: Moving around
+    keywords: [ls, cd, pwd]
+    summary: List what's in a folder, move between folders, and know where you are.
+    tutorial:
+      intro: |
+        Every file lives in a folder, and the terminal always has a current folder. `ls` lists it,
+        `cd` moves you, and `pwd` prints where you are. `~` is your home folder and `..` is the
+        folder above.
+      syntax: |
+        ls [folder]
+        cd <folder>      cd ..      cd ~
+        pwd
+      examples:
+        - title: Look at the deck
+          code: ls
+          explain: Lists the current folder. Folders end with a slash, like `notes/`.
+          try: terminal
+        - title: Go into a folder and back out
+          code: |
+            cd notes
+            pwd
+            cd ..
+          explain: '`pwd` shows `/home/juno/notes`; `cd ..` goes back up to `/home/juno`.'
+          try: terminal
+      pitfall: Paths are relative to where you are. `cat welcome.txt` only works from inside `notes/`; from home, use `cat notes/welcome.txt`.
+
+  - id: cli.read
+    tree: cli
+    case: 1
+    name: Reading files
+    keywords: [cat, head]
+    requires: [cli.navigate]
+    summary: Print a whole file, or just its first lines to check its shape.
+    tutorial:
+      intro: |
+        `cat` prints a file. `head` prints the first ten lines, which is the quickest way to see a
+        CSV's column names before you query it.
+      syntax: |
+        cat <file>
+        head <file>          head -n 20 <file>
+      examples:
+        - title: Read a note
+          code: cat notes/welcome.txt
+          explain: Prints the whole file.
+          try: terminal
+        - title: Peek at a CSV's headers
+          code: head data/deliveries.csv
+          explain: The first line is the header row, and those are the column names you'll use in SQL.
+          try: terminal
+      pitfall: Don't `cat` a huge file to look at it. `head` shows you the columns without the flood.
+
+  - id: cli.remote
+    tree: cli
+    case: 1
+    name: Other machines
+    keywords: [scan, connect, exit]
+    requires: [cli.navigate]
+    summary: Find machines nearby, open a shell on one, and come back to your deck.
+    tutorial:
+      intro: |
+        Evidence usually lives on someone else's computer. `scan` lists machines in range of where
+        you're standing, `connect` opens a shell on one, and `exit` brings you back. Some machines
+        ask for a passcode.
+      syntax: |
+        scan
+        connect <host>
+        exit
+      examples:
+        - title: Reach the dispatch terminal
+          code: |
+            scan
+            connect dispatch-01
+            ls
+            exit
+          explain: Inside a remote shell, `ls` lists that machine's files, not yours.
+          try: terminal
+      pitfall: '`scan` only finds machines in the scene you''re in. Walk to the right place first.'
+
+  - id: cli.download
+    tree: cli
+    case: 1
+    name: Downloading evidence
+    keywords: [download]
+    requires: [cli.remote]
+    summary: Copy a file from a remote machine into ~/data, where every CSV becomes a table.
+    tutorial:
+      intro: |
+        While connected to a machine, `download` copies one of its files into your deck's `data/`
+        folder. Every CSV there is loaded as a SQL table named after the file:
+        `deliveries.csv` becomes `deliveries`.
+      syntax: download <file>
+      examples:
+        - title: Pull the dispatch records
+          code: |
+            connect dispatch-01
+            download deliveries.csv
+            download couriers.csv
+            exit
+            tables
+          explain: '`tables` lists every table now on your deck.'
+          try: terminal
+      pitfall: Download first, then query. A query against a file you haven't downloaded fails with "no table called ...".
+
+  - id: cli.sql
+    tree: cli
+    case: 1
+    name: Querying from the terminal
+    keywords: [sql, tables]
+    requires: [cli.download]
+    summary: Run a quick SQL query without leaving the terminal, or open the workbench.
+    tutorial:
+      intro: |
+        `sql` followed by a query runs it right in the terminal and prints a small table. `sql` on
+        its own opens the SQL workbench, which is better for longer queries and big results.
+      syntax: |
+        sql <query>
+        sql
+      examples:
+        - title: A quick count
+          code: sql SELECT COUNT(*) FROM couriers
+          explain: Handy for one-liners. For anything longer, open the workbench.
+          try: terminal
+      pitfall: Terminal output shows at most 20 rows. Use the workbench to see everything.
+
+  - id: cli.db_connect
+    tree: cli
+    case: 2
+    name: Remote databases
+    keywords: [db connect]
+    requires: [cli.sql]
+    summary: Connect to a database with credentials found in the story.
+    tutorial:
+      intro: |
+        Not all evidence comes as files. From Case 2 some machines run databases: `db connect`
+        opens a session where that database's tables sit beside your own.
+      syntax: db connect <name>
+      examples:
+        - title: Precinct 9 records
+          code: db connect precinct
+          explain: Asks for the credentials Rosa wrote on a napkin.
+      pitfall: Credentials are case-sensitive. Read them carefully.
+
+  - id: cli.python
+    tree: cli
+    case: 4
+    name: Running scripts
+    keywords: [python]
+    requires: [cli.navigate]
+    summary: Run a Python script from the deck.
+    tutorial:
+      intro: From Case 4 the deck runs Python. `python` runs a script file in your current folder.
+      syntax: python <script.py>
+      examples:
+        - title: Run a loader
+          code: python load_transit.py
+          explain: Scripts can read and write files in `raw/` on your deck.
+      pitfall: A script that crashes halfway may have written half its output. Make loads safe to rerun.
+
+  - id: cli.dbt
+    tree: cli
+    case: 4
+    name: dbt commands
+    keywords: [dbt run, dbt test, dbt build, --select]
+    requires: [cli.python]
+    summary: Build and test a dbt project from the terminal.
+    tutorial:
+      intro: |
+        `dbt run` builds every model, `dbt test` runs the tests, and `dbt build` does both in
+        dependency order. `--select` narrows it to one model, or a model and everything
+        downstream of it.
+      syntax: |
+        dbt run | dbt test | dbt build | dbt compile
+        dbt run --select stg_transit
+        dbt build --select stg_transit+
+      examples:
+        - title: Rebuild one model and everything that depends on it
+          code: dbt build --select stg_transit+
+          explain: The trailing `+` means "and downstream".
+      pitfall: '`dbt run` doesn''t test. Use `dbt build` when you want both.'
+
+  # ---------------------------------------------------------------- SQL
+  - id: sql.select
+    tree: sql
+    case: 1
+    name: SELECT and FROM
+    keywords: [SELECT, FROM, '*']
+    summary: Pick a table and the columns you want back.
+    tutorial:
+      intro: |
+        Every query starts here. `FROM` names the table and `SELECT` names the columns. `*` means
+        all columns.
+      syntax: SELECT column1, column2 FROM table
+      examples:
+        - title: Everything about every courier
+          code: SELECT * FROM couriers
+          run: true
+          explain: One row per courier, every column.
+        - title: Just names and status
+          code: SELECT name, status FROM couriers
+          run: true
+          explain: Only the columns you list come back, in that order.
+      pitfall: Column names must match the header exactly. Check them with `head`, or in the workbench's table list.
+
+  - id: sql.limit
+    tree: sql
+    case: 1
+    name: LIMIT
+    keywords: [LIMIT]
+    requires: [sql.select]
+    summary: Keep only the first N rows of a result.
+    tutorial:
+      intro: |
+        `LIMIT` cuts a result down to N rows. Use it to preview a big table, or with `ORDER BY` to
+        get the top or latest few.
+      syntax: SELECT ... FROM table LIMIT n
+      examples:
+        - title: Preview a table
+          code: SELECT * FROM deliveries LIMIT 10
+          run: true
+          explain: Ten rows are plenty to see what the data looks like.
+      pitfall: Without `ORDER BY`, which rows you get is up to the database. Sort first if "first" matters.
+
+  - id: sql.where
+    tree: sql
+    case: 1
+    name: WHERE
+    keywords: [WHERE, '=', "'text'"]
+    requires: [sql.select]
+    summary: Keep only the rows that match a condition.
+    tutorial:
+      intro: |
+        `WHERE` filters rows. Compare a column with a value: text goes in single quotes, numbers
+        don't.
+      syntax: SELECT ... FROM table WHERE column = 'value'
+      examples:
+        - title: One courier's deliveries
+          code: SELECT * FROM deliveries WHERE courier_id = 'C-1182'
+          run: true
+          explain: Only Wren's rows come back.
+        - title: Not equal
+          code: SELECT * FROM couriers WHERE status <> 'active'
+          run: true
+          explain: '`<>` means "not equal". Retired and suspended couriers.'
+      pitfall: Text comparisons are exact. 'c-1182' won't match 'C-1182'.
+
+  - id: sql.and_or
+    tree: sql
+    case: 1
+    name: AND and OR
+    keywords: [AND, OR, NOT]
+    requires: [sql.where]
+    summary: Combine conditions.
+    tutorial:
+      intro: |
+        `AND` keeps rows that pass every condition; `OR` keeps rows that pass any. Use brackets
+        when you mix them.
+      syntax: WHERE condition1 AND (condition2 OR condition3)
+      examples:
+        - title: Dex's delivery to one shop
+          code: SELECT * FROM deliveries WHERE courier_id = 'C-0457' AND recipient = 'Kessler Optics'
+          run: true
+          explain: Both must be true.
+        - title: Either status
+          code: SELECT name, status FROM couriers WHERE status = 'retired' OR status = 'suspended'
+          run: true
+          explain: Either one is enough.
+      pitfall: '`a OR b AND c` means `a OR (b AND c)`. Add brackets to say what you mean.'
+
+  - id: sql.like
+    tree: sql
+    case: 1
+    name: LIKE patterns
+    keywords: [LIKE, '%', _]
+    requires: [sql.where]
+    summary: Match text by pattern when you only know part of it.
+    tutorial:
+      intro: |
+        `LIKE` matches patterns. `%` stands for any run of characters (including none) and `_`
+        for exactly one.
+      syntax: |
+        WHERE col LIKE '%end'     -- ends with
+        WHERE col LIKE 'start%'   -- starts with
+        WHERE col LIKE '%mid%'    -- contains
+      examples:
+        - title: Cards ending in 7731
+          code: SELECT * FROM couriers WHERE transit_card_id LIKE '%7731'
+          run: true
+          explain: Two couriers match. Always look at every row a pattern returns.
+      pitfall: A loose pattern can match more than you expect. Narrow it with `AND`.
+
+  - id: sql.order_by
+    tree: sql
+    case: 1
+    name: ORDER BY
+    keywords: [ORDER BY, ASC, DESC]
+    requires: [sql.select]
+    summary: Sort rows, oldest or smallest first by default, or latest first with DESC.
+    tutorial:
+      intro: |
+        `ORDER BY` sorts the result. Ascending is the default; add `DESC` for descending. With
+        `LIMIT 1` it finds the first, last, biggest or smallest row.
+      syntax: SELECT ... ORDER BY column [DESC] LIMIT n
+      examples:
+        - title: Wren's latest delivery
+          code: SELECT * FROM deliveries WHERE courier_id = 'C-1182' ORDER BY dropoff_time DESC LIMIT 1
+          run: true
+          explain: Filter, sort newest first, keep one.
+        - title: The first broken turnstile
+          code: SELECT * FROM kiosk_status WHERE status = 'broken' ORDER BY reported_at LIMIT 1
+          run: true
+          explain: Filter before you sort, or a 'degraded' turnstile sneaks to the top.
+      pitfall: Sorting happens after filtering. If the filter is missing, the top row may be the wrong kind of row.
+
+  - id: sql.compare
+    tree: sql
+    case: 1
+    name: Comparisons and time
+    keywords: ['>=', '<', BETWEEN, TIMESTAMP]
+    requires: [sql.where]
+    summary: Compare numbers and timestamps, and filter to a range.
+    tutorial:
+      intro: |
+        `<`, `<=`, `>`, `>=` and `BETWEEN` work on numbers and on timestamps. Write a timestamp as
+        `TIMESTAMP 'YYYY-MM-DD HH:MM:SS'`.
+      syntax: |
+        WHERE t >= TIMESTAMP '2026-11-24 23:47:00'
+        WHERE t BETWEEN TIMESTAMP '...' AND TIMESTAMP '...'
+      examples:
+        - title: The first drop after Wren's last tap
+          code: SELECT * FROM drop_log WHERE drop_time >= TIMESTAMP '2026-11-24 23:47:00' ORDER BY drop_time LIMIT 1
+          run: true
+          explain: A range filter, then sort and keep the first.
+      pitfall: '`BETWEEN` includes both ends.'
+
+  - id: sql.count
+    tree: sql
+    case: 1
+    name: COUNT
+    keywords: [COUNT(*)]
+    requires: [sql.where]
+    summary: Count rows instead of listing them.
+    tutorial:
+      intro: '`COUNT(*)` turns a set of rows into one number. Combine it with `WHERE` to count only some.'
+      syntax: SELECT COUNT(*) FROM table WHERE ...
+      examples:
+        - title: How many turnstiles are broken?
+          code: SELECT COUNT(*) AS broken FROM kiosk_status WHERE status = 'broken'
+          run: true
+          explain: '`AS broken` names the result column.'
+      pitfall: '`COUNT(column)` skips NULLs; `COUNT(*)` counts every row.'
+
+  - id: sql.group_by
+    tree: sql
+    case: 1
+    name: GROUP BY
+    keywords: [GROUP BY]
+    requires: [sql.count]
+    summary: One row per group, with a count or total for each.
+    tutorial:
+      intro: |
+        `GROUP BY` collapses rows that share a value into one row per value, so `COUNT(*)` counts
+        each group. Every selected column must be grouped or aggregated.
+      syntax: SELECT col, COUNT(*) FROM table GROUP BY col
+      examples:
+        - title: Tully's best seller
+          code: SELECT dish, COUNT(*) AS orders FROM orders GROUP BY dish ORDER BY orders DESC
+          run: true
+          explain: One row per dish, biggest first.
+        - title: Where Wren went most
+          code: SELECT station_code, COUNT(*) AS taps FROM transit_taps WHERE card_id = 'TC-40027731' GROUP BY station_code ORDER BY taps DESC
+          run: true
+          explain: '`WHERE` filters first, then `GROUP BY` groups what''s left.'
+      pitfall: Selecting a column that's neither grouped nor aggregated is an error. Group by it or wrap it in COUNT, SUM, MIN or MAX.
+
+  - id: sql.distinct
+    tree: sql
+    case: 1
+    name: DISTINCT
+    keywords: [DISTINCT]
+    requires: [sql.select]
+    summary: Each value once, no repeats.
+    tutorial:
+      intro: '`SELECT DISTINCT` removes duplicate rows from the result.'
+      syntax: SELECT DISTINCT col FROM table
+      examples:
+        - title: Every station Wren visited
+          code: SELECT DISTINCT station_code FROM transit_taps WHERE card_id = 'TC-40027731'
+          run: true
+          explain: Seven stations, each listed once.
+      pitfall: DISTINCT applies to the whole row. Selecting more columns can bring duplicates back.
+
+  - id: sql.inner_join
+    tree: sql
+    case: 2
+    name: Inner joins
+    keywords: [JOIN, ON, aliases]
+    requires: [sql.where]
+    summary: Combine two tables where their keys match.
+    tutorial:
+      intro: An inner join pairs rows from two tables whose keys match, and drops rows that match nothing.
+      syntax: SELECT a.x, b.y FROM a JOIN b ON a.key = b.key
+      examples:
+        - title: Name every stop
+          code: |
+            SELECT t.tap_time, s.name
+            FROM transit_taps AS t
+            JOIN stations AS s ON t.station_code = s.station_code
+          explain: Aliases (`t`, `s`) keep long queries readable.
+      pitfall: Rows without a match disappear silently.
+
+  - id: sql.left_join
+    tree: sql
+    case: 2
+    name: Left and anti-joins
+    keywords: [LEFT JOIN, IS NULL]
+    requires: [sql.inner_join]
+    summary: Keep every row on the left, and find the ones with no match.
+    tutorial:
+      intro: A left join keeps every left row; where nothing matches, the right side is NULL. Filter on that NULL to find what's missing (an anti-join).
+      syntax: SELECT ... FROM a LEFT JOIN b ON a.key = b.key WHERE b.key IS NULL
+      examples:
+        - title: Payroll for people who don't exist
+          code: |
+            SELECT p.*
+            FROM payroll AS p
+            LEFT JOIN employees AS e ON p.employee_id = e.employee_id
+            WHERE e.employee_id IS NULL
+          explain: Every payment with no matching employee, a ghost.
+      pitfall: Use `IS NULL`, never `= NULL`.
+
+  - id: sql.cte
+    tree: sql
+    case: 2
+    name: CTEs
+    keywords: [WITH]
+    requires: [sql.inner_join]
+    summary: Name a step of a query and build on it.
+    tutorial:
+      intro: A common table expression (`WITH name AS (...)`) names an intermediate result, so a long query reads top to bottom.
+      syntax: |
+        WITH step1 AS (SELECT ...)
+        SELECT ... FROM step1
+      examples:
+        - title: Deduplicate, then join
+          code: |
+            WITH ghost_badges AS (
+              SELECT DISTINCT badge_id FROM badges WHERE employee_id = 'E-0000'
+            )
+            SELECT * FROM badge_swipes JOIN ghost_badges USING (badge_id)
+          explain: Each step has a name you can reason about.
+      pitfall: A CTE is part of one query; it doesn't exist afterwards.
+
+  - id: sql.fanout
+    tree: sql
+    case: 2
+    name: The fan-out trap
+    keywords: [grain, double counting]
+    requires: [sql.inner_join]
+    summary: Spot when a join multiplies rows and inflates totals.
+    tutorial:
+      intro: Joining one row to several rows repeats the one. Sum after that join and you count it several times.
+      syntax: Check with SELECT key, COUNT(*) FROM table GROUP BY key HAVING COUNT(*) > 1
+      examples:
+        - title: Three badges, three times the pay
+          code: |
+            SELECT employee_id, COUNT(*) AS badges
+            FROM badges GROUP BY employee_id HAVING COUNT(*) > 1
+          explain: Find the duplicates before trusting a total.
+      pitfall: Totals that look too big usually are.
+
+  - id: sql.timestamps
+    tree: sql
+    case: 3
+    name: Messy timestamps
+    keywords: [strptime, to_timestamp, CAST]
+    requires: [sql.compare]
+    summary: Parse several timestamp formats into one clean column.
+    tutorial:
+      intro: Real logs mix formats. Use `CASE` to pick a parser per format.
+      syntax: |
+        CASE
+          WHEN raw LIKE '%/%' THEN strptime(raw, '%d/%m/%y %I:%M%p')
+          WHEN raw ~ '^[0-9]+$' THEN to_timestamp(raw::BIGINT)
+          ELSE raw::TIMESTAMP
+        END
+      examples:
+        - title: Three formats, one column
+          code: SELECT swipe_id, CASE WHEN swiped_at LIKE '%/%' THEN strptime(swiped_at, '%d/%m/%y %I:%M%p') ELSE swiped_at::TIMESTAMP END AS ts FROM undercity_swipes
+          explain: Check a DISTINCT sample first so you know which formats exist.
+      pitfall: Day-first and month-first dates look alike. Confirm with a value over 12.
+
+  - id: sql.nulls
+    tree: sql
+    case: 3
+    name: NULLs
+    keywords: [NULL, COALESCE, IS NULL]
+    requires: [sql.where]
+    summary: Handle missing values on purpose.
+    tutorial:
+      intro: NULL means unknown. Comparisons with NULL are never true; use `IS NULL`, and `COALESCE` to supply a fallback.
+      syntax: COALESCE(col, fallback)
+      examples:
+        - title: Treat missing readings as zero
+          code: SELECT rack_id, COALESCE(kilowatts, 0) AS kw FROM power_readings
+          explain: Decide deliberately whether missing means zero or means "skip".
+      pitfall: '`WHERE col <> ''x''` also drops NULL rows.'
+
+  - id: sql.date_trunc
+    tree: sql
+    case: 3
+    name: Truncating time
+    keywords: [date_trunc]
+    requires: [sql.timestamps, sql.group_by]
+    summary: Round timestamps to the hour or day to group by time.
+    tutorial:
+      intro: '`date_trunc(''hour'', ts)` rounds down to the hour, ready for GROUP BY.'
+      syntax: SELECT date_trunc('hour', ts) AS hr, COUNT(*) FROM t GROUP BY hr
+      examples:
+        - title: Blackouts per hour
+          code: SELECT date_trunc('hour', pinged_at) AS hr, COUNT(*) FROM tracker_pings GROUP BY hr ORDER BY hr
+          explain: Patterns appear when you bucket time.
+      pitfall: Truncate in one time zone. Fix clock drift first.
+
+  - id: sql.windows
+    tree: sql
+    case: 3
+    name: Window functions
+    keywords: [ROW_NUMBER, RANK, LAG, LEAD, OVER, PARTITION BY]
+    requires: [sql.order_by, sql.group_by]
+    summary: Look across neighbouring rows without collapsing them.
+    tutorial:
+      intro: A window function computes over related rows (`PARTITION BY`) in an order (`ORDER BY`) but keeps every row. LAG and LEAD peek at the previous and next row; ROW_NUMBER and RANK number them.
+      syntax: FUNC() OVER (PARTITION BY group_col ORDER BY sort_col)
+      examples:
+        - title: Change since the last reading
+          code: SELECT rack_id, reading_at, kilowatts - LAG(kilowatts) OVER (PARTITION BY rack_id ORDER BY reading_at) AS jump FROM power_readings
+          explain: Each rack compared with its own previous reading.
+        - title: Keep one ping per courier per minute
+          code: SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY courier_id, pinged_at ORDER BY location_id) AS rn FROM tracker_pings) WHERE rn = 1
+          explain: The standard way to de-duplicate.
+      pitfall: Forgetting PARTITION BY compares one rack with another rack's readings.
+
+  - id: sql.running_totals
+    tree: sql
+    case: 3
+    name: Running totals
+    keywords: [SUM() OVER, ROWS BETWEEN]
+    requires: [sql.windows]
+    summary: Accumulate a value row by row within a group.
+    tutorial:
+      intro: '`SUM(x) OVER (PARTITION BY g ORDER BY t)` gives a running total per group.'
+      syntax: SUM(col) OVER (PARTITION BY g ORDER BY t)
+      examples:
+        - title: Energy drawn so far, per rack
+          code: SELECT rack_id, reading_at, SUM(kilowatts) OVER (PARTITION BY rack_id ORDER BY reading_at) AS so_far FROM power_readings
+          explain: One rack's total will run away from the others.
+      pitfall: Ties in the ORDER BY are summed together. Add a tiebreaker column.
+
+  - id: sql.recursive
+    tree: sql
+    case: 6
+    name: Recursive CTEs
+    keywords: [WITH RECURSIVE]
+    requires: [sql.cte]
+    summary: Walk a hierarchy of unknown depth, like an ownership chain.
+    tutorial:
+      intro: A recursive CTE starts from seed rows and repeatedly joins back to itself until nothing new appears.
+      syntax: |
+        WITH RECURSIVE chain AS (
+          SELECT ... -- seed
+          UNION ALL
+          SELECT ... FROM chain JOIN ... -- step
+        )
+        SELECT * FROM chain
+      examples:
+        - title: Who owns whom
+          code: |
+            WITH RECURSIVE up AS (
+              SELECT company_id, owner_id, 1 AS depth FROM ownership WHERE company_id = 'SHELL-17'
+              UNION ALL
+              SELECT o.company_id, o.owner_id, up.depth + 1 FROM ownership o JOIN up ON o.company_id = up.owner_id
+            )
+            SELECT * FROM up ORDER BY depth
+          explain: Climbs until it reaches the holding company at the top.
+      pitfall: Cycles loop forever. Cap the depth.
+
+  # ---------------------------------------------------------------- Python
+  - id: python.pandas
+    tree: python
+    case: 4
+    name: Loading with pandas
+    keywords: [read_csv, read_json, head, dtypes]
+    summary: Load a file into a DataFrame and inspect it.
+    tutorial:
+      intro: pandas loads tabular data into a DataFrame. Inspect it before you trust it.
+      syntax: |
+        import pandas as pd
+        df = pd.read_json('sample.json')
+        df.head(); df.dtypes
+      examples:
+        - title: Load and look
+          code: |
+            import pandas as pd
+            df = pd.read_json('raw/sample.json')
+            print(df.head())
+            print(df.dtypes)
+          explain: Check the types; timestamps often arrive as plain text.
+      pitfall: Columns of mixed types load as `object`. Convert them deliberately.
+
+  - id: python.pagination
+    tree: python
+    case: 4
+    name: Paginated APIs
+    keywords: [while, requests, pages]
+    requires: [python.pandas]
+    summary: Keep fetching pages until the API runs dry.
+    tutorial:
+      intro: APIs return data a page at a time. Loop until a page comes back empty, and be polite with a delay.
+      syntax: |
+        page = 1
+        while True:
+            rows = fetch(f'transit?page={page}')
+            if not rows: break
+            save(rows, page); page += 1
+      examples:
+        - title: Pull every page
+          code: |
+            import time
+            page = 1
+            while rows := fetch(f"transit?page={page}"):
+                pd.DataFrame(rows).to_csv(f"raw/transit/page_{page}.csv", index=False)
+                page += 1
+                time.sleep(0.2)
+          explain: One file per page keeps the load append-only.
+      pitfall: Hammering an API trips its rate limit. Back off.
+
+  - id: python.json
+    tree: python
+    case: 4
+    name: Nested JSON
+    keywords: [json_normalize, JSON lines]
+    requires: [python.pandas]
+    summary: Flatten nested records into columns.
+    tutorial:
+      intro: '`pd.json_normalize` turns nested objects into dotted columns like `camera.location.lat`.'
+      syntax: pd.json_normalize(records, sep='_')
+      examples:
+        - title: Flatten camera metadata
+          code: |
+            import json
+            records = [json.loads(line) for line in open('raw/cameras.jsonl')]
+            df = pd.json_normalize(records, sep='_')
+          explain: Each nested field becomes its own column.
+      pitfall: Lists inside records don't flatten; explode them first.
+
+  - id: python.errors
+    tree: python
+    case: 4
+    name: Quarantining bad records
+    keywords: [try, except, quarantine]
+    requires: [python.json]
+    summary: Keep going when a record is broken, and keep the broken ones for later.
+    tutorial:
+      intro: One bad line shouldn't stop a load. Catch the error, write the line somewhere safe, carry on.
+      syntax: |
+        try: ...
+        except ValueError: quarantine.write(line)
+      examples:
+        - title: Survive broken JSON lines
+          code: |
+            good, bad = [], []
+            for line in open('raw/cameras.jsonl'):
+                try:
+                    good.append(json.loads(line))
+                except json.JSONDecodeError:
+                    bad.append(line)
+            open('quarantine/cameras.jsonl', 'w').writelines(bad)
+          explain: The quarantine file is evidence too.
+      pitfall: A bare `except:` hides real bugs. Catch the specific error.
+
+  - id: python.idempotent
+    tree: python
+    case: 4
+    name: Safe-to-rerun loads
+    keywords: [high-water mark, append-only, ingested_at]
+    requires: [python.pagination]
+    summary: Rerun a load without duplicating data.
+    tutorial:
+      intro: Record how far you got (a high-water mark) and start from there next time. Stamp each row with when it was loaded.
+      syntax: |
+        last = read_manifest().get('last_page', 0)
+        for page in range(last + 1, ...): ...
+      examples:
+        - title: Resume after a crash
+          code: |
+            manifest = json.load(open('raw/manifest.json'))
+            page = manifest.get('transit_last_page', 0) + 1
+          explain: The rerun picks up where the wipe interrupted it.
+      pitfall: Appending without a high-water mark doubles your data on every rerun.
+
+  # ---------------------------------------------------------------- dbt
+  - id: dbt.sources
+    tree: dbt
+    case: 4
+    name: Sources
+    keywords: [sources.yml, source()]
+    summary: Declare raw data so models can reference it by name.
+    tutorial:
+      intro: A source names a raw table once, in YAML. Models then use `source('raw', 'transit')` instead of a file path.
+      syntax: |
+        sources:
+          - name: raw
+            tables: [{name: transit}, {name: cameras}]
+      examples:
+        - title: Reference raw transit data
+          code: select * from {{ source('raw', 'transit') }}
+          explain: dbt records the dependency for the lineage graph.
+      pitfall: Hard-coding table names in models hides dependencies.
+
+  - id: dbt.staging
+    tree: dbt
+    case: 4
+    name: Staging models
+    keywords: [stg_, rename, cast]
+    requires: [dbt.sources]
+    summary: One clean model per source; rename, cast, nothing clever.
+    tutorial:
+      intro: "Staging models are thin: rename columns, fix types, reuse cleaning logic. Everything else builds on them."
+      syntax: models/staging/stg_<source>.sql
+      examples:
+        - title: stg_transit
+          code: |
+            select
+              tap_id,
+              card_id,
+              cast(tapped_at as timestamp) as tapped_at,
+              station_code
+            from {{ source('raw', 'transit') }}
+          explain: One job per model.
+      pitfall: Joining in staging couples sources too early.
+
+  - id: dbt.ref
+    tree: dbt
+    case: 4
+    name: ref and the DAG
+    keywords: [ref(), lineage]
+    requires: [dbt.staging]
+    summary: Build models on models; dbt works out the order.
+    tutorial:
+      intro: '`ref(''model'')` points at another model. dbt builds them in dependency order and draws the lineage graph.'
+      syntax: select * from {{ ref('stg_transit') }}
+      examples:
+        - title: A model on a model
+          code: |
+            select card_id, count(*) as taps
+            from {{ ref('stg_transit') }}
+            group by card_id
+          explain: Open the lineage view to see the edge.
+      pitfall: Circular refs can't build.
+
+  - id: dbt.tests
+    tree: dbt
+    case: 4
+    name: Tests
+    keywords: [unique, not_null, accepted_values, relationships]
+    requires: [dbt.staging]
+    summary: State what must be true of the data and let dbt check it.
+    tutorial:
+      intro: Generic tests are declared in YAML next to a model. A failing test is a finding.
+      syntax: |
+        columns:
+          - name: tap_id
+            tests: [unique, not_null]
+          - name: status
+            tests: [{accepted_values: {values: [ok, delayed]}}]
+      examples:
+        - title: Catch tampering
+          code: '{accepted_values: {values: [received, shipped, delivered]}}'
+          explain: A value like "scrubbed" fails the test, and that's the evidence.
+      pitfall: A test you never run proves nothing. Use `dbt build`.
+
+  - id: dbt.snapshots
+    tree: dbt
+    case: 5
+    name: Snapshots
+    keywords: [snapshot, valid_from, valid_to]
+    requires: [dbt.ref]
+    summary: Keep a history of rows that change.
+    tutorial:
+      intro: A snapshot stores every version of a row with when it was valid, so you can ask what was true on a given night.
+      syntax: '{% snapshot employees_snapshot %} ... {% endsnapshot %}'
+      examples:
+        - title: Which department, on the night of the drop?
+          code: |
+            select * from {{ ref('employees_snapshot') }}
+            where employee_id = 'E-0000'
+              and '2026-11-24' between dbt_valid_from and coalesce(dbt_valid_to, '9999-12-31')
+          explain: Proves the record was changed afterwards.
+      pitfall: Snapshots only capture changes from when they started running.
+
+  - id: dbt.incremental
+    tree: dbt
+    case: 6
+    name: Incremental models
+    keywords: [is_incremental(), lookback]
+    requires: [dbt.ref]
+    summary: Process only new events on each run.
+    tutorial:
+      intro: An incremental model appends or merges new rows instead of rebuilding everything. A lookback window catches late events.
+      syntax: |
+        {% if is_incremental() %}
+        where event_time > (select max(event_time) from {{ this }}) - interval 10 minute
+        {% endif %}
+      examples:
+        - title: Movements as they stream in
+          code: |
+            select * from {{ ref('stg_events') }}
+            {% if is_incremental() %}
+            where event_time > (select max(event_time) - interval 10 minute from {{ this }})
+            {% endif %}
+          explain: The lookback trades speed for catching late events.
+      pitfall: No lookback means late events are lost forever.
+
+  # ---------------------------------------------------------------- data modeling
+  - id: modeling.grain
+    tree: modeling
+    case: 5
+    name: Grain
+    keywords: [one row per ...]
+    summary: Decide what one row means before anything else.
+    tutorial:
+      intro: The grain is the sentence "one row per ___". Choose the finest grain the questions need; you can always roll up, never down.
+      examples:
+        - title: Movements
+          code: one row per swipe or tap (not per person per hour)
+          explain: The DA needs exact times, so the summary grain can't answer.
+      pitfall: Mixing grains in one table makes every total wrong.
+
+  - id: modeling.star
+    tree: modeling
+    case: 5
+    name: Facts and dimensions
+    keywords: [fact, dimension, star schema]
+    requires: [modeling.grain]
+    summary: Events in facts, the who, what and where in dimensions.
+    tutorial:
+      intro: A star schema puts measurable events in a fact table and descriptive context in dimension tables around it.
+      examples:
+        - title: The Lumen Bay star
+          code: |
+            fct_movements -> dim_person, dim_location, dim_device, dim_date
+          explain: Every question becomes "filter the dimensions, aggregate the fact".
+      pitfall: Putting descriptive text in facts bloats them and repeats it.
+
+  - id: modeling.keys
+    tree: modeling
+    case: 5
+    name: Surrogate keys
+    keywords: [surrogate key, natural key]
+    requires: [modeling.star]
+    summary: Give every dimension row a stable key of its own.
+    tutorial:
+      intro: A surrogate key is generated (often a hash of the natural key), so facts don't depend on IDs that sources may change or reuse.
+      examples:
+        - title: Hash a key
+          code: md5(source || '|' || person_id) as person_key
+          explain: Couriers and employees can share IDs across systems; the hash keeps them apart.
+      pitfall: Test surrogate keys for uniqueness.
+
+  - id: modeling.conformed
+    tree: modeling
+    case: 5
+    name: Conformed dimensions
+    keywords: [conformed, shared dimension]
+    requires: [modeling.keys]
+    summary: One dimension shared by every fact, so answers line up.
+    tutorial:
+      intro: When payments, deliveries and movements all use the same `dim_person`, you can ask questions across them.
+      examples:
+        - title: dim_person
+          code: couriers UNION employees, with the ghost flagged
+          explain: One person, one key, in every fact.
+      pitfall: Two different person dimensions give two different answers.
+
+  - id: modeling.scd2
+    tree: modeling
+    case: 5
+    name: Slowly changing dimensions
+    keywords: [SCD type 2, history]
+    requires: [modeling.star, dbt.snapshots]
+    summary: Keep every version of a dimension row over time.
+    tutorial:
+      intro: Type 2 adds a new row each time an attribute changes, with valid-from and valid-to dates.
+      examples:
+        - title: The department that moved
+          code: E-0000 | Logistics | 2026-01-01 -> 2026-11-26 ; E-0000 | Archives | 2026-11-26 -> now
+          explain: History shows the move happened after the drops.
+      pitfall: Overwriting in place (type 1) erases the evidence.
+
+  - id: modeling.vault
+    tree: modeling
+    case: 6
+    name: Data Vault
+    keywords: [hub, link, satellite]
+    requires: [modeling.keys]
+    summary: Keep every source's story, auditable, when sources disagree.
+    tutorial:
+      intro: Hubs hold business keys, links hold relationships, satellites hold descriptive history with source and load time.
+      examples:
+        - title: Shell companies
+          code: hub_company, link_ownership, sat_company_details
+          explain: Contradicting registries both survive, each with its source.
+      pitfall: A vault is for integration and audit; build stars on top for answering questions.
+
+  - id: modeling.bridges
+    tree: modeling
+    case: 6
+    name: Bridge tables
+    keywords: [bridge, many-to-many]
+    requires: [modeling.star]
+    summary: Model many-to-many relationships like ownership.
+    tutorial:
+      intro: A bridge table sits between a fact or dimension and another dimension when each side can have many of the other.
+      examples:
+        - title: Company ownership
+          code: bridge_ownership(company_key, owner_key, share)
+          explain: Walk it with a recursive CTE.
+      pitfall: Joining through a bridge can fan out. Weight or de-duplicate.
+
+  - id: modeling.snapshot_facts
+    tree: modeling
+    case: 6
+    name: Snapshot and factless facts
+    keywords: [periodic, accumulating, factless]
+    requires: [modeling.star]
+    summary: Facts for states over time, for processes, and for things that just happened.
+    tutorial:
+      intro: Periodic snapshots record a state every interval; accumulating snapshots follow one process through its steps; factless facts record that something happened, with no measures.
+      examples:
+        - title: Three kinds
+          code: |
+            fct_station_crowding_5min   -- periodic
+            fct_courier_runs            -- accumulating: pickup -> transit -> drop
+            fct_meeting_attendance      -- factless
+          explain: Pick by the question, not by habit.
+      pitfall: Accumulating snapshots are updated in place; keep their history if you need it.
+
+  - id: modeling.obt
+    tree: modeling
+    case: 6
+    name: One Big Table
+    keywords: [OBT, wide table, activity schema]
+    requires: [modeling.star]
+    summary: When one wide, pre-joined table is the right answer, and what it costs.
+    tutorial:
+      intro: A One Big Table pre-joins a star for a single fast, simple read. Great for one dashboard; harder to maintain and easy to misuse.
+      examples:
+        - title: Rosa's dispatch screen
+          code: select * from obt_movements where station = 'ST-09'
+          explain: No joins at read time.
+      pitfall: Build it from the star; never make it the source of truth.
