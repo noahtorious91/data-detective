@@ -170,6 +170,9 @@ def validate_case(folder: Path) -> Report:
         if ct == "deduction":
             for q in o["check"].get("questions", []):
                 r.check(q.get("answer") in q.get("options", []), f"objective {oid}: answer not among options")
+    for cid, c in clues.items():
+        for other in c.get("connects", []):
+            r.check(other in clues, f"clue {cid}: connects to unknown clue '{other}'")
     for oid in docs["hints.yaml"]["hints"]:
         r.check(oid in objectives, f"hints.yaml: unknown objective '{oid}'")
 

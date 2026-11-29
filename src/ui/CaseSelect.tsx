@@ -1,5 +1,6 @@
 import { CASES } from '../engine/content';
 import { Icon } from './Icon';
+import { Skyline } from './Skyline';
 import { exportSave } from '../engine/save';
 import { useGame } from '../engine/store';
 import { SaveControls } from './CaseFile';
@@ -12,6 +13,7 @@ export function CaseSelect() {
   return (
     <div className="case-select">
       <header className="title-block">
+        <Skyline seed={3} height={300} />
         <p className="wip-banner"><span className="wip-stripe" aria-hidden /> Work in progress: Case 1 is being built. Cases 2–6 are planned.</p>
         <h1>
           DATA <span>DETECTIVE</span>

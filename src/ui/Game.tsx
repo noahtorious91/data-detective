@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { WORLD } from '../engine/content';
+import { CASES, WORLD } from '../engine/content';
+import { Skyline } from './Skyline';
 import { activeObjectives, grade } from '../engine/progress';
 import { useGame } from '../engine/store';
 import type { Hotspot } from '../engine/types';
@@ -195,25 +196,75 @@ export function CaseComplete() {
   const quit = useGame((s) => s.quitToSelect);
   if (!c || !p) return null;
   const optional = c.objectives.filter((o) => o.optional);
+  const objectiveById = new Map(c.objectives.map((o) => [o.id, o]));
+  const skills = [...new Set(c.objectives.filter((o) => p.done.includes(o.id) && o.skill).flatMap((o) => o.skill!.split(',').map((x) => x.trim())))];
+  const next = c.meta.unlocks?.[0] ? CASES.find((x) => x.meta.id === c.meta.unlocks![0]) : undefined;
   return (
     <div className="complete">
-      <h1>Case closed</h1>
-      <h2>{c.meta.title}</h2>
-      <div className="grade-big">{grade(c, p)}</div>
-      <ul>
-        <li>Objectives: {p.done.length} / {c.objectives.length}</li>
-        <li>Side jobs: {optional.filter((o) => p.done.includes(o.id)).length} / {optional.length}</li>
-        <li>Tully's tips used: {p.tipsUsed} · Solutions used: {p.solutionsUsed}</li>
-      </ul>
-      <section className="debrief">
-        <h3>Debrief</h3>
-        <p>
-          You filtered rows with <code>WHERE</code>, matched patterns with <code>LIKE</code>, sorted with <code>ORDER BY</code>, cut to the
-          answer with <code>LIMIT</code>, and summarised with <code>COUNT</code>, <code>GROUP BY</code> and <code>DISTINCT</code>. Every
-          answer was a question asked of a table. Next case, the tables start talking to each other: joins.
-        </p>
-      </section>
-      <button className="btn primary" onClick={quit}>Back to case select</button>
+      <header className="complete-hero">
+        <Skyline seed={c.meta.number + 3} height={220} />
+        <div className="complete-title">
+          <p className="tier">Case {c.meta.number} · {c.meta.tier}</p>
+          <h1>Case closed</h1>
+          <h2>{c.meta.title}</h2>
+        </div>
+        <div className="grade-big" aria-label={`Grade ${grade(c, p)}`}>{grade(c, p)}</div>
+      </header>
+
+      <div className="complete-body">
+        <section className="trail">
+          <h3>The trail</h3>
+          <ol>
+            {p.clues.map((id) => {
+              const clue = c.clues[id];
+              const how = clue?.revealed_by ? objectiveById.get(clue.revealed_by) : undefined;
+              return (
+                <li key={id}>
+                  <span className="trail-pin" />
+                  <div>
+                    <strong>{clue?.title}</strong>
+                    <p>{clue?.text}</p>
+                    {clue?.snippet && <code className="snippet">{clue.snippet}</code>}
+                    {how && <p className="small muted">Found with: {how.title}{how.skill ? ` · ${how.skill}` : ''}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <aside className="complete-side">
+          <section>
+            <h3>Skills used</h3>
+            <div className="chips">{skills.map((s) => <span key={s} className="chip">{s}</span>)}</div>
+          </section>
+          <section>
+            <h3>Case file</h3>
+            <ul className="stats">
+              <li><b>{p.done.length}</b> / {c.objectives.length} objectives</li>
+              <li><b>{optional.filter((o) => p.done.includes(o.id)).length}</b> / {optional.length} side jobs</li>
+              <li><b>{p.tipsUsed}</b> tips · <b>{p.solutionsUsed}</b> solutions used</li>
+            </ul>
+          </section>
+          <section className="debrief">
+            <h3>Debrief</h3>
+            <p>
+              You filtered with <code>WHERE</code>, matched patterns with <code>LIKE</code>, sorted with <code>ORDER BY</code>, cut to
+              the answer with <code>LIMIT</code>, and summarised with <code>COUNT</code>, <code>GROUP BY</code> and <code>DISTINCT</code>.
+              Every answer was a question asked of one table.
+            </p>
+          </section>
+          {next && (
+            <section className="next-case">
+              <p className="tier">Next · Case {next.meta.number} · {next.meta.tier}</p>
+              <h3>{next.meta.title}</h3>
+              <p className="small">{next.meta.skills_summary}</p>
+              <p className="small muted">The tables start talking to each other. {next.meta.status === 'planned' ? 'Coming soon.' : ''}</p>
+            </section>
+          )}
+          <button className="btn primary" onClick={quit}>Back to case select</button>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -178,6 +178,12 @@ export interface ClueDef {
   id: string;
   title: string;
   text: string;
+  /** the evidence row, shown in monospace on the card */
+  snippet?: string;
+  /** clues this one leads to; the board draws a string between them */
+  connects?: string[];
+  /** objective, dialogue or hotspot that reveals it */
+  revealed_by?: string;
 }
 
 export interface HintDef {
