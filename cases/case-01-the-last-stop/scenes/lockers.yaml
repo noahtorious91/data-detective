@@ -4,6 +4,8 @@ location: depot
 width: 1920
 palette: {sky: "#090c1c", far: "#151a33", mid: "#202848", floor: "#12131c", accent: "#ff2bd6"}
 template: interior
+wall: tile
+floor: tiles
 art_brief: "Depot locker room: dented lockers, a bench, a flickering strip light, wet jackets"
 walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
@@ -13,10 +15,10 @@ hotspots:
     kind: object
     prop: locker
     label: "14"
-    x: 860
-    y: 360
-    w: 150
-    h: 430
+    x: 864
+    y: 400
+    w: 168
+    h: 390
     look:
       - when: [{flag_set: locker_opened}]
         say: "Empty now, apart from a smell of rain."
@@ -37,10 +39,10 @@ hotspots:
     name: Other lockers
     kind: object
     prop: lockers
-    x: 420
-    y: 360
-    w: 360
-    h: 430
+    x: 445
+    y: 400
+    w: 413
+    h: 390
     look:
       - say: "Dented, stickered, padlocked. None of them are Wren's."
   - id: back
@@ -53,10 +55,10 @@ hotspots:
     h: 400
 decor:
   - {prop: pipes, x: 0, y: 74, w: 1920, h: 70}
-  - {prop: bench, x: 200, y: 740, w: 200, h: 50, name: Bench, look: "Where couriers sit to peel off wet gear. It's still damp."}
+  - {prop: bench, x: 190, y: 680, w: 249, h: 110, name: Bench, look: "Where couriers sit to peel off wet gear. It's still damp."}
   - {prop: sign, x: 600, y: 200, w: 220, h: 60, label: "LOCKERS"}
-  - {prop: extinguisher, x: 1025, y: 560, w: 40, h: 90}
-  - {prop: lockers, x: 1080, y: 360, w: 540, h: 430}
+  - {prop: extinguisher, x: 1034, y: 560, w: 63, h: 90}
+  - {prop: lockers, x: 1144, y: 400, w: 413, h: 390}
   - {prop: wall_clock, x: 1660, y: 200, w: 80, h: 80}
-  - {prop: coat_rack, x: 1660, y: 500, w: 80, h: 290, name: Coat rack, look: "Somebody's reflective jacket. Not Wren's size."}
-  - {prop: trash_can, x: 1750, y: 700, w: 60, h: 90}
+  - {prop: coat_rack, x: 1620, y: 410, w: 208, h: 380, name: Coat rack, look: "Somebody's reflective jacket. Not Wren's size."}
+  - {prop: trash_can, x: 1565, y: 700, w: 51, h: 90}

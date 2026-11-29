@@ -21,7 +21,9 @@ from dataclasses import dataclass
 VH = 1080
 CEILING = {"interior": 70, "station": 90}
 SIGNAGE = (170, 234)  # station signage band
-STAND_BEHIND = {"counter", "desk"}  # furniture a person can stand behind
+STAND_BEHIND = {"counter", "desk", "stools"}  # furniture a person can stand behind
+# (front, back) pairs that may overlap: the first stands in front of the second
+IN_FRONT_OF = {("stools", "counter")}
 
 
 @dataclass
@@ -70,7 +72,7 @@ def objects(scene: dict) -> list[Obj]:
     return out
 
 
-def check_scene(scene: dict, catalog: dict, r) -> None:
+def check_scene(scene: dict, catalog: dict, r, art_shapes: dict[str, float] | None = None) -> None:
     sid = scene["id"]
     tpl = scene.get("template", "street")
     W = scene["width"]
@@ -108,6 +110,12 @@ def check_scene(scene: dict, catalog: dict, r) -> None:
         (wmin, wmax), (hmin, hmax) = spec["w"], spec["h"]
         r.check(wmin <= o.w <= wmax and hmin <= o.h <= hmax, f"{where(o)}: size {o.w}x{o.h} is outside {wmin}-{wmax} x {hmin}-{hmax}")
         p = spec["place"]
+        shape = (art_shapes or {}).get(o.prop)
+        if shape and p in ("floor", "wall", "mounted"):
+            # generated art is drawn at its own shape inside the box, so a box of another shape
+            # leaves it smaller than intended
+            box = o.w / o.h
+            r.check(1 / 1.15 <= box / shape <= 1.15, f"{where(o)}: box {o.w}x{o.h} doesn't match its art's shape (about {round(o.h * shape)}x{o.h})")
         if o.front:
             r.check(o.bottom >= walk["y_max"] - 20, f"{where(o)}: a foreground object must sit below the walk lane (bottom >= {walk['y_max'] - 20})")
         elif p in ("floor", "facade"):
@@ -148,7 +156,10 @@ def check_scene(scene: dict, catalog: dict, r) -> None:
             if not ov:
                 continue
             small = min(a.area, b.area)
-            if pa == pb and pa in ("floor", "wall", "ceiling", "front"):
+            pair = (a.prop, b.prop) if a.bottom >= b.bottom else (b.prop, a.prop)
+            if pa == pb == "floor" and pair in IN_FRONT_OF and abs(a.bottom - b.bottom) > 2:
+                r.ok()
+            elif pa == pb and pa in ("floor", "wall", "ceiling", "front"):
                 r.check(ov <= 0.05 * small, f"scene {sid}: {a.id} and {b.id} overlap ({ov / small:.0%} of the smaller)")
             elif {pa, pb} == {"wall", "ceiling"}:
                 # ceiling things (pipes, lanterns, fans) are drawn over the wall, so they'd cover it

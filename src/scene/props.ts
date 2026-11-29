@@ -367,11 +367,24 @@ export function drawProp(prop: string, x: number, y: number, w: number, h: numbe
       break;
     }
     case 'warehouse_wall': {
-      g.rect(x, y, w, h).fill('#1c2a3a').stroke(line);
-      for (let cx = x + 10; cx < x + w; cx += 24) g.rect(cx, y + 30, 3, h - 30).fill({ color: '#000000', alpha: 0.25 }); // corrugation
-      g.rect(x - 14, y, w + 28, 30).fill('#26364a').stroke(line); // roof edge
-      g.rect(x, y + h - 20, w, 20).fill('#141e2a');
-      for (let i = 0; i < 3; i++) g.rect(x + 40 + i * (w / 3), y + 60, 60, 26).fill({ color: '#ffd27a', alpha: 0.15 }).stroke({ width: 2, color: INK }); // high windows
+      // corrugated steel: each ridge has a lit face and a shadowed face
+      g.rect(x, y, w, h).fill('#2a3a4c').stroke(line);
+      for (let cx = x; cx < x + w; cx += 22) {
+        g.rect(cx, y + 30, 8, h - 30).fill({ color: '#ffffff', alpha: 0.06 });
+        g.rect(cx + 13, y + 30, 6, h - 30).fill({ color: '#000000', alpha: 0.3 });
+      }
+      // panel seams, rust running from the bolts, grime splashed up from the ground
+      for (let py = y + 30 + (h - 30) / 3; py < y + h - 20; py += (h - 30) / 3) g.rect(x, py, w, 3).fill({ color: INK, alpha: 0.5 });
+      for (let i = 0; i < 9; i++) {
+        const rx = x + 30 + ((i * 137) % (w - 60));
+        const rh = 60 + ((i * 53) % 140);
+        g.rect(rx, y + 34, 5 + (i % 3) * 3, rh).fill({ color: '#8a4a2a', alpha: 0.22 });
+      }
+      g.rect(x, y + h - 70, w, 70).fill({ color: '#000000', alpha: 0.25 });
+      g.rect(x - 14, y, w + 28, 30).fill('#34475c').stroke(line); // roof edge and gutter
+      g.rect(x - 14, y + 26, w + 28, 6).fill({ color: '#000000', alpha: 0.4 });
+      for (const dx of [6, w - 18]) g.rect(x + dx, y + 30, 12, h - 30).fill('#26364a').stroke({ width: 2, color: INK }); // downpipes
+      for (let i = 0; i < 3; i++) g.rect(x + 40 + i * (w / 3), y + 60, 60, 26).fill({ color: '#ffd27a', alpha: 0.35 }).stroke({ width: 2, color: INK }); // high windows, lit inside
       break;
     }
     case 'poster': {

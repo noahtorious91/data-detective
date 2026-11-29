@@ -71,6 +71,18 @@ export interface SceneDef {
   decor?: Decor[];
   /** one-line art brief used by tools/art/prompts.py */
   art_brief?: string;
+  /** interior wall material (src/scene/backdrops.ts); default plaster */
+  wall?: 'plaster' | 'brick' | 'block' | 'wood' | 'tile';
+  /** interior floor: boards (default), tiles or concrete */
+  floor?: 'boards' | 'tiles' | 'concrete';
+  /** ceiling light fittings; default from the wall (tile: tube, block: cage, else pendant) */
+  fixture?: 'pendant' | 'tube' | 'cage';
+  /** lamp colour, ambient shadow colour and the colour of light through the windows */
+  lamp?: string;
+  ambient?: string;
+  window_light?: string;
+  /** extra lights on top of the ones the scene works out for itself (src/scene/lighting.ts) */
+  lights?: { x: number; y: number; kind?: 'glow' | 'neon' | 'pendant' | 'tube' | 'cage' | 'flood'; color?: string; radius?: number; strength?: number; flicker?: boolean }[];
 }
 
 export interface Decor {

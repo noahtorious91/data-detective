@@ -61,6 +61,20 @@ edges that follows soft gradients and stops at the bold outlines. Text that matt
 story (sign names, the HALCYON stencil, the menu, locker numbers) is drawn by the game over the
 art (`propText` in `src/scene/props.ts`). Pipes, poles and windows stay procedural.
 
+**Scale**: a person is about 1.8 m and 390 px tall standing at the back wall, so 1 m is about
+215 px there, and every floor object's size range in `cases/_world/props.yaml` comes from its real
+height (a desk 0.75 m = 160 px, a vending machine 1.8 m = 390 px, a bar stool 0.75 m = 160 px).
+Generated art is drawn at its own shape inside its box (standing on the box's bottom edge, never
+stretched), and the validator checks that each box matches its art's shape, so nothing ends up
+smaller than its box says. `node tools/shots/scenes.mjs` captures every scene at full width with
+the UI hidden, for checking scale and placement by eye.
+
+**Sharper props**: `tools/art/refine.py` re-renders promoted props at twice their largest size:
+the art goes back through SDXL as image-to-image at a low denoise (0.4) with its own prompt, so the
+design stays and the detail sharpens. Open frames (stools, desks, bikes) have the backdrop trapped
+between their legs cleared; objects with white parts (cones, fridges) must not
+(`--clear-holes` with no names turns it off). Review and promote as usual.
+
 **Characters in the scene**: `characters/<id>/scene.png` is one full-body side view, trimmed to
 the figure. Once promoted, the game draws it in place of the rig, at the rig's height
 (`src/scene/cutout.ts`): it breathes, nods while talking and bounces while walking, but has no
@@ -87,7 +101,35 @@ What worked, for the next case:
 - Figures often face left; promote them with `--flip` (the game expects them facing right).
 - Backdrop trapped inside an object (a desk's knee hole, between lantern wires) is cleared with
   `--clear-holes` on promote. Don't use it on white objects.
-- Generated art is lit brighter than the night scenes, so the game tints it slightly.
+- Generated art is lit brighter than the night scenes; the light map shades it like everything else.
+- Promoted props were saved at their first box's size with empty margins. Trim and refine them
+  (`refine.py`) rather than drawing them bigger, or they blur.
+
+## Walls, floors and light
+
+Backdrops are still drawn in code (`src/scene/backdrops.ts`), but properly lit:
+
+- **Materials.** A scene picks `wall: plaster | brick | block | wood | tile` and
+  `floor: boards | tiles | concrete`. Plaster gets a faded wallpaper over panelled wainscot, tile a
+  coloured lower band, wood vertical planks; every room gets a cornice, a baseboard, shadow under
+  the ceiling and into the corners, and a contact shadow where wall meets floor. Floors are drawn
+  in perspective (rows deepen towards you, seams fan out from a vanishing point).
+- **Lights** (`src/scene/lighting.ts`). Ceiling lamps hang over the main furniture and fill the gaps
+  (never behind a window or sign); windows, neon signs, screens, vending machines, lanterns,
+  floodlights and doorways are lights too. Fittings follow the wall (`pendant`, `tube` for tile,
+  `cage` for block) or `fixture:`; `lamp:`, `ambient:` and `window_light:` set colours, and
+  `lights:` adds more.
+- **Light map.** Everything is drawn at its lit colour; a render texture of ambient shadow plus
+  every light is multiplied over the world, so walls, props and characters all darken away from the
+  lamps (walk Juno between two lamps to see it). An additive pass draws the lights themselves: lamp
+  bloom, soft cones, window shafts, flickering neon, reflections in the floor. A vignette darkens
+  the screen edges.
+- **Grounding.** Floor objects get a soft contact shadow, wall objects a drop shadow.
+- **Exits** are doorways a door's height (2.1 m) with the door ajar and light from the next room;
+  outdoors, a signpost.
+
+Generated back walls are still on the wish list (see the status table); this keeps every room
+consistent until they're painted.
 
 ## How it works
 

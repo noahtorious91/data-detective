@@ -34,10 +34,10 @@ hotspots:
     name: Ticket kiosk 04
     kind: object
     prop: kiosk
-    x: 1480
-    y: 450
-    w: 180
-    h: 340
+    x: 1487
+    y: 430
+    w: 166
+    h: 360
     look:
       - say: "kiosk-04. Its maintenance shell wants a passcode."
     use:
@@ -48,16 +48,16 @@ hotspots:
     name: Turnstiles
     kind: object
     prop: turnstiles
-    x: 1700
-    y: 580
-    w: 400
-    h: 210
+    x: 1662
+    y: 590
+    w: 432
+    h: 200
     look:
       - say: "Half of them are flashing red. Commuters vault the dead ones like it's a sport."
   - id: commuter
     name: Commuter
     kind: npc
-    x: 740
+    x: 1100
     y: 620
     w: 120
     h: 320
@@ -72,13 +72,13 @@ hotspots:
     w: 110
     h: 400
 decor:
-  - {prop: bench, x: 200, y: 740, w: 260, h: 50, name: Bench, look: "Bolted down, of course. Somebody carved 'ST-09 NEVER SLEEPS' into it."}
-  - {prop: route_map, x: 300, y: 260, w: 420, h: 200, name: Route map, look: "Line 1, Line 3, Line 5. Dockside is the last stop on Line 5."}
-  - {prop: trash_can, x: 470, y: 700, w: 60, h: 90}
-  - {prop: cones, x: 880, y: 720, w: 110, h: 70}
+  - {prop: bench, x: 190, y: 660, w: 294, h: 130, name: Bench, look: "Bolted down, of course. Somebody carved 'ST-09 NEVER SLEEPS' into it."}
+  - {prop: route_map, x: 356, y: 260, w: 309, h: 200, name: Route map, look: "Line 1, Line 3, Line 5. Dockside is the last stop on Line 5."}
+  - {prop: trash_can, x: 500, y: 700, w: 51, h: 90}
+  - {prop: cones, x: 810, y: 660, w: 195, h: 130}
   - {prop: wall_clock, x: 1500, y: 100, w: 60, h: 60}
-  - {prop: extinguisher, x: 1450, y: 300, w: 40, h: 90}
-  - {prop: floodlight, x: 1700, y: 260, w: 120, h: 80}
-  - {prop: screens, x: 1880, y: 250, w: 260, h: 130, name: Departure board, look: "Line 5 to Dockside: every twelve minutes, all night."}
-  - {prop: poster, x: 2160, y: 250, w: 140, h: 180}
-  - {prop: vending_machine, x: 2150, y: 450, w: 160, h: 340, name: Vending machine, look: "Out of everything except one sad onigiri."}
+  - {prop: extinguisher, x: 1438, y: 300, w: 63, h: 90}
+  - {prop: floodlight, x: 1726, y: 260, w: 69, h: 80}
+  - {prop: screens, x: 1858, y: 250, w: 303, h: 130, name: Departure board, look: "Line 5 to Dockside: every twelve minutes, all night."}
+  - {prop: poster, x: 2168, y: 250, w: 123, h: 180}
+  - {prop: vending_machine, x: 2110, y: 400, w: 239, h: 390, name: Vending machine, look: "Out of everything except one sad onigiri."}

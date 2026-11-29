@@ -4,6 +4,10 @@ location: noodle_bar
 width: 1920
 palette: {sky: "#160a12", far: "#2a1320", mid: "#3a1a1a", floor: "#1a0f0c", accent: "#ffc76b"}
 template: interior
+wall: wood
+floor: boards
+lamp: "#ffb36b"
+window_light: "#ff8fb8"
 art_brief: "Warm, steamy noodle bar: counter and stools, hanging paper lanterns, neon through the window"
 walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
@@ -51,13 +55,14 @@ hotspots:
     w: 110
     h: 400
 decor:
+  - {prop: parcels, x: 220, y: 660, w: 203, h: 130, name: Deliveries, look: "Tonight's noodles, in boxes. Tully buys in bulk and argues in bulk."}
   - {prop: menu_board, x: 190, y: 260, w: 200, h: 160, name: Menu, look: "Five dishes. Tully says there's a sixth if you know who to ask."}
-  - {prop: stools, x: 330, y: 720, w: 360, h: 70}
-  - {prop: counter, x: 740, y: 690, w: 420, h: 110, name: Counter, look: "Scarred wood, chopstick burns, and a lot of secrets told over soup."}
+  - {prop: stools, x: 698, y: 641, w: 464, h: 165}
+  - {prop: counter, x: 700, y: 575, w: 460, h: 225, name: Counter, look: "Scarred wood, chopstick burns, and a lot of secrets told over soup."}
   - {prop: sign, x: 800, y: 110, w: 300, h: 70, label: "TULLY'S"}
   - {prop: wall_clock, x: 1110, y: 330, w: 70, h: 70}
-  - {prop: stove, x: 1170, y: 580, w: 200, h: 210, name: Stove, look: "Two pots, always going. The broth is older than some of the couriers."}
+  - {prop: stove, x: 1165, y: 580, w: 210, h: 210, name: Stove, look: "Two pots, always going. The broth is older than some of the couriers."}
   - {prop: window, x: 1240, y: 190, w: 420, h: 280}
   - {prop: ceiling_fan, x: 1360, y: 100, w: 170, h: 60}
-  - {prop: fridge, x: 1560, y: 480, w: 140, h: 310, name: Fridge, look: "Covered in magnets and IOUs. One of them has my name on it."}
-  - {prop: plant, x: 1740, y: 640, w: 80, h: 150}
+  - {prop: fridge, x: 1540, y: 400, w: 179, h: 390, name: Fridge, look: "Covered in magnets and IOUs. One of them has my name on it."}
+  - {prop: plant, x: 1731, y: 640, w: 98, h: 150}

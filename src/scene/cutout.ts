@@ -42,7 +42,7 @@ export class CutoutPuppet implements Actor {
     this.root.addChild(shadow);
     this.body = new Sprite(texture);
     this.body.anchor.set(0.5, 1); // pivot at the feet
-    this.body.tint = 0xd6d9ea; // the art is lit brighter than the night scenes
+    this.body.tint = 0xeef0f6; // the scene's light map does the rest of the shading
     this.base = height / texture.height;
     this.body.scale.set(this.base);
     this.body.position.set(0, rig.feet);

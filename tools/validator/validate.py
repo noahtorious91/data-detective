@@ -126,6 +126,14 @@ def validate_case(folder: Path) -> Report:
     world_locs = {l["id"] for l in world["locations"]}
     case_locs = {l["id"]: l for l in case["locations"]}
 
+    # the shape (width / height) of each prop's generated art, so boxes can match it
+    art_shapes: dict[str, float] = {}
+    for f in sorted((folder / "art" / "props").glob("*.webp")):
+        from PIL import Image  # noqa: PLC0415
+
+        with Image.open(f) as im:
+            art_shapes[f.stem] = im.width / im.height
+
     # --- schema-ish checks
     for sid, s in scenes.items():
         r.check(s.get("id") == sid, f"scene file {sid}.yaml has id {s.get('id')}")
@@ -142,7 +150,7 @@ def validate_case(folder: Path) -> Report:
         for m in s.get("machines", []):
             r.check(m in machines, f"scene {sid}: unknown machine '{m}'")
         r.check(s.get("template", "street") in TEMPLATES, f"scene {sid}: unknown template '{s.get('template')}'")
-        check_scene(s, catalog, r)
+        check_scene(s, catalog, r, art_shapes)
         for d in s.get("decor", []):
             for k in ("prop", "x", "y", "w", "h"):
                 r.check(k in d, f"scene {sid} decor: missing '{k}'")

@@ -6,7 +6,8 @@ import { Application, Assets, Container, Graphics, Sprite, Text, type FederatedP
 import type { Hotspot, SceneDef } from '../engine/types';
 import { Puppet, RIGS, type RigDef } from './rig';
 import { CutoutPuppet, type Actor } from './cutout';
-import { buildBackdrop } from './backdrops';
+import { buildBackdrop, drawExit } from './backdrops';
+import { buildLighting, radialTexture, sceneLights, vignetteTexture } from './lighting';
 import { drawProp, propText } from './props';
 import { PROP_CATALOG } from '../engine/content';
 
@@ -51,6 +52,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
     let ready = false;
     let ro: ResizeObserver | null = null;
     let cleanupKeys = () => {};
+    let dropLighting = () => {};
 
     (async () => {
       await app.init({ resizeTo: el, background: scene.palette.sky, antialias: true, autoDensity: true, resolution: Math.min(2, window.devicePixelRatio) });
@@ -85,16 +87,52 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
         }
       };
       // A prop's art plus any text it carries in the story (a sign's name, the HALCYON stencil).
+      // The art keeps its own shape: it's fitted inside the box, standing on the box's bottom
+      // edge (floor things) or centred in it (wall things), never stretched.
+      const soft = radialTexture();
+      const shadowUnder = (x: number, w: number, bottom: number) => {
+        const s = new Sprite(soft);
+        s.anchor.set(0.5);
+        s.tint = 0x000000;
+        s.alpha = 0.7;
+        s.position.set(x + w / 2, bottom - 2);
+        s.width = w * 1.15;
+        s.height = Math.min(60, 18 + w * 0.08);
+        return s;
+      };
       const propArt = async (prop: string, x: number, y: number, w: number, h: number, label?: string) => {
         const s = await sprite(`props/${prop}`, x, y, w, h);
         if (!s) return null;
-        s.tint = 0xc9cde0; // generated art is lit brighter than the night scenes
+        const tw = s.texture.width;
+        const th = s.texture.height;
+        const k = Math.min(w / tw, h / th);
+        s.width = tw * k;
+        s.height = th * k;
+        const place = PROP_CATALOG[prop]?.place;
+        const grounded = place === 'floor' || place === 'facade';
+        s.position.set(x + (w - s.width) / 2, grounded ? y + h - s.height : place === 'ceiling' ? y : y + (h - s.height) / 2);
+        s.tint = 0xeef0f6;
         const c = new Container();
+        if (place === 'wall' || place === 'mounted') {
+          // hung on the wall: a soft drop shadow behind it
+          const d = new Sprite(s.texture);
+          d.position.set(s.x + 6, s.y + 9);
+          d.width = s.width;
+          d.height = s.height;
+          d.tint = 0x000000;
+          d.alpha = 0.4;
+          c.addChild(d);
+        }
         c.addChild(s);
         const words = propText(prop, x, y, w, h, pal.accent, label);
         if (words) c.addChild(words);
         return c;
       };
+      const ground = (prop: string, x: number, y: number, w: number, h: number) => {
+        const place = PROP_CATALOG[prop]?.place;
+        if (place === 'floor') shadowsLayer.addChild(shadowUnder(x + w * 0.05, w * 0.9, y + h));
+      };
+      const shadowsLayer = new Container();
       const layerArt = async (layer: string, fallback: Container | null, width: number) => {
         const s = await sprite(`backgrounds/${scene.id}/${layer}`, -200, 0, width + 400, VH);
         if (!s) return fallback;
@@ -135,6 +173,25 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       if (fore) viewport.addChild(fore);
       backdrop.zIndex = -10;
       world.addChild(backdrop);
+      if (bd.lamps) {
+        bd.lamps.zIndex = -4.5; // in front of ceiling pipes
+        world.addChild(bd.lamps);
+      }
+      shadowsLayer.zIndex = -8; // on the floor, under everything that stands on it
+      world.addChild(shadowsLayer);
+      // Lighting: the light map shades everything in the world, the glow pass draws the lights.
+      const lighting = buildLighting(scene, app.renderer, sceneLights(scene));
+      dropLighting = () => lighting.destroy();
+      lighting.map.zIndex = 6000;
+      lighting.glow.zIndex = 6100;
+      world.addChild(lighting.map, lighting.glow);
+      // Hover outlines sit above the lighting, so they read in the dark corners too.
+      const overlay = new Container();
+      overlay.zIndex = 7000;
+      world.addChild(overlay);
+      // Scenery, shadows and light never take clicks (and the wall's window mask would break
+      // hit testing if it were tested).
+      for (const c of [backdrop, shadowsLayer, lighting.map, lighting.glow, overlay, bd.lamps, far, mid, fore]) if (c) c.eventMode = 'none';
 
       // Every placed object, for the layout test (dev only): id, prop, declared box, node.
       const placed: { id: string; prop: string; rect: [number, number, number, number]; node: Container }[] = [];
@@ -143,6 +200,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       // Decor: props that set the scene but can't be clicked.
       for (const [i, d] of (scene.decor ?? []).entries()) {
         const node = (await propArt(d.prop, d.x, d.y, d.w, d.h, d.label)) ?? drawProp(d.prop, d.x, d.y, d.w, d.h, pal.accent, d.label);
+        if (!d.front) ground(d.prop, d.x, d.y, d.w, d.h);
         node.zIndex = depthOf(d.prop, d.y, d.h, d.front);
         world.addChild(node);
         placed.push({ id: `decor[${i}] ${d.prop}`, prop: d.prop, rect: [d.x, d.y, d.w, d.h], node });
@@ -225,17 +283,13 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
           npcs.push({ puppet: p, id: h.id });
           g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 });
         } else if (h.kind === 'exit') {
-          // Doorway with a small chevron plaque pointing the way out; the name shows on hover.
-          const left = h.x + h.w / 2 < W / 2;
-          g.roundRect(h.x, h.y, h.w, h.h, 8).fill({ color: '#000000', alpha: 0.55 }).stroke({ width: 4, color: pal.accent, alpha: 0.7 });
-          const px = h.x + h.w / 2;
-          const py = h.y + 46;
-          g.roundRect(px - 30, py - 22, 60, 44, 8).fill({ color: '#05070f', alpha: 0.9 }).stroke({ width: 2, color: pal.accent, alpha: 0.9 });
-          const d = left ? -1 : 1;
-          g.moveTo(px - 8 * d, py - 12).lineTo(px + 8 * d, py).lineTo(px - 8 * d, py + 12).stroke({ width: 5, color: pal.accent, cap: 'round', join: 'round' });
+          // A doorway (or a signpost outdoors) with a chevron plaque; the name shows on hover.
+          node.addChild(drawExit(scene, h));
+          g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 }); // hit area
         } else {
           const art = await propArt(h.prop ?? h.id, h.x, h.y, h.w, h.h, h.label);
           const drawn = art ?? drawProp(h.prop ?? '', h.x, h.y, h.w, h.h, pal.accent, h.label);
+          ground(h.prop ?? '', h.x, h.y, h.w, h.h);
           node.addChild(drawn);
           placed.push({ id: h.id, prop: h.prop ?? '', rect: [h.x, h.y, h.w, h.h], node: drawn });
           g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 }); // hit area
@@ -245,7 +299,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
         outline.roundRect(h.x - 8, h.y - 8, h.w + 16, h.h + 16, 12).stroke({ width: 3, color: pal.accent, alpha: 0.95 });
         outline.roundRect(h.x - 12, h.y - 12, h.w + 24, h.h + 24, 16).stroke({ width: 8, color: pal.accent, alpha: 0.18 });
         outline.visible = false;
-        node.addChild(outline);
+        overlay.addChild(outline);
         outlines.push({ outline, h });
         node.addChildAt(g, 0);
         node.zIndex = h.kind === 'npc' ? h.y + h.h : h.kind === 'exit' ? -7 : depthOf(h.prop, h.y, h.h);
@@ -288,6 +342,11 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       const rain = new Graphics();
       rain.visible = outdoors;
       app.stage.addChild(rain);
+
+      // --- a vignette, darkening the corners of the screen
+      const vignette = new Sprite(vignetteTexture());
+      vignette.eventMode = 'none';
+      app.stage.addChild(vignette);
 
       // --- edge arrows: shown while more of the scene lies off screen
       const edges = new Graphics();
@@ -390,6 +449,9 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
         if (fore) fore.x = -camX * 1.25;
 
         for (const o of outlines) o.outline.visible = revealing || hovered === o.h.id;
+        vignette.width = app.screen.width;
+        vignette.height = app.screen.height;
+        if (!still) lighting.update(performance.now() / 1000);
         revealLabels.visible = revealing;
         label.visible = !revealing && hovered !== null;
 
@@ -446,6 +508,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       disposed = true;
       ro?.disconnect();
       cleanupKeys();
+      dropLighting();
       if (ready) app.destroy(true, { children: true });
     };
     // Rebuild only when the scene changes; startX is read once on entry.

@@ -4,6 +4,9 @@ location: depot
 width: 2400
 palette: {sky: "#0a0d24", far: "#1a1440", mid: "#2a1a52", floor: "#16121f", accent: "#ffb347"}
 template: interior
+wall: block
+floor: concrete
+lamp: "#ffe2b0"
 art_brief: "Busy courier depot: bikes on racks, dispatch screens on the wall, lockers in the back, wet floor"
 walkable: {x_min: 80, x_max: 2320, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
@@ -24,10 +27,10 @@ hotspots:
     name: Dispatch terminal
     kind: object
     prop: terminal
-    x: 760
-    y: 560
-    w: 220
-    h: 230
+    x: 735
+    y: 530
+    w: 270
+    h: 260
     look:
       - say: "dispatch-01. If I open the deck here, `scan` should find it."
     use:
@@ -38,10 +41,10 @@ hotspots:
     name: "Wren's desk"
     kind: object
     prop: desk
-    x: 1180
-    y: 640
-    w: 260
-    h: 150
+    x: 1262
+    y: 625
+    w: 352
+    h: 165
     look:
       - say: "Tidy. Too tidy. A helmet hook, a sticker from a noodle bar, and a key on a tag."
     pickup:
@@ -62,7 +65,7 @@ hotspots:
   - id: dex
     name: Dex
     kind: npc
-    x: 1850
+    x: 2000
     y: 600
     w: 130
     h: 340
@@ -90,13 +93,13 @@ hotspots:
     h: 400
 decor:
   - {prop: sign, x: 160, y: 120, w: 300, h: 70, label: "COURIER ROW"}
-  - {prop: cubbies, x: 200, y: 300, w: 280, h: 200, name: Mail cubbies, look: "One cubby per courier. Wren's is empty. Not tidy-empty. Cleared-out empty."}
-  - {prop: parcels, x: 200, y: 640, w: 200, h: 150, name: Parcels, look: "Tonight's undelivered runs. Nobody's touching the late ones."}
-  - {prop: screens, x: 560, y: 150, w: 460, h: 170, name: Dispatch screens, look: "Live routes. Every courier's a blinking dot, except one."}
-  - {prop: extinguisher, x: 1010, y: 560, w: 40, h: 90}
-  - {prop: trash_can, x: 1080, y: 700, w: 60, h: 90}
+  - {prop: cubbies, x: 200, y: 300, w: 315, h: 200, name: Mail cubbies, look: "One cubby per courier. Wren's is empty. Not tidy-empty. Cleared-out empty."}
+  - {prop: parcels, x: 200, y: 640, w: 233, h: 150, name: Parcels, look: "Tonight's undelivered runs. Nobody's touching the late ones."}
+  - {prop: screens, x: 592, y: 150, w: 397, h: 170, name: Dispatch screens, look: "Live routes. Every courier's a blinking dot, except one."}
+  - {prop: extinguisher, x: 668, y: 560, w: 63, h: 90}
+  - {prop: trash_can, x: 600, y: 700, w: 51, h: 90}
   - {prop: window, x: 1120, y: 110, w: 320, h: 170}
   - {prop: wall_clock, x: 1460, y: 130, w: 80, h: 80}
-  - {prop: bikes, x: 1480, y: 660, w: 360, h: 130, name: Bike rack, look: "Wren's bike isn't here. She always rode home."}
+  - {prop: bikes, x: 1630, y: 570, w: 360, h: 220, name: Bike rack, look: "Wren's bike isn't here. She always rode home."}
   - {prop: poster, x: 1800, y: 250, w: 140, h: 200, name: Poster, look: "'Rain bonus suspended until further notice.' Further notice never comes."}
-  - {prop: vending_machine, x: 2000, y: 450, w: 140, h: 340, name: Vending machine, look: "Noodle cups and energy drinks. The courier diet."}
+  - {prop: vending_machine, x: 1010, y: 400, w: 239, h: 390, name: Vending machine, look: "Noodle cups and energy drinks. The courier diet."}

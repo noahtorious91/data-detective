@@ -59,6 +59,11 @@ def main() -> int:
                 img = clean_figure(img, light=195, chroma=24, band=1.0, min_px=40)
             if args.flip:
                 img = img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            if rel.parts[0] == "props" and img.mode == "RGBA":
+                # the game fits a prop's own shape to its box, so empty margins would shrink it
+                box = img.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
+                if box:
+                    img = img.crop(box)
             img.save(out, "WEBP", quality=88, method=6)
             (art / rel).with_name(name + ".png").unlink(missing_ok=True)
             for sib in [p.with_name(name + ".png"), *p.parent.glob(f"{name}~*.png")]:
