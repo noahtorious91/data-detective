@@ -59,7 +59,6 @@ decor:
   - {prop: menu_board, x: 190, y: 260, w: 200, h: 160, name: Menu, look: "Five dishes. Tully says there's a sixth if you know who to ask."}
   - {prop: stools, x: 698, y: 641, w: 464, h: 165}
   - {prop: counter, x: 700, y: 575, w: 460, h: 225, name: Counter, look: "Scarred wood, chopstick burns, and a lot of secrets told over soup."}
-  - {prop: sign, x: 800, y: 110, w: 300, h: 70, label: "TULLY'S"}
   - {prop: wall_clock, x: 1110, y: 330, w: 70, h: 70}
   - {prop: stove, x: 1165, y: 580, w: 210, h: 210, name: Stove, look: "Two pots, always going. The broth is older than some of the couriers."}
   - {prop: window, x: 1240, y: 190, w: 420, h: 280}

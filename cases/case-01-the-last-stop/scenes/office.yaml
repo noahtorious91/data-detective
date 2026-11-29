@@ -66,7 +66,6 @@ hotspots:
         say: "I'm not going out there without my deck. It's on the desk."
 decor:
   - {prop: pipes, x: 0, y: 74, w: 1920, h: 70}
-  - {prop: sign, x: 720, y: 170, w: 330, h: 70, label: "KADE · DATA"}
   - {prop: water_cooler, x: 140, y: 540, w: 118, h: 250, name: Water cooler, look: "Empty since August. I keep meaning to call someone."}
   - {prop: poster, x: 120, y: 300, w: 120, h: 180, name: Poster, look: "A faded recruitment poster for the city data office. 'Every row counts.' Cute."}
   - {prop: filing_cabinet, x: 290, y: 550, w: 156, h: 240, name: Filing cabinet, look: "Old cases. Most of them closed. A few of them closed on me."}

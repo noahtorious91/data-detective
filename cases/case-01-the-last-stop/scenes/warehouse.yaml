@@ -70,7 +70,6 @@ hotspots:
     h: 400
 decor:
   - {prop: warehouse_wall, x: 300, y: 130, w: 1100, h: 660}
-  - {prop: sign, x: 860, y: 190, w: 300, h: 70, label: "HALCYON"}
   - {prop: ac_unit, x: 900, y: 320, w: 140, h: 90}
   - {prop: lifebuoy, x: 1286, y: 420, w: 89, h: 80, name: Lifebuoy, look: "Bolted to the wall. Whoever works here doesn't expect anyone to fall in. Or to be rescued."}
   - {prop: cones, x: 1400, y: 645, w: 218, h: 145}

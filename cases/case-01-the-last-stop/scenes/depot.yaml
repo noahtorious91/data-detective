@@ -92,7 +92,6 @@ hotspots:
     w: 110
     h: 400
 decor:
-  - {prop: sign, x: 160, y: 120, w: 300, h: 70, label: "COURIER ROW"}
   - {prop: cubbies, x: 200, y: 300, w: 315, h: 200, name: Mail cubbies, look: "One cubby per courier. Wren's is empty. Not tidy-empty. Cleared-out empty."}
   - {prop: parcels, x: 200, y: 640, w: 233, h: 150, name: Parcels, look: "Tonight's undelivered runs. Nobody's touching the late ones."}
   - {prop: screens, x: 592, y: 150, w: 397, h: 170, name: Dispatch screens, look: "Live routes. Every courier's a blinking dot, except one."}
