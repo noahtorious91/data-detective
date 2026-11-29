@@ -5,34 +5,41 @@
 #   ordered: row order matters
 #   first_row_only: compare just the first row (for "top N" questions)
 #   row_count + requires_columns: for open-ended previews
+# `where` is the map location the lead points to (pins on the city map).
 objectives:
   - id: t_ls
+    where: office
     title: Boot the deck
     prompt: "Open the deck and type `ls` to see what's on it."
     check: {type: command_run, pattern: "^ls(\\s|$)"}
     rewards: [{start_objective: t_cd}]
   - id: t_cd
+    where: office
     title: Into the notes
     prompt: "Move into your notes folder: `cd notes`."
     check: {type: command_run, pattern: "^cd\\s+(~/)?notes/?$"}
     rewards: [{start_objective: t_cat}]
   - id: t_cat
+    where: office
     title: Read the welcome file
     prompt: "Print the welcome file with `cat welcome.txt`."
     check: {type: command_run, pattern: "^cat\\s+(\\S*/)?welcome\\.txt$"}
     rewards: [{start_objective: t_badge}]
   - id: t_badge
+    where: office
     title: The badge photo
     prompt: "Read Mags' badge photo note: `cat badge_photo.txt`. Remember the courier ID."
     check: {type: command_run, pattern: "^cat\\s+(\\S*/)?badge_photo\\.txt$"}
     rewards: [{set_flag: knows_courier_id}, {say: "C-1182. Now go to the depot. The door leads to the map."}]
 
   - id: dl_dispatch
+    where: depot
     title: Pull the dispatch records
     prompt: "At the depot: `scan`, `connect dispatch-01`, then `download deliveries.csv` and `download couriers.csv`."
     check: {type: file_exists, paths: [data/deliveries.csv, data/couriers.csv]}
     rewards: [{start_objective: q_preview}]
   - id: q_preview
+    where: depot
     skill: SELECT, LIMIT
     title: Preview the deliveries
     prompt: "Look before you leap. Show the first 10 rows of deliveries."
@@ -43,6 +50,7 @@ objectives:
       solution: "SELECT * FROM deliveries LIMIT 10"
     rewards: [{start_objective: q_wren_deliveries}]
   - id: q_wren_deliveries
+    where: depot
     skill: WHERE
     title: "Wren's deliveries"
     prompt: "Find every delivery made by Wren (courier C-1182)."
@@ -52,6 +60,7 @@ objectives:
       solution: "SELECT * FROM deliveries WHERE courier_id = 'C-1182'"
     rewards: [{start_objective: q_last_delivery}]
   - id: q_last_delivery
+    where: depot
     skill: ORDER BY, LIMIT
     title: Her last run
     prompt: "Find Wren's most recent delivery by dropoff time. Just the one."
@@ -63,6 +72,7 @@ objectives:
       - {add_clue_to_board: wren_last_delivery}
       - {say: "Her last drop has no recipient. Somebody didn't want a name on it. Her desk might tell me more."}
   - id: side_dex
+    where: depot
     optional: true
     skill: WHERE, AND
     title: "Dex's botched drop"
@@ -74,6 +84,7 @@ objectives:
     rewards: [{add_favour: 1}, {say: "Dex owes me one. Favours are currency at Tully's."}]
 
   - id: q_card_like
+    where: depot
     skill: LIKE
     title: Whose card is this?
     prompt: "The stub ends in 7731. Find couriers whose transit_card_id ends with 7731."
@@ -85,6 +96,7 @@ objectives:
       - {say: "Two results. One of them is retired. Always check every row."}
       - {start_objective: q_card_active}
   - id: q_card_active
+    where: depot
     skill: AND
     title: The right card
     prompt: "Narrow it down: only the active courier's card."
@@ -101,10 +113,12 @@ objectives:
       - {say: "TC-40027731. If she rode the trains, the transit kiosks remember. Central station is on the map now."}
 
   - id: dl_kiosk_status
+    where: station
     title: Turnstile diagnostics
     prompt: "`connect maint-panel` and `download kiosk_status.csv`."
     check: {type: file_exists, paths: [data/kiosk_status.csv]}
   - id: q_broken_count
+    where: station
     skill: COUNT, WHERE
     title: Count the broken turnstiles
     prompt: "How many turnstiles have status 'broken'?"
@@ -113,6 +127,7 @@ objectives:
       solution: "SELECT COUNT(*) FROM kiosk_status WHERE status = 'broken'"
     rewards: [{say: "Seven. Better tell P-7 before it reboots itself out of grief."}]
   - id: q_first_broken
+    where: station
     skill: ORDER BY, LIMIT
     title: Which broke first?
     prompt: "Of the broken turnstiles, which one was reported first?"
@@ -125,11 +140,13 @@ objectives:
       - {say: "P-7 beeps happily and flashes a passcode at me: P7-0451. Now for kiosk-04."}
       - {start_objective: dl_taps}
   - id: dl_taps
+    where: station
     title: The transit taps
     prompt: "`connect kiosk-04` (passcode P7-0451) and `download transit_taps.csv`."
     check: {type: file_exists, paths: [data/transit_taps.csv]}
     rewards: [{start_objective: q_wren_taps}]
   - id: q_wren_taps
+    where: station
     skill: WHERE
     title: "Wren's trips"
     prompt: "Find every tap made with Wren's card, TC-40027731."
@@ -139,6 +156,7 @@ objectives:
       solution: "SELECT * FROM transit_taps WHERE card_id = 'TC-40027731'"
     rewards: [{start_objective: q_last_tap}]
   - id: q_last_tap
+    where: station
     skill: ORDER BY, LIMIT
     title: The last tap
     prompt: "Where did Wren's card tap last?"
@@ -152,6 +170,7 @@ objectives:
       - {say: "ST-09. A code, not a place. Someone in this city knows the map. That noodle bar sticker from her locker..."}
 
   - id: side_tully_orders
+    where: noodle_bar
     optional: true
     skill: GROUP BY, COUNT
     title: "Tully's best seller"
@@ -167,11 +186,13 @@ objectives:
       - {start_objective: dl_stations}
       - {say: "Midnight Tonkotsu. Tully slides the dead-drop chip across the counter. 'Told you. Everyone wants the dark stuff.'"}
   - id: dl_stations
+    where: noodle_bar
     title: The station map
     prompt: "`scan` for the dead-drop chip, connect to it and `download stations.csv`."
     check: {type: file_exists, paths: [data/stations.csv]}
     rewards: [{start_objective: q_st09}]
   - id: q_st09
+    where: noodle_bar
     skill: WHERE
     title: What is ST-09?
     prompt: "Look up station ST-09 in stations."
@@ -181,6 +202,7 @@ objectives:
       solution: "SELECT * FROM stations WHERE station_code = 'ST-09'"
     rewards: [{start_objective: q_pattern}]
   - id: q_pattern
+    where: noodle_bar
     skill: GROUP BY, COUNT
     title: The pattern
     prompt: "Count Wren's taps per station_code. Which station did she visit most?"
@@ -191,6 +213,7 @@ objectives:
       - {add_clue_to_board: dockside_pattern}
       - {start_objective: q_distinct}
   - id: q_distinct
+    where: noodle_bar
     skill: DISTINCT
     title: Every stop she made
     prompt: "List each distinct station_code Wren's card visited."
@@ -202,11 +225,13 @@ objectives:
       - {say: "Seven stations, but Dockside five times, always after dark. The Halcyon warehouse is on the map now."}
 
   - id: dl_drop_log
+    where: warehouse
     title: The USB drive
     prompt: "`scan`, `connect usb-drive` and `download drop_log.csv`."
     check: {type: file_exists, paths: [data/drop_log.csv]}
     rewards: [{start_objective: q_final_drop}]
   - id: q_final_drop
+    where: warehouse
     skill: WHERE, ORDER BY, LIMIT
     title: Who was she meeting?
     prompt: "Wren's last tap was 2026-11-24 23:47:00. Find the first drop in drop_log at or after that time."
@@ -218,6 +243,7 @@ objectives:
       - {add_clue_to_board: vale_drop}
       - {start_objective: deduction_final}
   - id: deduction_final
+    where: warehouse
     title: Put it together
     prompt: "Open the evidence board and name who Wren met, where, and when."
     check:

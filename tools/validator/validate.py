@@ -161,6 +161,8 @@ def validate_case(folder: Path) -> Report:
         if case.get(key):
             r.check(case[key] in cutscenes, f"case.yaml: unknown {key} '{case[key]}'")
     for oid, o in objectives.items():
+        if "where" in o:
+            r.check(o["where"] in case_locs, f"objective {oid}: where '{o['where']}' is not a location in this case")
         ct = (o.get("check") or {}).get("type")
         r.check(ct in CHECK_TYPES, f"objective {oid}: unknown check type '{ct}'")
         if ct == "result_match":

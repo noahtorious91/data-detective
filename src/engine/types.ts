@@ -168,6 +168,8 @@ export interface ObjectiveDef {
   prompt: string;
   skill?: string;
   optional?: boolean;
+  /** map location the lead points to */
+  where?: string;
   check: Check;
   rewards?: Effect[];
 }
@@ -218,6 +220,14 @@ export interface CaseBundle {
   dataUrls: Record<string, string>;
   /** 'backgrounds/<scene>/<layer>' or 'props/<prop>' -> served image URL */
   artUrls: Record<string, string>;
+}
+
+export interface District {
+  id: string;
+  name: string;
+  /** polygon on the 0-100 map grid */
+  shape?: [number, number][];
+  underground?: boolean;
 }
 
 export interface WorldLocation {

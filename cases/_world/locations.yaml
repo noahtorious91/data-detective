@@ -1,21 +1,28 @@
 # Lumen Bay: one persistent city map shared by every case.
-# x/y are percentages on the overhead map. Later cases model this file as dim_location.
+# Coordinates are on a 0-100 grid over the overhead map. District shapes are polygons;
+# later cases model this file as dim_location, so the map literally becomes a table.
 city: Lumen Bay
 districts:
-  - {id: old_quarter, name: Old Quarter}
-  - {id: courier_row, name: Courier Row}
-  - {id: central, name: Central}
-  - {id: market_steps, name: Market Steps}
-  - {id: dockside, name: Dockside}
-  - {id: uptown, name: Uptown}
-  - {id: precinct_9, name: Precinct 9}
-  - {id: undercity, name: The Undercity}
+  - {id: old_quarter, name: Old Quarter, shape: [[4, 10], [34, 10], [36, 44], [6, 46]]}
+  - {id: courier_row, name: Courier Row, shape: [[34, 10], [60, 8], [58, 30], [36, 32]]}
+  - {id: uptown, name: Uptown, shape: [[60, 8], [95, 6], [93, 30], [58, 30]]}
+  - {id: precinct_9, name: Precinct 9, shape: [[58, 30], [80, 30], [76, 48], [57, 47]]}
+  - {id: central, name: Central, shape: [[36, 32], [58, 30], [57, 47], [56, 63], [38, 64], [36, 44]]}
+  - {id: market_steps, name: Market Steps, shape: [[6, 46], [36, 44], [38, 64], [40, 82], [9, 84]]}
+  - {id: dockside, name: Dockside, shape: [[56, 63], [57, 47], [76, 48], [80, 30], [93, 30], [90, 56], [86, 72], [80, 86], [62, 90]]}
+  - {id: undercity, name: The Undercity, underground: true, shape: [[40, 82], [62, 90], [60, 98], [30, 98], [26, 88]]}
 locations:
   - {id: office, name: "Juno's office", district: old_quarter, x: 22, y: 30}
-  - {id: depot, name: Courier depot, district: courier_row, x: 44, y: 22}
-  - {id: station, name: Transit station, district: central, x: 52, y: 50}
-  - {id: noodle_bar, name: "Tully's noodle bar", district: market_steps, x: 30, y: 66}
-  - {id: warehouse, name: Halcyon warehouse, district: dockside, x: 78, y: 76}
-  - {id: spire, name: Halcyon Spire, district: uptown, x: 74, y: 18}
-  - {id: precinct, name: Precinct 9 records, district: precinct_9, x: 62, y: 34}
-  - {id: server_farm, name: Undercity server farm, district: undercity, x: 50, y: 88}
+  - {id: depot, name: Courier depot, district: courier_row, x: 46, y: 20}
+  - {id: station, name: Transit station, district: central, x: 47, y: 48}
+  - {id: noodle_bar, name: "Tully's noodle bar", district: market_steps, x: 24, y: 66}
+  - {id: warehouse, name: Halcyon warehouse, district: dockside, x: 74, y: 72}
+  - {id: spire, name: Halcyon Spire, district: uptown, x: 77, y: 18}
+  - {id: precinct, name: Precinct 9 records, district: precinct_9, x: 67, y: 39}
+  - {id: server_farm, name: Undercity server farm, district: undercity, x: 44, y: 92}
+# Transit lines drawn on the map (ordered stops).
+lines:
+  - {id: line1, name: Line 1, color: "#22e4ff", stops: [office, depot, spire]}
+  - {id: line3, name: Line 3, color: "#ff2bd6", stops: [noodle_bar, station, precinct, spire]}
+  - {id: line5, name: Line 5, color: "#ffb347", stops: [office, station, warehouse]}
+  - {id: deep, name: Deep Line, color: "#6b7392", stops: [station, server_farm]}
