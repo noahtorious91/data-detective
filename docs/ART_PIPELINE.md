@@ -3,6 +3,42 @@
 > Status: work in progress. The game ships with procedural placeholder art drawn in code. This
 > pipeline lets AI-generated art replace it piece by piece, with no code changes.
 
+## Local setup (Mac)
+
+Everything runs on your own machine; nothing here costs money.
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Krita | `/Applications/krita.app` | `brew install --cask krita` |
+| Krita AI Diffusion plugin | `~/Library/Application Support/krita/pykrita/` | from its GitHub releases; enable it in Krita's Python plugin settings |
+| ComfyUI | `~/ComfyUI` (own Python 3.12 venv in `.venv`) | `git clone https://github.com/comfyanonymous/ComfyUI ~/ComfyUI` |
+| SDXL base model | `~/ComfyUI/models/checkpoints/sd_xl_base_1.0.safetensors` | licence allows commercial use |
+| Plugin extras | `~/ComfyUI/custom_nodes/`, `~/ComfyUI/models/` | the plugin's `scripts/download_models.py --sdxl --backend mps` |
+
+**macOS 14 (Sonoma):** use PyTorch **2.14.1**. ComfyUI's docs suggest the nightly build, and the
+newest stable release (2.15) also needs macOS 15's Metal: both crash on Sonoma ("language version
+3.2 is incompatible with this OS", "arrayViewWithShape:strides: unrecognized selector").
+
+```bash
+npm run comfy                                   # start ComfyUI on 127.0.0.1:8188
+npm run art:generate -- --only office --limit 3 # generate into cases/<case>/art/
+npm run art:generate -- --only props/desk --force --seed 7
+npm run art:generate -- --dry-run               # list what's missing
+```
+
+In Krita, open the AI Image Generation docker, choose **Custom server**, keep the default
+`127.0.0.1:8188` and connect: Krita then paints with the same ComfyUI, which is the way to touch
+up or paint over generated art.
+
+`generate.py` renders each prompt at an SDXL-friendly size with the target's aspect ratio (props
+square), fits it to the exact size the game expects, cuts props out of their plain backdrop,
+removes leftover specks and cuts window holes into interior walls. `--quality` uses full 28-step
+sampling instead of the fast 8-step Hyper-SD LoRA.
+
+**Status:** far skyline layers come out well. Props are recognisable but not yet consistent with
+each other or truly side-on; a style LoRA or a Krita touch-up pass is the next step before they
+beat the procedural props.
+
 ## How it works
 
 1. `npm run art` reads the art bible (master style prompt, cast signature details in

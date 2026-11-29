@@ -26,10 +26,23 @@ MASTER = (
     "neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text."
 )
 LAYERS = {
-    "street": {"far": "distant skyline silhouette, hazy, low contrast", "mid": "mid-distance buildings with lit windows and neon signs", "back": "the street front at eye level: shopfronts, doorways, wet pavement", "fore": "dark foreground silhouettes only (lamp posts, railings), transparent background"},
-    "interior": {"far": "the city skyline as seen through a window, hazy", "back": "the room's back wall and floor, with transparent cut-outs where windows are"},
+    "street": {"far": "distant night skyline silhouette, hazy, low contrast", "mid": "mid-distance buildings with lit windows and neon signs", "back": "the street front at eye level: shopfronts, doorways, wet pavement", "fore": "dark foreground silhouettes only (lamp posts, railings), transparent background"},
+    "interior": {"far": "the distant city skyline at night, tall towers and neon signs only, hazy", "back": "the room's back wall and floor, with transparent cut-outs where windows are"},
     "station": {"back": "tiled station platform wall, columns, signage band, tunnel mouth with train glow, platform edge"},
     "waterfront": {"far": "distant skyline across the water, foggy", "mid": "harbour cranes and gantries in silhouette", "back": "wooden pier deck, water, fog banks", "fore": "dark foreground bollards and mooring ropes, transparent background"},
+}
+# Props are cut out and placed by the game, so they need a plain, isolated studio look.
+PROP_STYLE = (
+    "Flat 2D game asset, side view, painterly cyberpunk noir style, flat graphic shapes, clean dark outlines, "
+    "muted desaturated colours with a neon accent, a single isolated object centred on a plain pure white "
+    "background, nothing else in the frame, no floor, no shadow, no text."
+)
+PROP_NEGATIVE = "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render"
+LAYER_NEGATIVE = {
+    "far": "interior, room, furniture, desk, chair, window frame, foreground objects, people, text, letters, watermark, photo",
+    "mid": "interior, room, furniture, people, text, letters, watermark, photo",
+    "back": "people, characters, text, letters, watermark, photo",
+    "fore": "people, text, letters, watermark, photo",
 }
 PARTS = ["head", "torso", "upper arm (x2)", "lower arm (x2)", "hand (x2)", "upper leg (x2)", "lower leg (x2)", "foot (x2)"]
 MOUTHS = ["rest", "A", "E", "O", "M", "F"]
@@ -48,24 +61,46 @@ def main(case_id: str) -> None:
     art = folder / "art"
     assets: list[dict] = []
 
-    def add(kind: str, path: str, size: str, prompt: str):
-        assets.append({"kind": kind, "path": f"art/{path}", "size": size, "prompt": f"{MASTER} {prompt}", "exists": (folder / "art" / path).exists()})
+    def add(kind: str, path: str, size: str, prompt: str, style: str = MASTER, **extra):
+        asset = {"kind": kind, "path": f"art/{path}", "size": size, "prompt": f"{style} {prompt}".strip(), "exists": (folder / "art" / path).exists()}
+        if "x" in size:
+            w, h = size.split("x")
+            if w.isdigit() and h.isdigit():
+                asset["width"], asset["height"] = int(w), int(h)
+        asset.update(extra)
+        assets.append(asset)
 
     for s in scenes:
         template = s.get("template", "street")
         width = s.get("width", 1920)
         for layer, what in LAYERS[template].items():
-            w = {"far": int(width * 0.4 + 1920), "mid": int(width * 0.7 + 1920), "back": width, "fore": int(width * 1.25 + 1920)}[layer]
+            # The game draws each layer from x = -200, 400 px wider than its parallax span.
+            w = {"far": int(width * 0.4 + 1920), "mid": int(width * 0.7 + 1920), "back": width, "fore": int(width * 1.25 + 1920)}[layer] + 400
+            extra = {}
+            if layer == "back" and template == "interior":
+                # window holes, in this image's pixels, so the skyline layer shows through
+                wins = [h for h in s.get("hotspots", []) + s.get("decor", []) if h.get("prop") == "window"]
+                extra["cutouts"] = [[h["x"] + 200, h["y"], h["w"], h["h"]] for h in wins]
+            empty = " Empty room, no furniture, no people." if layer == "back" and template in ("interior", "station") else " No characters."
+            # Distant layers describe only what's far away; the room's brief would pull furniture in.
+            subject = f"Lumen Bay, {what}" if layer in ("far", "mid") else f"{s['name']}: {s.get('art_brief', '')}. Layer: {what}"
             add("background", f"backgrounds/{s['id']}/{layer}.png", f"{w}x1080",
-                f"{s['name']}: {s.get('art_brief', '')}. Layer: {what}. Wide panorama for a scrolling scene, no characters.")
+                f"{subject}. Wide panorama for a scrolling scene.{empty}", negative=LAYER_NEGATIVE[layer], **extra)
 
-    props: dict[str, str] = {}
+    props: dict[str, dict] = {}
     for s in scenes:
         for h in s.get("hotspots", []) + s.get("decor", []):
-            if h.get("prop") and h["prop"] not in props:
-                props[h["prop"]] = f"{h.get('name', h['prop'])} ({s['name']})"
-    for prop, where in sorted(props.items()):
-        add("prop", f"props/{prop}.png", "fit to its hotspot box", f"A single {prop.replace('_', ' ')} prop, as seen in {where}, isolated on a transparent background, side-on, lit by neon rim light.")
+            if h.get("prop"):
+                p = props.setdefault(h["prop"], {"where": f"{h.get('name', h['prop'])} ({s['name']})", "boxes": []})
+                p["boxes"].append((h["w"], h["h"]))
+    for prop, info in sorted(props.items()):
+        # one image per prop, sized like its average box (it is stretched to each box in the game)
+        bw = round(sum(b[0] for b in info["boxes"]) / len(info["boxes"]))
+        bh = round(sum(b[1] for b in info["boxes"]) / len(info["boxes"]))
+        # Subject first: SDXL weighs the opening words most, and a lone object keeps it from drawing a room.
+        add("prop", f"props/{prop}.png", f"{bw}x{bh}",
+            f"A single {prop.replace('_', ' ')}, flat side elevation view, game prop sprite. {PROP_STYLE}",
+            style="", negative=PROP_NEGATIVE, transparent=True)
 
     speakers = set()
     for p in (folder / "dialogue").glob("*.yaml"):
