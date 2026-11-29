@@ -31,6 +31,11 @@ EFFECTS = {
     # extensions used by the engine
     "play_dialogue", "say", "add_note", "complete_case", "stage",
 }
+TEMPLATES = {"street", "interior", "station", "waterfront"}
+# Keep in sync with PROP_NAMES in src/scene/props.ts.
+PROPS = {"desk", "corkboard", "window", "terminal", "bulletin", "locker", "lockers", "panel", "kiosk", "turnstiles",
+         "lanterns", "counter", "crates", "pallet", "camera", "shutter", "bikes", "screens", "bench", "stools", "pipes",
+         "barrels", "sign"}
 CHECK_TYPES = {"command_run", "file_exists", "result_match", "deduction", "dbt_build", "python_output"}
 REQUIRED = {
     "case.yaml": ["id", "title", "tier", "starting_scene", "locations"],
@@ -136,6 +141,13 @@ def validate_case(folder: Path) -> Report:
                 r.check(item in items, f"scene {sid}: use_item references unknown item '{item}'")
         for m in s.get("machines", []):
             r.check(m in machines, f"scene {sid}: unknown machine '{m}'")
+        r.check(s.get("template", "street") in TEMPLATES, f"scene {sid}: unknown template '{s.get('template')}'")
+        for h in s.get("hotspots", []) + s.get("decor", []):
+            if "prop" in h:
+                r.check(h["prop"] in PROPS, f"scene {sid}: unknown prop '{h['prop']}'")
+        for d in s.get("decor", []):
+            for k in ("prop", "x", "y", "w", "h"):
+                r.check(k in d, f"scene {sid} decor: missing '{k}'")
     for host, m in machines.items():
         r.check(m.get("scene") == "*" or m.get("scene") in scenes, f"machine {host}: unknown scene '{m.get('scene')}'")
         for f in m.get("files", []):

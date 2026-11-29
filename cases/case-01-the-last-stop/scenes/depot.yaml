@@ -3,6 +3,8 @@ name: Courier depot
 location: depot
 width: 2400
 palette: {sky: "#0a0d24", far: "#1a1440", mid: "#2a1a52", floor: "#16121f", accent: "#ffb347"}
+template: interior
+art_brief: "Busy courier depot: bikes on racks, dispatch screens on the wall, lockers in the back, wet floor"
 walkable: {x_min: 80, x_max: 2320, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
 machines: [dispatch-01]
@@ -21,6 +23,7 @@ hotspots:
   - id: dispatch_terminal
     name: Dispatch terminal
     kind: object
+    prop: terminal
     x: 760
     y: 560
     w: 220
@@ -34,6 +37,7 @@ hotspots:
   - id: wren_desk
     name: "Wren's desk"
     kind: object
+    prop: desk
     x: 1180
     y: 660
     w: 260
@@ -48,6 +52,7 @@ hotspots:
   - id: bulletin
     name: Bulletin board
     kind: object
+    prop: bulletin
     x: 1520
     y: 320
     w: 240
@@ -83,3 +88,8 @@ hotspots:
     y: 420
     w: 110
     h: 400
+decor:
+  - {prop: screens, x: 560, y: 150, w: 460, h: 170}
+  - {prop: window, x: 1120, y: 110, w: 320, h: 170}
+  - {prop: bikes, x: 1480, y: 670, w: 360, h: 130}
+  - {prop: sign, x: 140, y: 120, w: 300, h: 70, label: "COURIER ROW"}

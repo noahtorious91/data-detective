@@ -171,7 +171,7 @@ export function Game() {
     <div className={`game ${deckOpen ? 'deck-open' : ''} ${collapsed ? 'panel-collapsed' : ''}`} onClick={() => useGame.getState().touch()}>
       <main className="stage">
         <div className="viewport">
-          {scene ? <SceneView key={scene.id} scene={scene} startX={startX} callbacks={callbacks} /> : <MapView />}
+          {scene ? <SceneView key={scene.id} scene={scene} startX={startX} callbacks={callbacks} art={c.artUrls} /> : <MapView />}
           {scene && <div className="scene-name">{scene.name}</div>}
           <DeckButton />
           <HudTools />

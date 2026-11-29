@@ -3,12 +3,16 @@ name: Depot lockers
 location: depot
 width: 1920
 palette: {sky: "#090c1c", far: "#151a33", mid: "#202848", floor: "#12131c", accent: "#ff2bd6"}
+template: interior
+art_brief: "Depot locker room: dented lockers, a bench, a flickering strip light, wet jackets"
 walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
 hotspots:
   - id: locker_14
     name: Locker 14
     kind: object
+    prop: locker
+    label: "14"
     x: 860
     y: 360
     w: 150
@@ -32,6 +36,7 @@ hotspots:
   - id: other_lockers
     name: Other lockers
     kind: object
+    prop: lockers
     x: 420
     y: 360
     w: 360
@@ -46,3 +51,7 @@ hotspots:
     y: 420
     w: 110
     h: 400
+decor:
+  - {prop: pipes, x: -100, y: 74, w: 2100, h: 70}
+  - {prop: lockers, x: 1080, y: 360, w: 540, h: 440}
+  - {prop: bench, x: 1150, y: 830, w: 360, h: 60}

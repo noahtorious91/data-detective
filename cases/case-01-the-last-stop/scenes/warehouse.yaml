@@ -3,6 +3,8 @@ name: Dockside warehouse
 location: warehouse
 width: 2600
 palette: {sky: "#050a14", far: "#0c1a26", mid: "#12242f", floor: "#0b1116", accent: "#ff2bd6"}
+template: waterfront
+art_brief: "Dockside warehouse on a foggy pier: cranes, crates stamped Halcyon, a half-open shutter"
 walkable: {x_min: 80, x_max: 2520, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
 machines: [usb-drive]
@@ -13,6 +15,7 @@ hotspots:
   - id: loading_bay
     name: Loading bay
     kind: object
+    prop: shutter
     x: 400
     y: 400
     w: 420
@@ -22,6 +25,7 @@ hotspots:
   - id: crates
     name: Crates
     kind: object
+    prop: crates
     x: 1000
     y: 560
     w: 360
@@ -32,6 +36,7 @@ hotspots:
   - id: pallet
     name: Pallet
     kind: object
+    prop: pallet
     x: 1580
     y: 700
     w: 220
@@ -48,6 +53,7 @@ hotspots:
   - id: camera
     name: Security camera
     kind: object
+    prop: camera
     x: 2100
     y: 200
     w: 140
@@ -62,3 +68,6 @@ hotspots:
     y: 420
     w: 110
     h: 400
+decor:
+  - {prop: barrels, x: 1900, y: 690, w: 210, h: 110}
+  - {prop: sign, x: 2240, y: 220, w: 280, h: 74, label: "HALCYON"}

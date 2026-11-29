@@ -3,6 +3,8 @@ name: "Tully's noodle bar"
 location: noodle_bar
 width: 1920
 palette: {sky: "#160a12", far: "#2a1320", mid: "#3a1a1a", floor: "#1a0f0c", accent: "#ffc76b"}
+template: interior
+art_brief: "Warm, steamy noodle bar: counter and stools, hanging paper lanterns, neon through the window"
 walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
 machines: [tully-register, chip-dd]
@@ -33,6 +35,7 @@ hotspots:
   - id: lanterns
     name: Lanterns
     kind: object
+    prop: lanterns
     x: 400
     y: 180
     w: 340
@@ -47,3 +50,8 @@ hotspots:
     y: 420
     w: 110
     h: 400
+decor:
+  - {prop: window, x: 1240, y: 190, w: 420, h: 280}
+  - {prop: sign, x: 560, y: 100, w: 360, h: 80, label: "TULLY'S"}
+  - {prop: stools, x: 330, y: 820, w: 360, h: 70}
+  - {prop: counter, x: 740, y: 760, w: 420, h: 110, front: true}

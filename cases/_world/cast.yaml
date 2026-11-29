@@ -1,15 +1,55 @@
-# Speaker ids used by dialogue and cutscenes. Colours follow the art bible accents.
+# Speaker ids used by dialogue, cutscenes and stage directions. Colours and signature details
+# come from the art bible (docs/BUILD_PROMPT.md); tools/art/prompts.py builds image prompts
+# from them, and every generated part must show the signature details.
 cast:
-  juno: {name: Juno Kade, color: "#22e4ff"}
-  mags: {name: Mags Okafor, color: "#ffb347"}
-  wren: {name: Wren Sato, color: "#ff2bd6"}
-  tully: {name: Tully, color: "#ffc76b"}
-  p7: {name: Unit P-7, color: "#5ff2ff"}
-  dex: {name: Dex Morrow, color: "#9fe870"}
-  rosa: {name: Rosa Ibarra, color: "#d9534f"}
-  ansel: {name: Ansel Pike, color: "#a8e6a1"}
-  sol: {name: Old Sol, color: "#c9a227"}
-  mira: {name: Mira Quell, color: "#a78bfa"}
-  selene: {name: Selene Hart, color: "#f5f7ff"}
-  adeyemi: {name: DA Adeyemi, color: "#3b5bdb"}
-  narrator: {name: "", color: "#9aa4c7"}
+  juno:
+    name: Juno Kade
+    color: "#22e4ff"
+    signature: [long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair]
+  mags:
+    name: Mags Okafor
+    color: "#ffb347"
+    signature: [dispatcher headset, sleeves rolled up, clipboard tablet]
+  wren:
+    name: Wren Sato
+    color: "#ff2bd6"
+    signature: [courier jacket with reflective stripes, helmet slung on back, quick light build]
+  tully:
+    name: Tully
+    color: "#ffc76b"
+    signature: [apron over a loud shirt, chopsticks behind one ear, noodle-steam glow]
+  p7:
+    name: Unit P-7
+    color: "#5ff2ff"
+    signature: [squat maintenance bot, one flickering screen face, tool arms]
+  dex:
+    name: Dex Morrow
+    color: "#9fe870"
+    signature: [hooded courier jacket with reflective stripes, jittery posture, wiry build]
+  rosa:
+    name: Rosa Ibarra
+    color: "#d9534f"
+    signature: [rumpled detective coat, badge on belt, tired eyes]
+  ansel:
+    name: Ansel Pike
+    color: "#a8e6a1"
+    signature: [ill-fitting corporate lanyard, oversized glasses, hunched posture]
+  sol:
+    name: Old Sol
+    color: "#c9a227"
+    signature: [long grey beard, magnifying loupe, coat covered in tiny clocks]
+  mira:
+    name: Mira Quell
+    color: "#a78bfa"
+    signature: [sharp tailored jacket, data-port earring, calm stance]
+  selene:
+    name: Selene Hart
+    color: "#f5f7ff"
+    signature: [immaculate white suit, silver hair, Halcyon pin]
+  adeyemi:
+    name: DA Adeyemi
+    color: "#3b5bdb"
+    signature: [crisp suit, reading glasses, files under arm]
+  narrator:
+    name: ""
+    color: "#9aa4c7"

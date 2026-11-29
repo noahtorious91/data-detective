@@ -8,6 +8,8 @@ import type {
 
 const yamlFiles = import.meta.glob('/cases/**/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const dataFiles = import.meta.glob('/cases/*/data/*', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+// AI-generated art, picked up automatically when it lands in a case's art/ folder.
+const artFiles = import.meta.glob('/cases/*/art/**/*.{png,webp,jpg}', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 
 function doc<T>(path: string): T | undefined {
   const raw = yamlFiles[path];
@@ -35,8 +37,13 @@ function loadCase(folder: string): CaseBundle {
   for (const [path, url] of Object.entries(dataFiles)) {
     if (path.startsWith(`${base}/data/`)) dataUrls[path.slice(`${base}/data/`.length)] = url;
   }
+  const artUrls: Record<string, string> = {};
+  for (const [path, url] of Object.entries(artFiles)) {
+    if (path.startsWith(`${base}/art/`)) artUrls[path.slice(`${base}/art/`.length).replace(/\.[^.]+$/, '')] = url;
+  }
   return {
     meta,
+    artUrls,
     scenes: folderDocs<SceneDef>(`${base}/scenes/`),
     dialogues: folderDocs<DialogueDef>(`${base}/dialogue/`),
     cutscenes: folderDocs<CutsceneDef>(`${base}/cutscenes/`),

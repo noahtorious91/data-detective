@@ -3,6 +3,8 @@ name: "Juno's office"
 location: office
 width: 1920
 palette: {sky: "#070b1f", far: "#121a3d", mid: "#1b2353", floor: "#141026", accent: "#22e4ff"}
+template: interior
+art_brief: "Cramped detective's office at night: blinds striping neon light, corkboard, cluttered desk, rain on the window"
 walkable: {x_min: 120, x_max: 1800, y_min: 800, y_max: 990}
 spawn: {x: 600, y: 900}
 on_enter:
@@ -12,6 +14,7 @@ hotspots:
   - id: desk
     name: Desk
     kind: object
+    prop: desk
     x: 760
     y: 640
     w: 320
@@ -28,6 +31,7 @@ hotspots:
   - id: corkboard
     name: Corkboard
     kind: object
+    prop: corkboard
     x: 260
     y: 300
     w: 280
@@ -37,6 +41,7 @@ hotspots:
   - id: window
     name: Window
     kind: object
+    prop: window
     x: 1240
     y: 220
     w: 380
@@ -56,3 +61,6 @@ hotspots:
     when_blocked:
       - when: [{not: {flag_set: has_deck}}]
         say: "I'm not going out there without my deck. It's on the desk."
+decor:
+  - {prop: sign, x: 720, y: 170, w: 330, h: 70, label: "KADE · DATA"}
+  - {prop: pipes, x: -100, y: 74, w: 2100, h: 70}

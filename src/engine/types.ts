@@ -43,6 +43,9 @@ export interface Hotspot {
   h: number;
   target?: string;
   rig?: string;
+  /** procedural prop drawing (see src/scene/props.ts), or art/props/<prop>.png */
+  prop?: string;
+  label?: string;
   look?: Action[];
   talk?: Action[];
   use?: Action[];
@@ -62,6 +65,23 @@ export interface SceneDef {
   machines?: string[];
   on_enter?: Action[];
   hotspots: Hotspot[];
+  /** street | interior | station | waterfront */
+  template?: 'street' | 'interior' | 'station' | 'waterfront';
+  /** scenery that can't be clicked */
+  decor?: Decor[];
+  /** one-line art brief used by tools/art/prompts.py */
+  art_brief?: string;
+}
+
+export interface Decor {
+  prop: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label?: string;
+  /** draw in front of characters */
+  front?: boolean;
 }
 
 export interface DialogueNode {
@@ -196,6 +216,8 @@ export interface CaseBundle {
   hints: Record<string, HintDef>;
   /** data file name -> served asset URL */
   dataUrls: Record<string, string>;
+  /** 'backgrounds/<scene>/<layer>' or 'props/<prop>' -> served image URL */
+  artUrls: Record<string, string>;
 }
 
 export interface WorldLocation {

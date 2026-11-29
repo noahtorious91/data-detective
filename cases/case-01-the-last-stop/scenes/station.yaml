@@ -3,6 +3,8 @@ name: Central transit station
 location: station
 width: 2400
 palette: {sky: "#06101f", far: "#0f2238", mid: "#16304a", floor: "#0f1720", accent: "#22e4ff"}
+template: station
+art_brief: "Wide tiled transit station: flickering turnstiles, a ticket kiosk, train glow in the tunnel"
 walkable: {x_min: 80, x_max: 2320, y_min: 800, y_max: 990}
 spawn: {x: 300, y: 900}
 machines: [maint-panel, kiosk-04]
@@ -21,6 +23,7 @@ hotspots:
   - id: maint_panel
     name: Maintenance panel
     kind: object
+    prop: panel
     x: 860
     y: 480
     w: 180
@@ -30,6 +33,7 @@ hotspots:
   - id: kiosk
     name: Ticket kiosk 04
     kind: object
+    prop: kiosk
     x: 1260
     y: 460
     w: 200
@@ -43,6 +47,7 @@ hotspots:
   - id: turnstiles
     name: Turnstiles
     kind: object
+    prop: turnstiles
     x: 1620
     y: 600
     w: 420
@@ -66,3 +71,5 @@ hotspots:
     y: 420
     w: 110
     h: 400
+decor:
+  - {prop: bench, x: 1900, y: 820, w: 320, h: 60}

@@ -2,9 +2,11 @@
 // hotspots, exits and NPCs. Placeholder art is drawn procedurally from the scene palette
 // until the AI-generated backgrounds from the art bible land.
 import { useEffect, useRef } from 'react';
-import { Application, Container, Graphics, Text, type FederatedPointerEvent } from 'pixi.js';
+import { Application, Assets, Container, Graphics, Sprite, Text, type FederatedPointerEvent } from 'pixi.js';
 import type { Hotspot, SceneDef } from '../engine/types';
 import { Puppet, RIGS } from './rig';
+import { buildBackdrop } from './backdrops';
+import { drawProp } from './props';
 import { useSettings } from '../engine/settings';
 import { STAGE_WALK_SPEED, useGame } from '../engine/store';
 
@@ -22,40 +24,7 @@ export interface SceneCallbacks {
   talkingSpeaker(): string | null;
 }
 
-function rng(seed: string) {
-  let h = 2166136261;
-  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return () => {
-    h = Math.imul(h ^ (h >>> 15), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return ((h ^= h >>> 16) >>> 0) / 4294967296;
-  };
-}
-
-function skyline(scene: SceneDef, color: string, heightFrac: number, width: number, seed: string, neon: string[]): Container {
-  const r = rng(seed);
-  const c = new Container();
-  const g = new Graphics();
-  let x = -200;
-  while (x < width + 200) {
-    const w = 80 + r() * 180;
-    const h = VH * heightFrac * (0.45 + r() * 0.55);
-    const top = scene.walkable.y_min - 20 - h;
-    g.rect(x, top, w, h + 40).fill(color);
-    // windows
-    for (let wy = top + 20; wy < scene.walkable.y_min - 40; wy += 34) {
-      for (let wx = x + 12; wx < x + w - 16; wx += 26) {
-        if (r() < 0.22) g.rect(wx, wy, 10, 14).fill({ color: neon[Math.floor(r() * neon.length)], alpha: 0.35 + r() * 0.4 });
-      }
-    }
-    if (r() < 0.25) g.rect(x + w * 0.2, top + 30, w * 0.6, 18).fill({ color: neon[Math.floor(r() * neon.length)], alpha: 0.8 });
-    x += w + r() * 30;
-  }
-  c.addChild(g);
-  return c;
-}
-
-export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; startX: number | null; callbacks: React.RefObject<SceneCallbacks> }) {
+export function SceneView({ scene, startX, callbacks, art = {} }: { scene: SceneDef; startX: number | null; callbacks: React.RefObject<SceneCallbacks>; art?: Record<string, string> }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,6 +33,7 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
     let disposed = false;
     let ready = false;
     let ro: ResizeObserver | null = null;
+    let cleanupKeys = () => {};
 
     (async () => {
       await app.init({ resizeTo: el, background: scene.palette.sky, antialias: true, autoDensity: true, resolution: Math.min(2, window.devicePixelRatio) });
@@ -80,30 +50,62 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
       if (import.meta.env.DEV) (globalThis as unknown as { __PIXI_APP__: Application }).__PIXI_APP__ = app;
 
       const pal = scene.palette;
-      const neon = ['#ff2bd6', '#22e4ff', '#ffb347', pal.accent];
       const W = scene.width;
 
-      // --- layers
+      // AI-generated art overrides, when present (see docs/ART_PIPELINE.md).
+      const sprite = async (key: string, x: number, y: number, w: number, h: number) => {
+        const url = art[key];
+        if (!url) return null;
+        try {
+          const tex = await Assets.load(url);
+          const s = new Sprite(tex);
+          s.position.set(x, y);
+          s.width = w;
+          s.height = h;
+          return s;
+        } catch {
+          return null;
+        }
+      };
+      const layerArt = async (layer: string, fallback: Container | null, width: number) => {
+        const s = await sprite(`backgrounds/${scene.id}/${layer}`, -200, 0, width + 400, VH);
+        if (!s) return fallback;
+        const c = new Container();
+        c.addChild(s);
+        return c;
+      };
+      if (disposed) return;
+
+      // --- layers, from the scene's template (street, interior, station, waterfront)
       const viewport = new Container();
       app.stage.addChild(viewport);
-      const far = skyline(scene, pal.far, 0.55, W * 0.4 + 1920, scene.id + 'far', neon);
-      const mid = skyline(scene, pal.mid, 0.42, W * 0.7 + 1920, scene.id + 'mid', neon);
+      const bd = buildBackdrop(scene);
+      const far = await layerArt('far', bd.far, W * 0.4 + 1920);
+      const mid = await layerArt('mid', bd.mid, W * 0.7 + 1920);
+      const backdrop = (await layerArt('back', null, W)) ?? bd.back;
+      const fore = await layerArt('fore', bd.fore, W * 1.25 + 1920);
+      if (disposed) return;
       const world = new Container();
       world.sortableChildren = true;
-      viewport.addChild(far, mid, world);
+      for (const layer of [far, mid]) if (layer) viewport.addChild(layer);
+      viewport.addChild(world);
+      if (fore) viewport.addChild(fore);
+      backdrop.zIndex = -10;
+      world.addChild(backdrop);
 
-      const floor = new Graphics();
-      floor.rect(-400, scene.walkable.y_min - 30, W + 800, VH - scene.walkable.y_min + 400).fill(pal.floor);
-      // wet reflections
-      const fr = rng(scene.id + 'floor');
-      for (let i = 0; i < 40; i++) {
-        floor
-          .rect(fr() * W, scene.walkable.y_min + fr() * (VH - scene.walkable.y_min), 60 + fr() * 220, 3)
-          .fill({ color: neon[Math.floor(fr() * neon.length)], alpha: 0.12 + fr() * 0.15 });
+      // Decor: props that set the scene but can't be clicked.
+      for (const d of scene.decor ?? []) {
+        const node = (await sprite(`props/${d.prop}`, d.x, d.y, d.w, d.h)) ?? drawProp(d.prop, d.x, d.y, d.w, d.h, pal.accent, d.label);
+        node.zIndex = d.front ? 5000 : -5;
+        world.addChild(node);
       }
-      floor.rect(-400, scene.walkable.y_min - 34, W + 800, 4).fill({ color: pal.accent, alpha: 0.5 });
-      floor.zIndex = 0;
-      world.addChild(floor);
+      if (disposed) return;
+
+      // Splashes where rain hits the floor.
+      const splashes = new Graphics();
+      splashes.zIndex = -4;
+      world.addChild(splashes);
+      const drops2 = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: scene.walkable.y_min + Math.random() * (VH - scene.walkable.y_min), t: Math.random() }));
 
       // --- hover label
       const label = new Text({ text: '', style: { fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fill: '#ffffff', stroke: { color: '#05060c', width: 5 } } });
@@ -131,6 +133,35 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
 
       // --- hotspots and NPCs
       const npcs: { puppet: Puppet; id: string }[] = [];
+      const outlines: { outline: Graphics; h: Hotspot }[] = [];
+      let hovered: string | null = null;
+      // Hold Tab to reveal every hotspot with its name.
+      const revealLabels = new Container();
+      revealLabels.zIndex = 9999;
+      revealLabels.visible = false;
+      world.addChild(revealLabels);
+      for (const h of scene.hotspots) {
+        const t = new Text({ text: h.name, style: { fontFamily: 'Space Grotesk, sans-serif', fontSize: 22, fill: '#ffffff', stroke: { color: '#05060c', width: 5 } } });
+        t.anchor.set(0.5, 1);
+        t.position.set(h.x + h.w / 2, h.y - 14);
+        revealLabels.addChild(t);
+      }
+      let revealing = false;
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Tab' && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLInputElement)) {
+          e.preventDefault();
+          revealing = true;
+        }
+      };
+      const onKeyUp = (e: KeyboardEvent) => {
+        if (e.key === 'Tab') revealing = false;
+      };
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+      cleanupKeys = () => {
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+      };
       for (const h of scene.hotspots) {
         const node = new Container();
         node.eventMode = 'static';
@@ -155,28 +186,28 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
           const d = left ? -1 : 1;
           g.moveTo(px - 8 * d, py - 12).lineTo(px + 8 * d, py).lineTo(px - 8 * d, py + 12).stroke({ width: 5, color: pal.accent, cap: 'round', join: 'round' });
         } else {
-          g.roundRect(h.x, h.y, h.w, h.h, 10).fill({ color: '#0a0e1f', alpha: 0.78 }).stroke({ width: 3, color: pal.accent, alpha: 0.45 });
-          g.rect(h.x + 10, h.y + 10, h.w - 20, 6).fill({ color: pal.accent, alpha: 0.35 });
-          // Placeholder prop label until the AI-generated art lands.
-          const tag = new Text({ text: h.name.toUpperCase(), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fill: pal.accent, letterSpacing: 2 } });
-          tag.alpha = 0.55;
-          tag.anchor.set(0.5);
-          tag.position.set(h.x + h.w / 2, h.y + h.h / 2);
-          if (tag.width > h.w - 16) tag.scale.set((h.w - 16) / tag.width);
-          node.addChild(tag);
+          const art = await sprite(`props/${h.prop ?? h.id}`, h.x, h.y, h.w, h.h);
+          node.addChild(art ?? drawProp(h.prop ?? '', h.x, h.y, h.w, h.h, pal.accent, h.label));
+          g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 }); // hit area
         }
+        // Glow outline on hover (and while Tab is held), instead of a permanent box.
+        const outline = new Graphics();
+        outline.roundRect(h.x - 8, h.y - 8, h.w + 16, h.h + 16, 12).stroke({ width: 3, color: pal.accent, alpha: 0.95 });
+        outline.roundRect(h.x - 12, h.y - 12, h.w + 24, h.h + 24, 16).stroke({ width: 8, color: pal.accent, alpha: 0.18 });
+        outline.visible = false;
+        node.addChild(outline);
+        outlines.push({ outline, h });
         node.addChildAt(g, 0);
         node.zIndex = h.kind === 'npc' ? h.y + h.h : 1;
         node.on('pointerover', () => {
           label.text = h.name;
-          label.position.set(h.x + h.w / 2, h.y - 10);
+          label.position.set(h.x + h.w / 2, h.y - 14);
           label.visible = true;
-          g.alpha = 1;
-          g.tint = 0xdffcff;
+          hovered = h.id;
         });
         node.on('pointerout', () => {
           label.visible = false;
-          g.tint = 0xffffff;
+          if (hovered === h.id) hovered = null;
         });
         node.on('pointertap', (e: FederatedPointerEvent) => {
           e.stopPropagation();
@@ -202,8 +233,10 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
         walkTo(p.x, p.y);
       });
 
-      // --- rain (screen space)
+      // --- rain (screen space), only where there's open sky
+      const outdoors = (scene.template ?? 'street') === 'street' || scene.template === 'waterfront';
       const rain = new Graphics();
+      rain.visible = outdoors;
       app.stage.addChild(rain);
 
       // --- edge arrows: shown while more of the scene lies off screen
@@ -302,8 +335,27 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
         const camX = camSmooth;
         viewport.scale.set(scale);
         world.x = -camX;
-        far.x = -camX * 0.2 - 200;
-        mid.x = -camX * 0.5 - 200;
+        if (far) far.x = -camX * 0.2 - 200;
+        if (mid) mid.x = -camX * 0.5 - 200;
+        if (fore) fore.x = -camX * 1.25;
+
+        for (const o of outlines) o.outline.visible = revealing || hovered === o.h.id;
+        revealLabels.visible = revealing;
+        label.visible = !revealing && hovered !== null;
+
+        // rain splashes on the floor
+        splashes.clear();
+        if (!still && outdoors) {
+          for (const d of drops2) {
+            d.t += dt * 2.2;
+            if (d.t > 1) {
+              d.t = 0;
+              d.x = Math.random() * W;
+              d.y = scene.walkable.y_min + Math.random() * (VH - scene.walkable.y_min);
+            }
+            splashes.ellipse(d.x, d.y, 4 + d.t * 18, 1 + d.t * 4).stroke({ width: 1.5, color: '#9fdcff', alpha: 0.35 * (1 - d.t) });
+          }
+        }
 
         // edge arrows
         if (!still) pulse += dt;
@@ -343,6 +395,7 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
     return () => {
       disposed = true;
       ro?.disconnect();
+      cleanupKeys();
       if (ready) app.destroy(true, { children: true });
     };
     // Rebuild only when the scene changes; startX is read once on entry.
