@@ -30,11 +30,13 @@ export function resultMatches(check: MatchCheck, player: ResultSet, expected: Re
   if (exp.length !== got.length) return false;
 
   if (check.key_columns?.length) {
-    // The player may select extra columns or rename nothing; we only need the key values.
-    const expIdx = check.key_columns.map((k) => expected.columns.findIndex((c) => c.toLowerCase() === k.toLowerCase()));
-    const gotIdx = check.key_columns.map((k) => player.columns.findIndex((c) => c.toLowerCase() === k.toLowerCase()));
-    if (expIdx.includes(-1)) throw new Error(`Solution is missing key column(s) ${check.key_columns}`);
-    if (gotIdx.includes(-1)) return false;
+    // key_columns are the columns that identify the answer. The player must include at least
+    // one of them, and every one they include must match; other columns are up to them.
+    const find = (cols: string[], k: string) => cols.findIndex((c) => c.toLowerCase() === k.toLowerCase());
+    const keys = check.key_columns.filter((k) => find(player.columns, k) >= 0 && find(expected.columns, k) >= 0);
+    if (!keys.length) return false;
+    const expIdx = keys.map((k) => find(expected.columns, k));
+    const gotIdx = keys.map((k) => find(player.columns, k));
     let e = exp.map((r) => expIdx.map((i) => norm(r[i])));
     let g = got.map((r) => gotIdx.map((i) => norm(r[i])));
     if (!check.ordered) [e, g] = [sortRows(e), sortRows(g)];

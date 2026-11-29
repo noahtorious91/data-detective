@@ -8,6 +8,8 @@ import { emptySave, writeAutosave, type SaveData } from './save';
 import type { Action, CaseBundle, Effect, Hotspot, ObjectiveDef, StageDirection, Verb } from './types';
 import { dropAllTables, loadCsvTable, runSql } from '../exec/duckdb';
 import { play } from '../audio/sound';
+import { commandMatches, type CommandEvent } from './commands';
+export type { CommandEvent };
 import { useSettings } from './settings';
 
 export interface Caption {
@@ -17,6 +19,8 @@ export interface Caption {
 }
 
 export type Screen = 'select' | 'game' | 'complete';
+
+
 
 /** A character placed by a cutscene or effect, walking toward `target`. */
 export interface StageActor {
@@ -105,7 +109,7 @@ interface Store extends UiState {
 
   addFile(file: DeckFile): Promise<void>;
   setCwd(cwd: string): void;
-  notifyCommand(line: string): void;
+  notifyCommand(e: CommandEvent): void;
   notifyQuery(result: ResultSet): Promise<string[]>;
   submitDeduction(answers: string[]): boolean;
   hint(): string;
@@ -114,6 +118,8 @@ interface Store extends UiState {
 let toastId = 0;
 const toastTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const expectedCache = new Map<string, ResultSet>();
+/** The last query result, so an objective that starts later can count a query already run. */
+let lastResult: ResultSet | null = null;
 
 function clone<T>(x: T): T {
   return structuredClone(x);
@@ -146,6 +152,23 @@ export const useGame = create<Store>((set, get) => {
     if (!c || !p) return;
     for (const o of activeObjectives(c, p)) {
       if (o.check.type === 'file_exists' && o.check.paths.every((path) => p.files.some((f) => f.path === path))) complete(o);
+    }
+  };
+
+  /** When an objective starts, count what the player has already done. */
+  const recheck = (o: ObjectiveDef) => {
+    const p = get().progress();
+    if (!p || p.done.includes(o.id)) return;
+    const ch = o.check;
+    if (ch.type === 'command_run' && ch.command === 'cd' && ch.path !== undefined && p.cwd === ch.path) complete(o);
+    if (ch.type === 'result_match' && lastResult) {
+      const result = lastResult;
+      void runSql(ch.solution)
+        .then((expected) => {
+          expectedCache.set(o.id, expected);
+          if (resultMatches(ch, result, expected)) complete(o);
+        })
+        .catch(() => {});
     }
   };
 
@@ -283,6 +306,7 @@ export const useGame = create<Store>((set, get) => {
             if (!o) break;
             mutate((p) => void (!p.started.includes(val) && p.started.push(val)));
             checkFiles();
+            recheck(o);
             break;
           }
           case 'add_clue_to_board':
@@ -533,13 +557,13 @@ export const useGame = create<Store>((set, get) => {
       mutate((p) => void (p.cwd = cwd));
     },
 
-    notifyCommand(line) {
+    notifyCommand(e) {
       const c = get().caseBundle();
       const p = get().progress();
       if (!c || !p) return;
       get().touch();
       for (const o of activeObjectives(c, p)) {
-        if (o.check.type === 'command_run' && new RegExp(o.check.pattern).test(line.trim())) complete(o);
+        if (o.check.type === 'command_run' && commandMatches(o.check, e)) complete(o);
       }
     },
 
@@ -548,6 +572,7 @@ export const useGame = create<Store>((set, get) => {
       const p = get().progress();
       if (!c || !p) return [];
       get().touch();
+      lastResult = result;
       const passed: string[] = [];
       for (const o of activeObjectives(c, p)) {
         if (o.check.type !== 'result_match') continue;

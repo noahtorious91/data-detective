@@ -3,6 +3,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { Shell } from './shell';
+import { useGame } from '../engine/store';
 import { C } from './format';
 
 export const shell = new Shell();
@@ -26,6 +27,7 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
     term.loadAddon(fit);
     term.open(host.current!);
     termRef.current = term;
+    if (import.meta.env.DEV) (window as unknown as { __term: Terminal }).__term = term;
 
     let buffer = '';
     let busy = false;
@@ -57,6 +59,7 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
         term.write('\r\n');
         busy = true;
         try {
+          const before = new Set(useGame.getState().save.current?.done ?? []);
           // Never leave the prompt locked: a stuck command gives the deck back after 30s.
           const out = await Promise.race([
             shell.exec(line),
@@ -64,6 +67,13 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
           ]);
           if (out === 'CLEAR') term.clear();
           else if (out) term.write(out.replace(/(?<!\r)\n/g, '\r\n'));
+          // Say so right here when this command finished an objective.
+          const g = useGame.getState();
+          const finished = (g.caseBundle()?.objectives ?? []).filter((o) => !before.has(o.id) && g.save.current?.done.includes(o.id));
+          if (finished.length) {
+            const lines = finished.map((o) => `${C.green}✔ Objective complete: ${o.title}${C.reset}`).join('\r\n');
+            term.write((out && out !== 'CLEAR' ? '\r\n' : '') + lines);
+          }
         } catch (e) {
           term.write(`${C.red}deck fault: ${String(e)}${C.reset}`);
         }

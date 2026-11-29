@@ -145,7 +145,15 @@ export interface MachineDef {
 }
 
 export type Check =
-  | { type: 'command_run'; pattern: string }
+  | {
+      type: 'command_run';
+      /** the command name (ls, cd, cat, ...) */
+      command?: string;
+      /** the deck path it must resolve to, e.g. notes/welcome.txt ('' is home) */
+      path?: string;
+      /** optional regex on the typed line */
+      pattern?: string;
+    }
   | { type: 'file_exists'; paths: string[] }
   | {
       type: 'result_match';

@@ -1,7 +1,10 @@
 # Check types: command_run, file_exists, result_match, deduction.
+# command_run passes when a terminal command *worked* and did what's asked: `command` (ls, cd,
+# cat...) and optionally `path`, the deck path it resolved to (notes/welcome.txt; '' is home).
 # result_match runs `solution` against the same data and compares it to the player's
 # result, so any correct query passes. Options:
-#   key_columns: compare only these columns' values (player may select extra columns)
+#   key_columns: the columns that identify the answer; include at least one, and each one
+#                included must match (other columns are up to the player)
 #   ordered: row order matters
 #   first_row_only: compare just the first row (for "top N" questions)
 #   row_count + requires_columns: for open-ended previews
@@ -13,28 +16,28 @@ objectives:
     teaches: [cli.navigate]
     title: Boot the deck
     prompt: "Open the deck and type `ls` to see what's on it."
-    check: {type: command_run, pattern: "^ls(\\s|$)"}
+    check: {type: command_run, command: ls}
     rewards: [{start_objective: t_cd}]
   - id: t_cd
     where: office
     teaches: [cli.navigate]
     title: Into the notes
     prompt: "Move into your notes folder: `cd notes`."
-    check: {type: command_run, pattern: "^cd\\s+(~/)?notes/?$"}
+    check: {type: command_run, command: cd, path: notes}
     rewards: [{start_objective: t_cat}]
   - id: t_cat
     where: office
     teaches: [cli.read]
     title: Read the welcome file
     prompt: "Print the welcome file with `cat welcome.txt`."
-    check: {type: command_run, pattern: "^cat\\s+(\\S*/)?welcome\\.txt$"}
+    check: {type: command_run, command: cat, path: notes/welcome.txt}
     rewards: [{start_objective: t_badge}]
   - id: t_badge
     where: office
     teaches: [cli.read]
     title: The badge photo
     prompt: "Read Mags' badge photo note: `cat badge_photo.txt`. Remember the courier ID."
-    check: {type: command_run, pattern: "^cat\\s+(\\S*/)?badge_photo\\.txt$"}
+    check: {type: command_run, command: cat, path: notes/badge_photo.txt}
     rewards: [{set_flag: knows_courier_id}, {say: "C-1182. Now go to the depot. The door leads to the map."}]
 
   - id: dl_dispatch
@@ -64,7 +67,7 @@ objectives:
     prompt: "Find every delivery made by Wren (courier C-1182)."
     check:
       type: result_match
-      key_columns: [delivery_id]
+      key_columns: [delivery_id, pickup_time, dropoff_time]
       solution: "SELECT * FROM deliveries WHERE courier_id = 'C-1182'"
     rewards: [{start_objective: q_last_delivery}]
   - id: q_last_delivery
@@ -75,7 +78,7 @@ objectives:
     prompt: "Find Wren's most recent delivery by dropoff time. Just the one."
     check:
       type: result_match
-      key_columns: [delivery_id]
+      key_columns: [delivery_id, dropoff_time, pickup_time]
       solution: "SELECT * FROM deliveries WHERE courier_id = 'C-1182' ORDER BY dropoff_time DESC LIMIT 1"
     rewards:
       - {add_clue_to_board: wren_last_delivery}
@@ -89,7 +92,7 @@ objectives:
     prompt: "Find the delivery Dex (C-0457) made to Kessler Optics."
     check:
       type: result_match
-      key_columns: [delivery_id]
+      key_columns: [delivery_id, pickup_time, dropoff_time]
       solution: "SELECT * FROM deliveries WHERE courier_id = 'C-0457' AND recipient = 'Kessler Optics'"
     rewards: [{add_favour: 1}, {say: "Dex owes me one. Favours are currency at Tully's."}]
 
@@ -101,7 +104,7 @@ objectives:
     prompt: "The stub ends in 7731. Find couriers whose transit_card_id ends with 7731."
     check:
       type: result_match
-      key_columns: [courier_id]
+      key_columns: [courier_id, name, transit_card_id]
       solution: "SELECT * FROM couriers WHERE transit_card_id LIKE '%7731'"
     rewards:
       - {say: "Two results. One of them is retired. Always check every row."}
@@ -114,7 +117,7 @@ objectives:
     prompt: "Narrow it down: only the active courier's card."
     check:
       type: result_match
-      key_columns: [transit_card_id]
+      key_columns: [transit_card_id, courier_id, name]
       solution: "SELECT * FROM couriers WHERE transit_card_id LIKE '%7731' AND status = 'active'"
     rewards:
       - add_note:
@@ -148,7 +151,7 @@ objectives:
     prompt: "Of the broken turnstiles, which one was reported first?"
     check:
       type: result_match
-      key_columns: [turnstile_id]
+      key_columns: [turnstile_id, reported_at]
       solution: "SELECT * FROM kiosk_status WHERE status = 'broken' ORDER BY reported_at LIMIT 1"
     rewards:
       - {give_item: passcode}
@@ -169,7 +172,7 @@ objectives:
     prompt: "Find every tap made with Wren's card, TC-40027731."
     check:
       type: result_match
-      key_columns: [tap_id]
+      key_columns: [tap_id, tap_time]
       solution: "SELECT * FROM transit_taps WHERE card_id = 'TC-40027731'"
     rewards: [{start_objective: q_last_tap}]
   - id: q_last_tap
@@ -180,7 +183,7 @@ objectives:
     prompt: "Where did Wren's card tap last?"
     check:
       type: result_match
-      key_columns: [tap_id]
+      key_columns: [tap_id, tap_time, station_code]
       solution: "SELECT * FROM transit_taps WHERE card_id = 'TC-40027731' ORDER BY tap_time DESC LIMIT 1"
     rewards:
       - {add_clue_to_board: last_tap_st09}
@@ -219,7 +222,7 @@ objectives:
     prompt: "Look up station ST-09 in stations."
     check:
       type: result_match
-      key_columns: [name]
+      key_columns: [name, district]
       solution: "SELECT * FROM stations WHERE station_code = 'ST-09'"
     rewards: [{start_objective: q_pattern}]
   - id: q_pattern
@@ -262,7 +265,7 @@ objectives:
     prompt: "Wren's last tap was 2026-11-24 23:47:00. Find the first drop in drop_log at or after that time."
     check:
       type: result_match
-      key_columns: [drop_id]
+      key_columns: [drop_id, recipient, drop_time]
       solution: "SELECT * FROM drop_log WHERE drop_time >= TIMESTAMP '2026-11-24 23:47:00' ORDER BY drop_time LIMIT 1"
     rewards:
       - {add_clue_to_board: vale_drop}

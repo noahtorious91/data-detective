@@ -165,6 +165,8 @@ def validate_case(folder: Path) -> Report:
             r.check(o["where"] in case_locs, f"objective {oid}: where '{o['where']}' is not a location in this case")
         ct = (o.get("check") or {}).get("type")
         r.check(ct in CHECK_TYPES, f"objective {oid}: unknown check type '{ct}'")
+        if ct == "command_run":
+            r.check("command" in o["check"] or "pattern" in o["check"], f"objective {oid}: command_run needs a command or a pattern")
         if ct == "result_match":
             r.check("solution" in o["check"], f"objective {oid}: result_match needs a solution")
         if ct == "deduction":
@@ -264,8 +266,12 @@ def validate_case(folder: Path) -> Report:
         if chk.get("type") != "result_match":
             continue
         try:
-            rows = con.execute(chk["solution"]).fetchall()
+            cur = con.execute(chk["solution"])
+            rows = cur.fetchall()
+            cols = [d[0].lower() for d in cur.description]
             r.check(len(rows) > 0, f"objective {oid}: solution returns no rows")
+            for k in chk.get("key_columns", []):
+                r.check(k.lower() in cols, f"objective {oid}: key column '{k}' isn't in the solution's result")
             if "row_count" in chk:
                 r.check(len(rows) == chk["row_count"], f"objective {oid}: solution returns {len(rows)} rows, expected {chk['row_count']}")
         except duckdb.Error as e:

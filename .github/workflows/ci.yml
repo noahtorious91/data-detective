@@ -31,8 +31,8 @@ jobs:
         run: npm run build
 
   screenshots:
-    # Plays through every major screen and uploads the screenshots, so each change can be
-    # reviewed visually (see tools/shots/capture.mjs).
+    # Plays Case 1 through the real UI checking every command's output and objective
+    # (tools/e2e/playthrough.mjs), then screenshots every major screen for visual review.
     runs-on: ubuntu-latest
     needs: check
     steps:
@@ -46,6 +46,10 @@ jobs:
         run: npx vite --port 5173 --strictPort &
       - name: Wait for it
         run: for i in $(seq 1 60); do curl -sf http://localhost:5173/ >/dev/null && break; sleep 1; done
+      - name: End-to-end playthrough (real terminal and workbench input)
+        run: npm run e2e
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - name: Capture screens
         run: npm run shots
         env:

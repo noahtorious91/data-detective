@@ -72,6 +72,8 @@ npm test             # engine unit tests
 npm run build        # typecheck + production build into dist/
 npm run art          # write every AI-art prompt for a case to cases/<case>/art/PROMPTS.md
 npm run shots        # with `npm run dev` running: screenshot every major screen into shots/
+npm run e2e          # with `npm run dev` running: play Case 1 by typing into the real terminal and
+                     # workbench, checking each command's output and objective (123 checks)
 ```
 
 ## Deploy

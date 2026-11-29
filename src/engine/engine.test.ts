@@ -39,6 +39,14 @@ describe('grader', () => {
     expect(resultMatches(check, { columns: ['courier_id'], rows: [['C-1'], ['C-1']] }, expected)).toBe(false);
   });
 
+  it('accepts any of the identifying columns, but each one shown must match', () => {
+    const exp = { columns: ['tap_id', 'station_code', 'tap_time'], rows: [['T-9', 'ST-09', '23:47']] };
+    const check = { type: 'result_match' as const, solution: '', key_columns: ['tap_id', 'tap_time', 'station_code'] };
+    expect(resultMatches(check, { columns: ['station_code', 'tap_time'], rows: [['ST-09', '23:47']] }, exp)).toBe(true);
+    expect(resultMatches(check, { columns: ['station_code', 'tap_time'], rows: [['ST-09', '22:58']] }, exp)).toBe(false);
+    expect(resultMatches(check, { columns: ['direction'], rows: [['exit']] }, exp)).toBe(false);
+  });
+
   it('compares whole rows ignoring column names', () => {
     const check = { type: 'result_match' as const, solution: '' };
     const exp = { columns: ['count_star()'], rows: [['7']] };
@@ -90,5 +98,19 @@ describe('skill trees', async () => {
   it('locks later chapters and learns closed ones', () => {
     expect(skillState(node(3), { closed: [], bundle, progress: progress() })).toBe('locked');
     expect(skillState(node(1), { closed: [1], bundle: null, progress: null })).toBe('learned');
+  });
+});
+
+describe('command objectives', async () => {
+  const { commandMatches } = await import('./commands');
+  it('checks what a command did, and only when it worked', () => {
+    const cat = { command: 'cat', path: 'notes/welcome.txt' };
+    expect(commandMatches(cat, { line: 'cat welcome.txt', cmd: 'cat', path: 'notes/welcome.txt', ok: true })).toBe(true);
+    expect(commandMatches(cat, { line: 'cat notes/welcome.txt', cmd: 'cat', path: 'notes/welcome.txt', ok: true })).toBe(true);
+    expect(commandMatches(cat, { line: 'cat welcome.txt', cmd: 'cat', path: 'welcome.txt', ok: false })).toBe(false);
+    expect(commandMatches(cat, { line: 'head welcome.txt', cmd: 'head', path: 'notes/welcome.txt', ok: true })).toBe(false);
+    expect(commandMatches({ command: 'cd', path: 'notes' }, { line: 'cd ~/notes', cmd: 'cd', path: 'notes', ok: true })).toBe(true);
+    expect(commandMatches({ command: 'ls' }, { line: 'ls', cmd: 'ls', path: '', ok: true })).toBe(true);
+    expect(commandMatches({}, { line: 'ls', cmd: 'ls', ok: true })).toBe(false);
   });
 });
