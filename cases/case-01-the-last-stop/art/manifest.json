@@ -7,7 +7,7 @@
       "path": "art/backgrounds/depot/far.png",
       "size": "3280x1080",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Lumen Bay, the distant city skyline at night, tall towers and neon signs only, hazy. Wide panorama for a scrolling scene. No characters.",
-      "exists": false,
+      "exists": true,
       "width": 3280,
       "height": 1080,
       "negative": "interior, room, furniture, desk, chair, window frame, foreground objects, people, text, letters, watermark, photo"
@@ -35,7 +35,7 @@
       "path": "art/backgrounds/lockers/far.png",
       "size": "3088x1080",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Lumen Bay, the distant city skyline at night, tall towers and neon signs only, hazy. Wide panorama for a scrolling scene. No characters.",
-      "exists": false,
+      "exists": true,
       "width": 3088,
       "height": 1080,
       "negative": "interior, room, furniture, desk, chair, window frame, foreground objects, people, text, letters, watermark, photo"
@@ -56,7 +56,7 @@
       "path": "art/backgrounds/noodle_bar/far.png",
       "size": "3088x1080",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Lumen Bay, the distant city skyline at night, tall towers and neon signs only, hazy. Wide panorama for a scrolling scene. No characters.",
-      "exists": false,
+      "exists": true,
       "width": 3088,
       "height": 1080,
       "negative": "interior, room, furniture, desk, chair, window frame, foreground objects, people, text, letters, watermark, photo"
@@ -122,7 +122,7 @@
       "path": "art/backgrounds/warehouse/far.png",
       "size": "3360x1080",
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Lumen Bay, distant skyline across the water, foggy. Wide panorama for a scrolling scene. No characters.",
-      "exists": false,
+      "exists": true,
       "width": 3360,
       "height": 1080,
       "negative": "interior, room, furniture, desk, chair, window frame, foreground objects, people, text, letters, watermark, photo"
@@ -678,82 +678,126 @@
       "kind": "character",
       "path": "art/characters/dex/reference.png",
       "size": "2048x1024",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Character reference sheet for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. Front, side and three-quarter turnaround, neutral pose, plain background.",
-      "exists": false,
+      "prompt": "Character turnaround reference sheet of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870. The same single character shown three times: front view, side view facing right, three-quarter view. Full body, standing neutral pose, plain light grey background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
       "width": 2048,
-      "height": 1024
+      "height": 1024,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render"
+    },
+    {
+      "kind": "character",
+      "path": "art/characters/dex/portrait.png",
+      "size": "512x512",
+      "prompt": "Close-up head and shoulders portrait of one person, Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870. Side profile facing right, dramatic neon rim light, dark plain background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": false,
+      "width": 512,
+      "height": 512,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render, full body, legs, turnaround, reference sheet, multiple views, several figures",
+      "reference": "characters/dex/reference.png"
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/head.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The head only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single head of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/torso.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The torso only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single torso of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/upper_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The upper arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper arm of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/lower_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The lower arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower arm of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/hand.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The hand (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single hand of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/upper_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The upper leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper leg of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/lower_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The lower leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower leg of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/dex/parts/foot.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build. Accent colour #9fe870. The foot (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single foot of Dex Morrow: hooded courier jacket with reflective stripes, jittery posture, wiry build, accent colour #9fe870, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/dex/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
@@ -762,7 +806,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'rest' for Dex Morrow, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -771,7 +816,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'A' for Dex Morrow, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -780,7 +826,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'E' for Dex Morrow, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -789,7 +836,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'O' for Dex Morrow, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -798,7 +846,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'M' for Dex Morrow, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -807,7 +856,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'F' for Dex Morrow, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -816,7 +866,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'open' for Dex Morrow, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -825,7 +876,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'half' for Dex Morrow, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -834,88 +886,133 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'closed' for Dex Morrow, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/reference.png",
       "size": "2048x1024",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Character reference sheet for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. Front, side and three-quarter turnaround, neutral pose, plain background.",
-      "exists": false,
+      "prompt": "Character turnaround reference sheet of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff. The same single character shown three times: front view, side view facing right, three-quarter view. Full body, standing neutral pose, plain light grey background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
       "width": 2048,
-      "height": 1024
+      "height": 1024,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render"
+    },
+    {
+      "kind": "character",
+      "path": "art/characters/juno/portrait.png",
+      "size": "512x512",
+      "prompt": "Close-up head and shoulders portrait of one person, Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff. Side profile facing right, dramatic neon rim light, dark plain background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
+      "width": 512,
+      "height": 512,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render, full body, legs, turnaround, reference sheet, multiple views, several figures",
+      "reference": "characters/juno/reference.png"
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/head.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The head only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single head of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/torso.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The torso only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single torso of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/upper_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The upper arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper arm of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/lower_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The lower arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower arm of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/hand.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The hand (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single hand of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/upper_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The upper leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper leg of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/lower_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The lower leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower leg of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/juno/parts/foot.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair. Accent colour #22e4ff. The foot (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single foot of Juno Kade: long rain-soaked trench coat, cyberdeck strapped to forearm, short undercut hair, accent colour #22e4ff, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/juno/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
@@ -924,7 +1021,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'rest' for Juno Kade, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -933,7 +1031,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'A' for Juno Kade, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -942,7 +1041,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'E' for Juno Kade, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -951,7 +1051,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'O' for Juno Kade, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -960,7 +1061,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'M' for Juno Kade, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -969,7 +1071,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'F' for Juno Kade, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -978,7 +1081,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'open' for Juno Kade, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -987,7 +1091,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'half' for Juno Kade, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -996,88 +1101,133 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'closed' for Juno Kade, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/reference.png",
       "size": "2048x1024",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Character reference sheet for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. Front, side and three-quarter turnaround, neutral pose, plain background.",
-      "exists": false,
+      "prompt": "Character turnaround reference sheet of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347. The same single character shown three times: front view, side view facing right, three-quarter view. Full body, standing neutral pose, plain light grey background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
       "width": 2048,
-      "height": 1024
+      "height": 1024,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render"
+    },
+    {
+      "kind": "character",
+      "path": "art/characters/mags/portrait.png",
+      "size": "512x512",
+      "prompt": "Close-up head and shoulders portrait of one person, Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347. Side profile facing right, dramatic neon rim light, dark plain background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
+      "width": 512,
+      "height": 512,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render, full body, legs, turnaround, reference sheet, multiple views, several figures",
+      "reference": "characters/mags/reference.png"
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/head.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The head only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single head of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/torso.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The torso only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single torso of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/upper_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The upper arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper arm of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/lower_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The lower arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower arm of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/hand.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The hand (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single hand of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/upper_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The upper leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper leg of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/lower_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The lower leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower leg of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/mags/parts/foot.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet. Accent colour #ffb347. The foot (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single foot of Mags Okafor: dispatcher headset, sleeves rolled up, clipboard tablet, accent colour #ffb347, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/mags/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
@@ -1086,7 +1236,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'rest' for Mags Okafor, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1095,7 +1246,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'A' for Mags Okafor, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1104,7 +1256,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'E' for Mags Okafor, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1113,7 +1266,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'O' for Mags Okafor, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1122,7 +1276,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'M' for Mags Okafor, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1131,7 +1286,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'F' for Mags Okafor, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1140,7 +1296,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'open' for Mags Okafor, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1149,7 +1306,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'half' for Mags Okafor, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1158,88 +1316,133 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'closed' for Mags Okafor, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/reference.png",
       "size": "2048x1024",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Character reference sheet for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. Front, side and three-quarter turnaround, neutral pose, plain background.",
+      "prompt": "Character turnaround reference sheet of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression. The same single character shown three times: front view, side view facing right, three-quarter view. Full body, standing neutral pose, plain light grey background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 2048,
-      "height": 1024
+      "height": 1024,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render"
+    },
+    {
+      "kind": "character",
+      "path": "art/characters/p7/portrait.png",
+      "size": "512x512",
+      "prompt": "Close-up head and shoulders portrait of one person, Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression. Side profile facing right, dramatic neon rim light, dark plain background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": false,
+      "width": 512,
+      "height": 512,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render, full body, legs, turnaround, reference sheet, multiple views, several figures",
+      "reference": "characters/p7/reference.png"
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/head.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The head only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single head of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/torso.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The torso only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single torso of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/upper_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The upper arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper arm of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/lower_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The lower arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower arm of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/hand.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The hand (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single hand of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/upper_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The upper leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper leg of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/lower_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The lower leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower leg of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/p7/parts/foot.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Unit P-7: squat maintenance bot, one flickering screen face, tool arms. Accent colour #5ff2ff. The foot (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single foot of Unit P-7: squat maintenance bot, one flickering screen face, tool arms, accent colour #5ff2ff. A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/p7/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
@@ -1248,7 +1451,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'rest' for Unit P-7, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1257,7 +1461,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'A' for Unit P-7, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1266,7 +1471,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'E' for Unit P-7, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1275,7 +1481,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'O' for Unit P-7, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1284,7 +1491,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'M' for Unit P-7, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1293,7 +1501,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'F' for Unit P-7, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1302,7 +1511,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'open' for Unit P-7, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1311,7 +1521,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'half' for Unit P-7, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1320,88 +1531,133 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'closed' for Unit P-7, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/reference.png",
       "size": "2048x1024",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Character reference sheet for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. Front, side and three-quarter turnaround, neutral pose, plain background.",
-      "exists": false,
+      "prompt": "Character turnaround reference sheet of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b. The same single character shown three times: front view, side view facing right, three-quarter view. Full body, standing neutral pose, plain light grey background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
       "width": 2048,
-      "height": 1024
+      "height": 1024,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render"
+    },
+    {
+      "kind": "character",
+      "path": "art/characters/tully/portrait.png",
+      "size": "512x512",
+      "prompt": "Close-up head and shoulders portrait of one person, Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b. Side profile facing right, dramatic neon rim light, dark plain background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
+      "width": 512,
+      "height": 512,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render, full body, legs, turnaround, reference sheet, multiple views, several figures",
+      "reference": "characters/tully/reference.png"
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/head.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The head only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single head of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/torso.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The torso only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single torso of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/upper_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The upper arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper arm of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/lower_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The lower arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower arm of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/hand.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The hand (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single hand of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/upper_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The upper leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper leg of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/lower_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The lower leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower leg of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/tully/parts/foot.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow. Accent colour #ffc76b. The foot (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single foot of Tully: apron over a loud shirt, chopsticks behind one ear, noodle-steam glow, accent colour #ffc76b, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/tully/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
@@ -1410,7 +1666,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'rest' for Tully, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1419,7 +1676,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'A' for Tully, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1428,7 +1686,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'E' for Tully, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1437,7 +1696,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'O' for Tully, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1446,7 +1706,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'M' for Tully, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1455,7 +1716,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'F' for Tully, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1464,7 +1726,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'open' for Tully, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1473,7 +1736,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'half' for Tully, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1482,88 +1746,133 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'closed' for Tully, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/reference.png",
       "size": "2048x1024",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Character reference sheet for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. Front, side and three-quarter turnaround, neutral pose, plain background.",
-      "exists": false,
+      "prompt": "Character turnaround reference sheet of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6. The same single character shown three times: front view, side view facing right, three-quarter view. Full body, standing neutral pose, plain light grey background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
       "width": 2048,
-      "height": 1024
+      "height": 1024,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render"
+    },
+    {
+      "kind": "character",
+      "path": "art/characters/wren/portrait.png",
+      "size": "512x512",
+      "prompt": "Close-up head and shoulders portrait of one person, Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6. Side profile facing right, dramatic neon rim light, dark plain background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
+      "exists": true,
+      "width": 512,
+      "height": 512,
+      "negative": "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render, full body, legs, turnaround, reference sheet, multiple views, several figures",
+      "reference": "characters/wren/reference.png"
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/head.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The head only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single head of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/torso.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The torso only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single torso of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/upper_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The upper arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper arm of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/lower_arm.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The lower arm (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower arm of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/hand.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The hand (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single hand of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/upper_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The upper leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single upper leg of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/lower_leg.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The lower leg (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single lower leg of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
       "path": "art/characters/wren/parts/foot.png",
       "size": "512x512",
-      "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Cut-out puppet part for Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build. Accent colour #ff2bd6. The foot (x2) only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.",
+      "prompt": "A single foot of Wren Sato: courier jacket with reflective stripes, helmet slung on back, quick light build, accent colour #ff2bd6, cut-out puppet part only, side view, nothing else, isolated on a plain pure white background. Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text.",
       "exists": false,
       "width": 512,
-      "height": 512
+      "height": 512,
+      "negative": "isometric, three-quarter view, perspective, top-down, room, interior, scene, scenery, background, wall, floor, multiple objects, clutter, people, text, letters, watermark, photo, 3d render, full body, whole person, face",
+      "reference": "characters/wren/reference.png",
+      "transparent": true,
+      "experimental": true
     },
     {
       "kind": "character",
@@ -1572,7 +1881,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'rest' for Wren Sato, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1581,7 +1891,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'A' for Wren Sato, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1590,7 +1901,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'E' for Wren Sato, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1599,7 +1911,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'O' for Wren Sato, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1608,7 +1921,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'M' for Wren Sato, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1617,7 +1931,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Mouth shape 'F' for Wren Sato, side-on, transparent background, for lip sync.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1626,7 +1941,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'open' for Wren Sato, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1635,7 +1951,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'half' for Wren Sato, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     },
     {
       "kind": "character",
@@ -1644,7 +1961,8 @@
       "prompt": "Side-on 2D game art, painterly cyberpunk noir, flat graphic shapes, clean dark outlines, night, neon magenta, cyan and amber accents on deep navy shadows, wet reflective surfaces, graphic novel style, no text. Eye state 'closed' for Wren Sato, side-on, transparent background.",
       "exists": false,
       "width": 128,
-      "height": 128
+      "height": 128,
+      "deferred": true
     }
   ]
 }

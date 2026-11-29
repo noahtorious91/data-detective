@@ -9,7 +9,8 @@ import type {
 const yamlFiles = import.meta.glob('/cases/**/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const dataFiles = import.meta.glob('/cases/*/data/*', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 // AI-generated art, picked up automatically when it lands in a case's art/ folder.
-const artFiles = import.meta.glob('/cases/*/art/**/*.{png,webp,jpg}', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+// Reference sheets are working material for the generator, not shipped with the game.
+const artFiles = import.meta.glob(['/cases/*/art/**/*.{png,webp,jpg}', '!**/reference.*'], { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 
 function doc<T>(path: string): T | undefined {
   const raw = yamlFiles[path];

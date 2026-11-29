@@ -17,7 +17,8 @@
     "e2e": "node tools/e2e/playthrough.mjs",
     "props": "node tools/e2e/props.mjs",
     "comfy": "sh tools/art/comfyui.sh",
-    "art:generate": ".venv/bin/python tools/art/generate.py"
+    "art:generate": ".venv/bin/python tools/art/generate.py",
+    "art:promote": ".venv/bin/python tools/art/promote.py"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",

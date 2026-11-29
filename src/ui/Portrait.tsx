@@ -1,6 +1,7 @@
 // Dialogue portraits drawn as SVG busts from each character's art-bible signature details,
 // so they match the in-scene rigs until final AI-generated portraits replace them.
 import { CAST } from '../engine/content';
+import { useGame } from '../engine/store';
 
 interface Spec {
   skin: string;
@@ -59,6 +60,15 @@ function Hair({ s }: { s: Spec }) {
 
 export function Portrait({ speaker, size = 56 }: { speaker: string; size?: number }) {
   const cast = CAST[speaker] ?? CAST.narrator;
+  // A generated portrait (art/characters/<id>/portrait.png), once promoted, replaces the drawn bust.
+  const art = useGame((st) => st.caseBundle()?.artUrls[`characters/${speaker}/portrait`]);
+  if (art) {
+    return (
+      <div className="portrait" style={{ borderColor: cast.color, boxShadow: `0 0 18px ${cast.color}55`, width: size, height: size }}>
+        <img src={art} alt={cast.name || 'Narrator'} width={size} height={size} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }} />
+      </div>
+    );
+  }
   const s = SPECS[speaker] ?? SPECS.narrator;
   const accent = cast.color;
   const id = `pg-${speaker}`;

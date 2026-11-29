@@ -44,6 +44,11 @@ LAYER_NEGATIVE = {
     "back": "people, characters, text, letters, watermark, photo",
     "fore": "people, text, letters, watermark, photo",
 }
+CHAR_STYLE = (
+    "Side-on 2D game character art, painterly cyberpunk noir, flat graphic shapes, clean medium-weight dark "
+    "outlines, muted desaturated skin and clothing so neon accents pop, graphic novel style, no text."
+)
+CHAR_NEGATIVE = "several different characters, crowd, text, letters, watermark, signature, cropped, extra limbs, extra fingers, deformed, photo, 3d render"
 PARTS = ["head", "torso", "upper arm (x2)", "lower arm (x2)", "hand (x2)", "upper leg (x2)", "lower leg (x2)", "foot (x2)"]
 MOUTHS = ["rest", "A", "E", "O", "M", "F"]
 EYES = ["open", "half", "closed"]
@@ -62,7 +67,8 @@ def main(case_id: str) -> None:
     assets: list[dict] = []
 
     def add(kind: str, path: str, size: str, prompt: str, style: str = MASTER, **extra):
-        asset = {"kind": kind, "path": f"art/{path}", "size": size, "prompt": f"{style} {prompt}".strip(), "exists": (folder / "art" / path).exists()}
+        on_disk = folder / "art" / path
+        asset = {"kind": kind, "path": f"art/{path}", "size": size, "prompt": f"{style} {prompt}".strip(), "exists": on_disk.exists() or on_disk.with_suffix(".webp").exists()}
         if "x" in size:
             w, h = size.split("x")
             if w.isdigit() and h.isdigit():
@@ -115,15 +121,28 @@ def main(case_id: str) -> None:
     for cid in sorted(x for x in speakers if x and x in cast and x != "narrator"):
         c = cast[cid]
         sig = ", ".join(c.get("signature", []))
-        base = f"{c['name']}: {sig}. Accent colour {c['color']}."
-        add("character", f"characters/{cid}/reference.png", "2048x1024", f"Character reference sheet for {base} Front, side and three-quarter turnaround, neutral pose, plain background.")
+        who = f"{c['name']}: {sig}, accent colour {c['color']}" + (f". {c['art_hint']}" if c.get("art_hint") else "")
+        ref = f"characters/{cid}/reference.png"
+        # 1. The reference sheet comes first; everything else is generated with it as a style
+        #    reference (IP-Adapter) so the character stays on model.
+        add("character", ref, "2048x1024",
+            f"Character turnaround reference sheet of {who}. The same single character shown three times: front view, "
+            f"side view facing right, three-quarter view. Full body, standing neutral pose, plain light grey background. {CHAR_STYLE}",
+            style="", negative=CHAR_NEGATIVE)
+        # 2. A dialogue portrait (shown in the game as soon as it's promoted).
+        add("character", f"characters/{cid}/portrait.png", "512x512",
+            f"Close-up head and shoulders portrait of one person, {who}. Side profile facing right, dramatic neon rim light, dark plain background. {CHAR_STYLE}",
+            style="", negative=CHAR_NEGATIVE + ", full body, legs, turnaround, reference sheet, multiple views, several figures", reference=ref)
+        # 3. Rig parts: experimental; SDXL struggles to draw a lone body part cleanly.
         for part in PARTS:
             add("character", f"characters/{cid}/parts/{part.split(' (')[0].replace(' ', '_')}.png", "512x512",
-                f"Cut-out puppet part for {base} The {part} only, side-on, limbs slightly apart for rigging, transparent background, matching the reference sheet exactly.")
+                f"A single {part.split(' (')[0]} of {who}, cut-out puppet part only, side view, nothing else, "
+                f"isolated on a plain pure white background. {CHAR_STYLE}",
+                style="", negative=PROP_NEGATIVE + ", full body, whole person, face", reference=ref, transparent=True, experimental=True)
         for m in MOUTHS:
-            add("character", f"characters/{cid}/mouths/{m}.png", "128x128", f"Mouth shape '{m}' for {c['name']}, side-on, transparent background, for lip sync.")
+            add("character", f"characters/{cid}/mouths/{m}.png", "128x128", f"Mouth shape '{m}' for {c['name']}, side-on, transparent background, for lip sync.", deferred=True)
         for e in EYES:
-            add("character", f"characters/{cid}/eyes/{e}.png", "128x128", f"Eye state '{e}' for {c['name']}, side-on, transparent background.")
+            add("character", f"characters/{cid}/eyes/{e}.png", "128x128", f"Eye state '{e}' for {c['name']}, side-on, transparent background.", deferred=True)
 
     art.mkdir(parents=True, exist_ok=True)
     (art / "manifest.json").write_text(json.dumps({"case": case_id, "master_prompt": MASTER, "assets": assets}, indent=2) + "\n")

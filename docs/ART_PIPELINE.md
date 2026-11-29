@@ -35,7 +35,31 @@ square), fits it to the exact size the game expects, cuts props out of their pla
 removes leftover specks and cuts window holes into interior walls. `--quality` uses full 28-step
 sampling instead of the fast 8-step Hyper-SD LoRA.
 
-**Status:** far skyline layers come out well. Props are recognisable but not yet consistent with
+### The workflow
+
+1. `npm run art:generate -- --only <filter>` renders into `cases/<case>/art-review/` (not in git)
+   and updates `art-review/index.html`, a contact sheet to judge the batch.
+2. `npm run art:promote -- <filter>` moves the keepers into `art/` as WebP (about a tenth of the
+   PNG size); `--reject` deletes from review. Only promoted art reaches the game.
+3. Characters: generate the **reference sheet** first; portraits (and experimental parts) then use
+   it as an IP-Adapter style reference (`--ref-weight 0.35 --ref-end 0.6` by default; higher
+   copies the whole sheet). Reference sheets are kept in `art/` but left out of the web build.
+
+A fixed `--seed` is offset per image, so a batch is reproducible without every layer repeating.
+
+**Status (first batch):**
+
+| Asset | Result |
+| --- | --- |
+| Far skyline layers | ✅ in the game for every interior and Dockside |
+| Dialogue portraits | ✅ Juno, Mags, Tully, Wren. Dex and P-7 came out full-body; retry |
+| Reference sheets | ✅ Juno, Mags, Tully, Wren, Dex. P-7 keeps coming out as a humanoid mech |
+| Interior back walls | ❌ drawn in one-point perspective and full of furniture; paint these in Krita |
+| Dockside mid layer | ❌ opaque sky hides the far layer; needs a transparent sky |
+| Props | ❌ recognisable but not side-on or consistent; procedural props stay for now |
+| Rig parts | ❌ SDXL redraws the whole character; cut parts from a side view in Krita instead |
+
+Earlier note: far skyline layers come out well. Props are recognisable but not yet consistent with
 each other or truly side-on; a style LoRA or a Krita touch-up pass is the next step before they
 beat the procedural props.
 

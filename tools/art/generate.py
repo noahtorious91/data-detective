@@ -1,12 +1,18 @@
-"""Generate a case's art with a local ComfyUI server and drop it into the game.
+"""Generate a case's art with a local ComfyUI server.
 
 Reads cases/<case>/art/manifest.json (written by `npm run art`), sends each prompt to ComfyUI,
-then fits the image to the exact size the game expects and saves it at its path. The game picks
-up anything in art/ automatically (refresh the page).
+fits the image to the exact size the game expects, and saves it for review in
+cases/<case>/art-review/ with a contact sheet (art-review/index.html). Promote what you like into
+the game with `npm run art:promote`; anything in art/ is picked up automatically.
 
-    npm run comfy                      # start ComfyUI (another terminal)
+    npm run comfy                                   # start ComfyUI (another terminal)
     npm run art:generate -- --only office --limit 3
-    npm run art:generate -- --only props/desk --force --seed 7
+    npm run art:generate -- --only characters/juno/reference.png
+    npm run art:generate -- --only characters/juno/parts --experimental
+    npm run art:promote -- backgrounds/office       # move reviewed art into the game
+
+Assets with a `reference` (character portraits and parts) are generated with that reference sheet
+as an IP-Adapter style reference, so the character stays on model. Generate the sheet first.
 
 Props come out on a plain white backdrop, which is removed so they're transparent. Interior back
 walls get their window holes cut so the skyline layer shows through.
@@ -23,6 +29,7 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
+import zlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -45,7 +52,7 @@ def sdxl_size(w: int, h: int) -> tuple[int, int]:
     return snap(gh * aspect), snap(gh)
 
 
-def workflow(prompt: str, negative: str, width: int, height: int, seed: int, ckpt: str, fast: bool, steps: int) -> dict:
+def workflow(prompt: str, negative: str, width: int, height: int, seed: int, ckpt: str, fast: bool, steps: int, reference: str | None = None, ref_weight: float = 0.35, ref_end: float = 0.6) -> dict:
     wf = {
         "ckpt": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": ckpt}},
         "pos": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["model", 1]}},
@@ -71,7 +78,63 @@ def workflow(prompt: str, negative: str, width: int, height: int, seed: int, ckp
         wf["neg"]["inputs"]["clip"] = ["ckpt", 1]
         wf["sample"]["inputs"]["model"] = ["ckpt", 0]
         del wf["model"]
+    if reference:
+        # Style reference: the character's sheet steers the generation through IP-Adapter.
+        base = wf["sample"]["inputs"]["model"]
+        wf["ref_image"] = {"class_type": "LoadImage", "inputs": {"image": reference}}
+        wf["ipa"] = {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter_sdxl_vit-h.safetensors"}}
+        wf["clipv"] = {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "clip-vision_vit-h.safetensors"}}
+        wf["styled"] = {
+            "class_type": "IPAdapterAdvanced",
+            "inputs": {
+                "model": base, "ipadapter": ["ipa", 0], "image": ["ref_image", 0], "clip_vision": ["clipv", 0],
+                "weight": ref_weight, "weight_type": "linear", "combine_embeds": "concat",
+                "start_at": 0.0, "end_at": ref_end, "embeds_scaling": "V only",
+            },
+        }
+        wf["sample"]["inputs"]["model"] = ["styled", 0]
     return wf
+
+
+def upload(server: str, path: Path) -> str:
+    """Upload a reference image to ComfyUI's input folder; returns the name LoadImage uses."""
+    boundary = uuid.uuid4().hex
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{path.parent.name}-{path.name}\"\r\n"
+        f"Content-Type: image/png\r\n\r\n"
+    ).encode() + path.read_bytes() + f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"overwrite\"\r\n\r\ntrue\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(server + "/upload/image", data=body, headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())["name"]
+
+
+def write_review_sheet(review: Path, manifest: dict) -> Path:
+    """A simple page showing everything waiting for review, grouped by kind."""
+    rows = []
+    for kind in ("background", "prop", "character"):
+        items = [a for a in manifest["assets"] if a["kind"] == kind and (review / a["path"].removeprefix("art/")).exists()]
+        if not items:
+            continue
+        rows.append(f"<h2>{kind}s ({len(items)})</h2><div class='grid'>")
+        for a in items:
+            rel = a["path"].removeprefix("art/")
+            rows.append(
+                f"<figure><img src='{rel}?v={int(time.time())}' loading='lazy'><figcaption><b>{rel}</b> · {a['size']}"
+                f"<br><code>npm run art:promote -- {rel}</code></figcaption></figure>"
+            )
+        rows.append("</div>")
+    html = (
+        "<!doctype html><meta charset='utf-8'><title>Art review</title><style>"
+        "body{background:#0b1022;color:#d7e6ff;font:14px system-ui;margin:24px}h2{color:#22e4ff}"
+        ".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}"
+        "figure{margin:0;background:#121a36;border:1px solid #1f2b52;border-radius:10px;padding:10px}"
+        "img{width:100%;height:240px;object-fit:contain;background:repeating-conic-gradient(#1a2140 0 25%,#232b4d 0 50%) 0 0/20px 20px;border-radius:6px}"
+        "figcaption{margin-top:6px;font-size:12px;overflow-wrap:anywhere}code{color:#ffb347}</style>"
+        "<h1>Art waiting for review</h1><p>Promote what you like with the command under each image.</p>" + "".join(rows)
+    )
+    out = review / "index.html"
+    out.write_text(html)
+    return out
 
 
 def call(server: str, path: str, data: dict | None = None):
@@ -205,14 +268,22 @@ def main() -> int:
     ap.add_argument("--checkpoint", default="sd_xl_base_1.0.safetensors")
     ap.add_argument("--server", default="http://127.0.0.1:8188")
     ap.add_argument("--dry-run", action="store_true", help="list what would be generated")
+    ap.add_argument("--direct", action="store_true", help="save straight into art/ (skip the review folder)")
+    ap.add_argument("--experimental", action="store_true", help="include experimental assets (character rig parts)")
+    ap.add_argument("--ref-weight", type=float, default=0.35, help="how strongly a reference sheet steers the result (too high copies the sheet)")
+    ap.add_argument("--ref-end", type=float, default=0.6, help="stop applying the reference after this fraction of the steps")
     args = ap.parse_args()
 
     folder = ROOT / "cases" / args.case
+    review = folder / "art-review"
     manifest = json.loads((folder / "art" / "manifest.json").read_text())
+    dest = (lambda a: folder / a["path"]) if args.direct else (lambda a: review / a["path"].removeprefix("art/"))
     todo = [
         a for a in manifest["assets"]
         if "width" in a
-        and (args.force or not (folder / a["path"]).exists())
+        and not a.get("deferred")
+        and (args.experimental or not a.get("experimental"))
+        and (args.force or not ((folder / a["path"]).exists() or (folder / a["path"]).with_suffix(".webp").exists() or dest(a).exists()))
         and (not args.kind or a["kind"] == args.kind)
         and (not args.only or any(o in a["path"] for o in args.only))
     ]
@@ -231,23 +302,39 @@ def main() -> int:
         print(f"Can't reach ComfyUI at {args.server}. Start it with `npm run comfy`.")
         return 1
 
+    uploaded: dict[str, str] = {}
     for n, a in enumerate(todo, 1):
+        ref_name = None
+        if a.get("reference"):
+            rel = a["reference"]
+            src = next((p for p in (folder / "art" / rel, (folder / "art" / rel).with_suffix(".webp"), review / rel) if p.exists()), None)
+            if not src:
+                print(f"[{n}/{len(todo)}] {a['path']}: skipped, generate its reference first ({rel})")
+                continue
+            if rel not in uploaded:
+                uploaded[rel] = upload(args.server, src)
+            ref_name = uploaded[rel]
         # Props render square and are trimmed and fitted afterwards; a wide canvas invites a whole scene.
         gw, gh = (1024, 1024) if a.get("transparent") else sdxl_size(a["width"], a["height"])
-        seed = args.seed if args.seed is not None else random.randint(0, 2**31)
+        # A fixed --seed stays reproducible but still differs per image, so layers don't repeat.
+        seed = (args.seed + zlib.crc32(a["path"].encode())) % 2**31 if args.seed is not None else random.randint(0, 2**31)
         print(f"[{n}/{len(todo)}] {a['path']}  ({gw}x{gh} -> {a['width']}x{a['height']}, seed {seed})", flush=True)
         t = time.time()
-        img = run(args.server, workflow(a["prompt"], a.get("negative", NEGATIVE), gw, gh, seed, args.checkpoint, not args.quality, args.steps))
+        img = run(args.server, workflow(a["prompt"], a.get("negative", NEGATIVE), gw, gh, seed, args.checkpoint, not args.quality, args.steps, ref_name, args.ref_weight, args.ref_end))
         if a.get("transparent"):
             img = place_in_box(drop_specks(remove_backdrop(img)), a["width"], a["height"])
         else:
             img = fit(img, a["width"], a["height"])
         if a.get("cutouts"):
             img = cut_windows(img, a["cutouts"])
-        out = folder / a["path"]
+        out = dest(a)
         out.parent.mkdir(parents=True, exist_ok=True)
         img.save(out)
         print(f"      saved {out.relative_to(ROOT)} in {time.time() - t:.0f}s", flush=True)
+        if not args.direct:
+            write_review_sheet(review, manifest)
+    if not args.direct and review.exists():
+        print(f"Review: open {write_review_sheet(review, manifest).relative_to(ROOT)}")
     return 0
 
 

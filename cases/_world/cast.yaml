@@ -1,6 +1,7 @@
 # Speaker ids used by dialogue, cutscenes and stage directions. Colours and signature details
 # come from the art bible (docs/BUILD_PROMPT.md); tools/art/prompts.py builds image prompts
-# from them, and every generated part must show the signature details.
+# from them, and every generated part must show the signature details. `art_hint` adds a note
+# for the image generator when the signature alone isn't enough.
 cast:
   juno:
     name: Juno Kade
@@ -22,6 +23,7 @@ cast:
     name: Unit P-7
     color: "#5ff2ff"
     signature: [squat maintenance bot, one flickering screen face, tool arms]
+    art_hint: "A small boxy wheeled robot about waist height, not humanoid, not a mech, shaped like a squat utility cabinet, with one rectangular screen for a face showing a simple cartoon expression"
   dex:
     name: Dex Morrow
     color: "#9fe870"
