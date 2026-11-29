@@ -75,6 +75,17 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
         replaceLine(history[hIdx] ?? '');
         return;
       }
+      if (data === '\t') {
+        const { line, options } = shell.complete(buffer);
+        if (options.length) {
+          term.write('\r\n' + options.join('  '));
+          term.write('\r\n' + shell.prompt() + line);
+        } else if (line !== buffer) {
+          term.write(line.slice(buffer.length));
+        }
+        buffer = line;
+        return;
+      }
       if (data === '\x0c') {
         term.clear();
         return;

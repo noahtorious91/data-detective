@@ -4,8 +4,7 @@ import { activeObjectives, grade } from '../engine/progress';
 import { useGame } from '../engine/store';
 import type { Hotspot } from '../engine/types';
 import { SceneView, type SceneCallbacks } from '../scene/SceneView';
-import { DeckTerminal } from '../deck/Terminal';
-import { Workbench } from '../deck/Workbench';
+import { DeckPanel } from '../deck/DeckPanel';
 import { CaseFile } from './CaseFile';
 import { EvidenceBoard } from './EvidenceBoard';
 import { MapView } from './MapView';
@@ -181,28 +180,7 @@ export function Game() {
           <DialogueBox />
           {travelName && <TravelOverlay to={travelling!} />}
         </div>
-        <section className={`deck ${deckOpen ? 'open' : ''}`} aria-hidden={!deckOpen}>
-          <nav className="deck-tabs">
-            <span className="deck-brand">CYBERDECK</span>
-            <button className={deckTab === 'terminal' ? 'active' : ''} onClick={() => setDeck(true, 'terminal')}>
-              Terminal
-            </button>
-            <button className={deckTab === 'sql' ? 'active' : ''} onClick={() => setDeck(true, 'sql')}>
-              SQL workbench
-            </button>
-            <button className="close" onClick={() => setDeck(false)}>
-              <Icon name="down" size={16} /> close
-            </button>
-          </nav>
-          <div className="deck-body">
-            <div className={`deck-pane ${deckTab === 'terminal' ? '' : 'hidden'}`}>
-              <DeckTerminal visible={deckOpen && deckTab === 'terminal'} />
-            </div>
-            <div className={`deck-pane ${deckTab === 'sql' ? '' : 'hidden'}`}>
-              {deckOpen && deckTab === 'sql' && <Workbench visible />}
-            </div>
-          </div>
-        </section>
+        <DeckPanel />
       </main>
       <CaseFile collapsed={collapsed} onToggle={toggleCollapsed} />
       <EvidenceBoard />

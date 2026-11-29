@@ -16,6 +16,8 @@ const HELP = `${C.cyan}DECK OS commands${C.reset}
   ${C.bold}tables${C.reset}          SQL tables on the deck ${C.bold}inv${C.reset}           inventory
   ${C.bold}hint${C.reset}            ask for help (tiers 3 and 4 cost favours)`;
 
+const COMMANDS = ['help', 'ls', 'cd', 'cat', 'head', 'pwd', 'clear', 'scan', 'connect', 'download', 'exit', 'sql', 'tables', 'inv', 'hint', 'whoami'];
+
 const textCache = new Map<string, string>();
 async function fetchText(url: string): Promise<string> {
   if (!textCache.has(url)) textCache.set(url, await (await fetch(url)).text());
@@ -49,6 +51,40 @@ export class Shell {
     return Object.values(c.machines).filter(
       (m) => (m.scene === '*' || m.scene === p.sceneId) && (allHold(m.when, p) || p.flags.includes(`machine:${m.host}`)),
     );
+  }
+
+  /**
+   * Tab completion: commands first, then file names, folders, hosts or remote files depending
+   * on the command. Returns the completed line and, when ambiguous, the candidates.
+   */
+  complete(line: string): { line: string; options: string[] } {
+    if (this.awaitingPasscode) return { line, options: [] };
+    const p = this.store.progress();
+    const parts = line.split(' ');
+    const word = parts[parts.length - 1];
+    let pool: string[] = [];
+    if (parts.length === 1) pool = COMMANDS;
+    else {
+      const cmd = parts[0];
+      if (cmd === 'connect') pool = this.nearby().map((m) => m.host);
+      else if (cmd === 'download' || (this.connected && (cmd === 'cat' || cmd === 'head'))) pool = this.connected?.files.map((f) => f.path) ?? [];
+      else if (['cat', 'head', 'cd', 'ls'].includes(cmd) && p) {
+        const slash = word.lastIndexOf('/');
+        const dirPart = slash >= 0 ? word.slice(0, slash + 1) : '';
+        const dir = resolvePath(p.cwd, dirPart || '.');
+        if (dir !== null) {
+          pool = listDir(p.files, dir)
+            .filter((e) => cmd !== 'cd' || e.dir)
+            .map((e) => dirPart + e.name + (e.dir ? '/' : ''));
+        }
+      }
+    }
+    const matches = pool.filter((x) => x.startsWith(word));
+    if (!matches.length) return { line, options: [] };
+    let common = matches[0];
+    for (const m of matches) while (!m.startsWith(common)) common = common.slice(0, -1);
+    const done = matches.length === 1 && !common.endsWith('/') ? common + ' ' : common;
+    return { line: [...parts.slice(0, -1), done].join(' '), options: matches.length > 1 ? matches : [] };
   }
 
   /** Execute one line; returns text to print (\r\n separated) or the special 'CLEAR'. */

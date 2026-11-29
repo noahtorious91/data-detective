@@ -56,6 +56,8 @@ export function SettingsPanel() {
             <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Pick a dialogue choice</dd>
             <dt><kbd>Space</kbd></dt><dd>Continue dialogue and cutscenes</dd>
             <dt><kbd>Esc</kbd></dt><dd>Close the open panel</dd>
+            <dt><kbd>Tab</kbd> (hold)</dt><dd>Show everything you can click in a scene</dd>
+            <dt><kbd>Tab</kbd> in the terminal</dt><dd>Complete commands and file names</dd>
           </dl>
         </div>
       </section>
