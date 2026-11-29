@@ -3,7 +3,7 @@ import { CASES, WORLD } from '../engine/content';
 import { Skyline } from './Skyline';
 import { activeObjectives, grade } from '../engine/progress';
 import { useGame } from '../engine/store';
-import type { Hotspot } from '../engine/types';
+import type { Hotspot, SceneDef } from '../engine/types';
 import { SceneView, type SceneCallbacks } from '../scene/SceneView';
 import { DeckPanel } from '../deck/DeckPanel';
 import { CaseFile } from './CaseFile';
@@ -50,6 +50,60 @@ function TravelOverlay({ to }: { to: string }) {
       </div>
       <p className="muted small">Next stop: {b?.name}</p>
     </div>
+  );
+}
+
+/**
+ * "Look around": every object, person and exit in the scene as a keyboard-reachable list,
+ * so the game can be played without a mouse. Opens with the HUD button or L.
+ */
+function LookAround({ scene, onPick }: { scene: SceneDef; onPick: (h: Hotspot, at: { x: number; y: number }) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey) return;
+      const s = useGame.getState();
+      if (s.deckOpen || s.dialogue || s.cutscene) return;
+      if (e.key.toLowerCase() === 'l') setOpen((o) => !o);
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  useEffect(() => {
+    if (open) ref.current?.querySelector('button')?.focus();
+  }, [open]);
+  const kinds = { npc: 'Person', object: 'Object', exit: 'Exit' } as const;
+  return (
+    <>
+      <button className="hud-icon look-btn" onMouseDown={(e) => e.preventDefault()} onClick={(e) => (e.stopPropagation(), setOpen(!open))} title="Look around (L)" aria-label="Look around" aria-expanded={open}>
+        <Icon name="look" size={18} />
+      </button>
+      {open && (
+        <div className="look-around" ref={ref} role="menu" aria-label={`Things in ${scene.name}`} onClick={(e) => e.stopPropagation()}>
+          <div className="verb-title">{scene.name}</div>
+          {scene.hotspots.map((h) => (
+            <button
+              key={h.id}
+              role="menuitem"
+              onClick={(e) => {
+                setOpen(false);
+                const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                if (h.kind === 'exit') useGame.getState().interact(h, 'use');
+                else if (useGame.getState().selectedItem) useGame.getState().useSelectedItemOn(h);
+                else onPick(h, { x: r.right + 90, y: r.bottom + 40 });
+              }}
+            >
+              <Icon name={h.kind === 'npc' ? 'talk' : h.kind === 'exit' ? 'right' : 'look'} size={16} />
+              <span>{h.name}</span>
+              <small>{kinds[h.kind]}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -175,6 +229,7 @@ export function Game() {
           {scene && <div className="scene-name">{scene.name}</div>}
           <DeckButton />
           <HudTools />
+          {scene && <LookAround scene={scene} onPick={(h, at) => setMenu({ h, at })} />}
           {menu && <VerbMenu hotspot={menu.h} at={menu.at} onClose={() => setMenu(null)} />}
           <Captions />
           <DialogueDim />

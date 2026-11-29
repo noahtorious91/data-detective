@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
+      - name: Typecheck
+        run: npx tsc -p tsconfig.json --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Validate cases (references, reachability, solution queries, traps)
+        run: npm run validate
+      - name: Data is reproducible from the seed
+        run: npm run generate && git diff --exit-code -- cases/*/data
+      - name: Build
+        run: npm run build
+
+  screenshots:
+    # Plays through every major screen and uploads the screenshots, so each change can be
+    # reviewed visually (see tools/shots/capture.mjs).
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start the dev server
+        run: npx vite --port 5173 --strictPort &
+      - name: Wait for it
+        run: for i in $(seq 1 60); do curl -sf http://localhost:5173/ >/dev/null && break; sleep 1; done
+      - name: Capture screens
+        run: npm run shots
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/

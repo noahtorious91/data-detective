@@ -1,12 +1,13 @@
 // The cyberdeck panel docked under the scene: terminal and SQL workbench tabs, the current
 // lead pinned in its title bar (so the question sits where you type), a drag handle to
 // resize the split with the scene, and a one-time tour on first open.
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { activeObjectives } from '../engine/progress';
 import { useGame } from '../engine/store';
 import { Icon } from '../ui/Icon';
 import { DeckTerminal } from './Terminal';
-import { Workbench } from './Workbench';
+// The workbench pulls in Monaco (large); load it only when the SQL tab first opens.
+const Workbench = lazy(() => import('./Workbench').then((m) => ({ default: m.Workbench })));
 
 const HEIGHT_KEY = 'data-detective:deck-height';
 const TOUR_KEY = 'data-detective:deck-tour-seen';
@@ -104,7 +105,11 @@ export function DeckPanel() {
         <div className={`deck-pane ${deckTab === 'terminal' ? '' : 'hidden'}`}>
           <DeckTerminal visible={deckOpen && deckTab === 'terminal'} />
         </div>
-        <div className={`deck-pane ${deckTab === 'sql' ? '' : 'hidden'}`}>{deckOpen && deckTab === 'sql' && <Workbench visible />}</div>
+        <div className={`deck-pane ${deckTab === 'sql' ? '' : 'hidden'}`}>{deckOpen && deckTab === 'sql' && (
+            <Suspense fallback={<p className="muted wb-loading">Booting the query editor…</p>}>
+              <Workbench visible />
+            </Suspense>
+          )}</div>
         {tour && deckOpen && (
           <div className="deck-tour" role="dialog" aria-label="Your cyberdeck">
             <h4>Your cyberdeck</h4>

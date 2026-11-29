@@ -30,16 +30,19 @@ Think Codecademy or DataCamp, but every lesson is a clue and every trail is a ta
 
 | Piece | Status |
 | --- | --- |
-| Case 1, *The Last Stop* (SELECT, WHERE, ORDER BY, LIMIT, LIKE, DISTINCT, COUNT, GROUP BY) | ✅ Playable end to end, placeholder art |
-| Point-and-click engine: scenes, click-to-walk, hotspots, verbs, items | ✅ |
-| Dialogue with choices, cutscenes, city map, evidence board, deduction | ✅ |
-| Cyberdeck terminal with emulated filesystem and remote machines | ✅ |
-| SQL workbench (Monaco + DuckDB-WASM in a Web Worker) | ✅ |
-| Objectives, grader, tiered hints, favours, case grade | ✅ |
+| Case 1, *The Last Stop* (SELECT, WHERE, ORDER BY, LIMIT, LIKE, DISTINCT, COUNT, GROUP BY) | ✅ Playable end to end |
+| Side-on scenes: four templates (interior, street, station, waterfront), prop art, rain, parallax | ✅ Procedural placeholder art |
+| Characters: cut-out rigs with blinking eyes, six-shape lip sync and art-bible signature details | ✅ Procedural placeholder art |
+| Cutscenes staged in the live scene (characters walk on, camera pans); typed-out dialogue with portraits | ✅ |
+| Illustrated city map with districts, transit lines and lead markers; train-ride transitions | ✅ |
+| Cyberdeck terminal (emulated filesystem, remote machines, Tab completion) | ✅ |
+| SQL workbench (Monaco + DuckDB-WASM in a Web Worker), schema click-to-insert, history | ✅ |
+| Objectives graded by result, tiered hints, favours, evidence board with string, drag-to-accuse | ✅ |
+| Settings (sound, text speed, scanlines, reduced motion), procedural rain and UI audio | ✅ |
+| Keyboard play: dialogue keys, Esc, Look around (L), hold Tab to reveal hotspots | ✅ |
 | IndexedDB autosave, save export/import with schema versioning | ✅ |
-| Case YAML format, seeded data generator, validator | ✅ |
-| Cut-out character rigs animated in code | ✅ placeholder shapes |
-| AI-generated art from the art bible, lip sync polish, ambient audio | ⏳ |
+| Case YAML format, seeded data generator, validator, art prompt generator, screenshot harness, CI | ✅ |
+| AI-generated art from the art bible ([pipeline](docs/ART_PIPELINE.md) ready; 0 of 144 Case 1 assets made) | ⏳ |
 | Case 2 *Ghost on the Payroll* (joins, CTEs, fan-out) | ⏳ planned |
 | Case 3 *Dead Time* (messy timestamps, NULLs, window functions) | ⏳ planned |
 | Case 4 *Night Capture* (Pyodide ingest, first dbt project) | ⏳ planned |
@@ -67,6 +70,8 @@ npm run generate     # rebuild case CSVs from the fixed seed (deterministic)
 npm run validate     # schemas, references, reachability, solution queries, traps
 npm test             # engine unit tests
 npm run build        # typecheck + production build into dist/
+npm run art          # write every AI-art prompt for a case to cases/<case>/art/PROMPTS.md
+npm run shots        # with `npm run dev` running: screenshot every major screen into shots/
 ```
 
 ## Deploy
@@ -95,8 +100,12 @@ docs/             build prompt, architecture and case format
 - [docs/BUILD_PROMPT.md](docs/BUILD_PROMPT.md): the full design brief (story, all six cases, art bible, architecture)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit together
 - [docs/CASE_FORMAT.md](docs/CASE_FORMAT.md): how to write a new case
+- [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md): replacing placeholder art with generated art
 
-![Tully's noodle bar](docs/screenshots/noodle-bar.png)
+| | |
+| --- | --- |
+| ![The intro, staged in Juno's office](docs/screenshots/intro-cutscene.png) | ![Tully's noodle bar](docs/screenshots/noodle-bar.png) |
+| ![The Lumen Bay map](docs/screenshots/map.png) | ![Courier depot](docs/screenshots/depot.png) |
 
 ## Contributing
 

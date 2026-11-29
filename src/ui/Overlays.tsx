@@ -206,9 +206,13 @@ const VERBS: { verb: Verb; label: string; icon: string }[] = [
 
 export function VerbMenu({ hotspot, at, onClose }: { hotspot: Hotspot; at: { x: number; y: number }; onClose: () => void }) {
   const interact = useGame((s) => s.interact);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    menuRef.current?.querySelector('button')?.focus();
+  }, [hotspot]);
   const verbs = VERBS.filter((v) => v.verb === 'look' || hotspot[v.verb] || (v.verb === 'talk' && hotspot.kind === 'npc'));
   return (
-    <div className="verb-menu" style={{ left: at.x, top: at.y }} onClick={(e) => e.stopPropagation()}>
+    <div className="verb-menu" ref={menuRef} role="menu" aria-label={hotspot.name} style={{ left: at.x, top: at.y }} onClick={(e) => e.stopPropagation()}>
       <div className="verb-title">{hotspot.name}</div>
       {verbs.map((v) => (
         <button

@@ -403,3 +403,12 @@ kbd { font-family: var(--mono); font-size: var(--fs-xs); border: 1px solid var(-
 @media (max-width: 900px) {
   .complete-body { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- guardrails (P8) ---------- */
+.look-btn { position: absolute; top: 150px; right: 14px; z-index: 6; }
+.look-around { position: absolute; top: 150px; right: 60px; z-index: 12; min-width: 240px; max-height: 60%; overflow: auto; background: var(--panel); border: 1px solid var(--cyan); border-radius: 12px; padding: 0.4rem; display: flex; flex-direction: column; box-shadow: 0 0 20px #22e4ff33; }
+.look-around button { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; background: none; border: none; text-align: left; padding: 0.4rem 0.5rem; border-radius: 6px; cursor: pointer; color: var(--text); }
+.look-around button:hover, .look-around button:focus-visible { background: #12224a; }
+.look-around .icon { color: var(--cyan); }
+.look-around small { color: var(--muted); font-size: var(--fs-xs); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
