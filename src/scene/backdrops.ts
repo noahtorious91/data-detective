@@ -1,11 +1,11 @@
 // Scene templates: procedural backdrops for the four kinds of place in Lumen Bay.
 //   street      open sky, skyline parallax, wet pavement
 //   interior    a room: back wall with windows cut through to the skyline, lamps, floorboards
-//   station     tiled platform wall, columns, signage band, platform edge, tunnel glow
+//   station     tiled platform wall, columns, platform edge, the arch through to the trains
 //   waterfront  sky, cranes, fog and water, a wooden pier
 // Each returns parallax layers. A PNG at cases/<case>/art/backgrounds/<scene>/<layer>.png
 // replaces that layer when it exists (layers: far, mid, back, fore).
-import { Container, FillGradient, Graphics, Text } from 'pixi.js';
+import { Container, FillGradient, Graphics } from 'pixi.js';
 import { fixtureFor, sceneLights } from './lighting';
 import type { SceneDef } from '../engine/types';
 
@@ -358,6 +358,12 @@ function drawInterior(scene: SceneDef, back: Container, r: () => number): Contai
 
 // ---------------------------------------------------------------- stations
 
+/** The arch in a station's back wall, through to the track (trains cross it: src/scene/ambient.ts). */
+export function tunnelArch(scene: SceneDef) {
+  const floorTop = scene.walkable.y_min - 30;
+  return { x: scene.width * 0.42, w: 420, top: 300, bottom: floorTop, radius: 210 };
+}
+
 function drawStation(scene: SceneDef, back: Container, r: () => number) {
   const pal = scene.palette;
   const W = scene.width;
@@ -376,9 +382,8 @@ function drawStation(scene: SceneDef, back: Container, r: () => number) {
   for (let x = 180; x < W; x += 520) drawFixture(g, 'tube', x, CEIL - 2, '#e4f2ff');
 
   // tunnel mouth: a brick-ringed arch, deep and dark, with rails and the glow of a train coming
-  const tx = W * 0.42;
-  const tw = 420;
-  const tTop = 300;
+  // (src/scene/ambient.ts runs trains across it)
+  const { x: tx, w: tw, top: tTop } = tunnelArch(scene);
   g.roundRect(tx - 18, tTop - 18, tw + 36, floorTop - tTop + 18, 228).fill(shade(tile, 0.45)).stroke({ width: 3, color: INK });
   for (let a = 0; a <= 14; a++) {
     const ang = Math.PI + (a / 14) * Math.PI;
@@ -398,16 +403,7 @@ function drawStation(scene: SceneDef, back: Container, r: () => number) {
     g.rect(cx, 90, 70, floorTop - 90).fill(hgrad([[0, shade(pal.mid, 0.55)], [0.35, shade(pal.mid, 1.3)], [1, shade(pal.mid, 0.45)]])).stroke({ width: 3, color: INK, alpha: 0.6 });
     g.rect(cx - 6, floorTop - 40, 82, 40).fill(shade(pal.mid, 0.5)).stroke({ width: 2, color: INK, alpha: 0.6 });
   }
-  // signage band
-  g.rect(x0, 170, x1 - x0, 64).fill('#0a0d1a');
-  g.rect(x0, 170, x1 - x0, 4).fill(pal.accent);
-  g.rect(x0, 230, x1 - x0, 4).fill({ color: pal.accent, alpha: 0.5 });
   back.addChild(g);
-  for (let x = 200; x < W; x += 900) {
-    const t = new Text({ text: 'CENTRAL  ·  LINE 3  ➜', style: { fontFamily: 'Space Grotesk, sans-serif', fontSize: 34, fill: pal.accent, fontWeight: '700', letterSpacing: 4 } });
-    t.position.set(x, 182);
-    back.addChild(t);
-  }
   // platform: tiled floor, the yellow tactile edge, a contact shadow along the wall
   const fl = new Graphics();
   const floorCol = mix(shade(pal.floor, 2.6), '#5a6070', 0.25);

@@ -147,6 +147,20 @@ Backdrops are still drawn in code (`src/scene/backdrops.ts`), but properly lit:
 - **Grounding.** Floor objects get a soft contact shadow, wall objects a drop shadow.
 - **Exits** are doorways a door's height (2.1 m) with the door ajar and light from the next room;
   outdoors, a signpost.
+- **Depth.** Characters scale with the floor's own perspective (the same vanishing point as the
+  boards), so one at the back of the floor is about 80% the size of one at the front, and a little
+  darker and bluer.
+- **Ambient motion** (`src/scene/ambient.ts`), worked out from what's in the scene: rain beads and
+  runs down every window, steam rises off a stove, a moth circles the lamp nearest the middle,
+  dust drifts in the light, trains cross a station's arch every 30–50 s and throw their window light
+  on the platform, and at the waterfront the water glints, fog drifts and a ship crosses far out.
+  `drips: [x, ...]` adds water dripping from the pipes into a puddle. All of it stops with
+  reduced motion.
+- **Sound** (`src/audio/sound.ts`, synthesised, no files). Each scene gets a bed from its contents:
+  rain outside, on the glass or far off; the hum of tubes or mains; a fridge's compressor; a stove
+  sizzling; water against the pier; the underground's rumble. Footsteps sound like the floor
+  (boards, tiles, concrete, wet pier, street) and keep time with the walk cycle. Drips and trains
+  are panned to where they happen on screen.
 
 Generated back walls are still on the wish list (see the status table); this keeps every room
 consistent until they're painted.

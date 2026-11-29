@@ -23,7 +23,7 @@ for (const id of ['office', 'depot', 'station', 'lockers', 'noodle_bar', 'wareho
     const g = window.__game;
     g.getState().enterScene(id);
     for (let i = 0; i < 40 && g.getState().cutscene; i++) g.getState().advanceCutscene();
-    g.setState({ dialogue: null, captions: [] });
+    g.setState({ dialogue: null, captions: [], stage: { actors: {}, camera: null } });
     return g.getState().caseBundle().scenes[id].width;
   }, id);
   // Show the whole scene: the camera fits height, so a viewport as wide as the scene shows all of it.

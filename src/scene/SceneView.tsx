@@ -9,6 +9,8 @@ import { CutoutPuppet, type Actor } from './cutout';
 import { FigurePuppet, type FigureRig } from './figure';
 import { buildBackdrop, drawExit } from './backdrops';
 import { buildLighting, radialTexture, sceneLights, vignetteTexture } from './lighting';
+import { ambienceFor, buildAmbient, surfaceFor } from './ambient';
+import { footstep, setAmbience } from '../audio/sound';
 import { drawProp, propText } from './props';
 import { PROP_CATALOG } from '../engine/content';
 
@@ -183,11 +185,17 @@ export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { s
       shadowsLayer.zIndex = -8; // on the floor, under everything that stands on it
       world.addChild(shadowsLayer);
       // Lighting: the light map shades everything in the world, the glow pass draws the lights.
-      const lighting = buildLighting(scene, app.renderer, sceneLights(scene));
+      const lights = sceneLights(scene);
+      const lighting = buildLighting(scene, app.renderer, lights);
       dropLighting = () => lighting.destroy();
       lighting.map.zIndex = 6000;
       lighting.glow.zIndex = 6100;
       world.addChild(lighting.map, lighting.glow);
+      // Ambient motion (rain on the glass, steam, a moth, trains...) and the scene's sound.
+      const ambient = buildAmbient(scene, lights);
+      for (const l of ambient.layers) world.addChild(l);
+      setAmbience(ambienceFor(scene));
+      const surface = surfaceFor(scene);
       // Hover outlines sit above the lighting, so they read in the dark corners too.
       const overlay = new Container();
       overlay.zIndex = 7000;
@@ -233,7 +241,17 @@ export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { s
 
       const clampX = (x: number) => Math.max(scene.walkable.x_min, Math.min(scene.walkable.x_max, x));
       const clampY = (y: number) => Math.max(scene.walkable.y_min, Math.min(scene.walkable.y_max, y));
-      const depth = (y: number) => 0.82 + 0.18 * ((y - scene.walkable.y_min) / (scene.walkable.y_max - scene.walkable.y_min));
+      // Depth: towards the back of the floor a character is smaller, by the same perspective the
+      // floor is drawn with (its vanishing point is 700 px above the foot of the wall,
+      // src/scene/backdrops.ts), and a little darker and bluer, further from the light.
+      const vanish = scene.walkable.y_min - 30 - 700;
+      const depth = (y: number) => (y - vanish) / (scene.walkable.y_max - vanish);
+      const distance = (y: number) => 1 - Math.max(0, Math.min(1, (y - scene.walkable.y_min) / (scene.walkable.y_max - scene.walkable.y_min)));
+      const shadeAt = (y: number) => {
+        const k = distance(y);
+        const rg = Math.round(255 * (1 - 0.16 * k));
+        return (rg << 16) | (rg << 8) | Math.round(255 * (1 - 0.1 * k));
+      };
 
       const walkTo = (x: number, y: number, then?: () => void) => {
         target = { x: clampX(x), y: clampY(y) };
@@ -282,6 +300,7 @@ export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { s
           const s = BASE_SCALE * depth(h.y + h.h);
           p.root.scale.set(-s, s); // face left, towards the entrance
           p.root.position.set(h.x + h.w / 2, h.y + h.h - p.def.feet * s);
+          p.root.tint = shadeAt(h.y + h.h);
           node.addChild(p.root);
           npcs.push({ puppet: p, id: h.id });
           g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 });
@@ -368,6 +387,19 @@ export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { s
       const actorY = scene.walkable.y_min + (scene.walkable.y_max - scene.walkable.y_min) * 0.35;
       let camSmooth: number | null = null;
 
+      // Footsteps, in time with the walk cycle (src/scene/figure.ts strides at 8.5 rad/s, a foot
+      // landing every half turn), panned to where the walker is on screen.
+      const steps = new Map<string, number>();
+      let view = { cx: pos.x, half: 960 };
+      const stepAt = (id: string, x: number, vol: number, dt: number) => {
+        let c = (steps.get(id) ?? 0.7) + (dt * 8.5) / Math.PI;
+        if (c >= 1) {
+          c -= 1;
+          footstep(surface, (x - view.cx) / view.half, vol);
+        }
+        steps.set(id, c);
+      };
+
       let lastReported = pos.x;
       app.ticker.add((t) => {
         const dt = t.deltaMS / 1000;
@@ -392,10 +424,13 @@ export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { s
           }
         }
         juno.anim = target ? 'walk' : callbacks.current?.talkingSpeaker() === 'juno' ? 'talk' : 'idle';
+        if (target) stepAt('juno', pos.x, 1, dt);
+        else steps.delete('juno');
         juno.update(dt);
         const s = BASE_SCALE * depth(pos.y);
         juno.root.scale.set(s * facing, s);
         juno.root.position.set(pos.x, pos.y - juno.def.feet * s);
+        juno.root.tint = shadeAt(pos.y);
         juno.root.zIndex = pos.y + 1;
 
         const speaking = callbacks.current?.talkingSpeaker();
@@ -437,7 +472,10 @@ export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { s
           const face = walking ? Math.sign(dx) : a.face;
           puppet.root.scale.set(as * face, as);
           puppet.root.position.set(holder.stageX, actorY - puppet.def.feet * as);
+          puppet.root.tint = shadeAt(actorY);
           puppet.root.zIndex = actorY;
+          if (walking) stepAt(id, holder.stageX, 0.6, dt);
+          else steps.delete(id);
         }
 
         // camera: fit height, follow the player horizontally
@@ -454,6 +492,8 @@ export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { s
         if (mid) mid.x = -camX * 0.5 - 200;
         if (fore) fore.x = -camX * 1.25;
 
+        view = { cx: camX + viewW / 2, half: viewW / 2 };
+        if (!still) ambient.update(Math.min(dt, 0.1), view);
         for (const o of outlines) o.outline.visible = revealing || hovered === o.h.id;
         vignette.width = app.screen.width;
         vignette.height = app.screen.height;

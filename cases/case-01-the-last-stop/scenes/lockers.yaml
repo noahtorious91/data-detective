@@ -8,6 +8,7 @@ wall: tile
 floor: tiles
 art_brief: "Depot locker room: dented lockers, a bench, a flickering strip light, wet jackets"
 walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
+drips: [1118, 700]   # water dripping from the pipes (src/scene/ambient.ts)
 spawn: {x: 300, y: 900}
 hotspots:
   - id: locker_14

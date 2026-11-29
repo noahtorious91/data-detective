@@ -82,6 +82,8 @@ export interface SceneDef {
   ambient?: string;
   window_light?: string;
   /** extra lights on top of the ones the scene works out for itself (src/scene/lighting.ts) */
+  /** x positions where water drips from the ceiling into a puddle (src/scene/ambient.ts) */
+  drips?: number[];
   lights?: { x: number; y: number; kind?: 'glow' | 'neon' | 'pendant' | 'tube' | 'cage' | 'flood'; color?: string; radius?: number; strength?: number; flicker?: boolean }[];
 }
 
