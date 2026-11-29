@@ -76,9 +76,29 @@ between their legs cleared; objects with white parts (cones, fridges) must not
 (`--clear-holes` with no names turns it off). Review and promote as usual.
 
 **Characters in the scene**: `characters/<id>/scene.png` is one full-body side view, trimmed to
-the figure. Once promoted, the game draws it in place of the rig, at the rig's height
-(`src/scene/cutout.ts`): it breathes, nods while talking and bounces while walking, but has no
-moving limbs. Delete the file to go back to the rig.
+the figure. Once promoted, the game draws it in place of the drawn puppet, at the puppet's height.
+
+**Rigging the figures** (`src/scene/figure.ts`): each figure gets `characters/<id>/rig.yaml`, the
+joints in pixels on its image (neck, hips, knees, the hem where the legs come apart, both feet,
+and a shoulder-to-hand band for each arm that should swing). The image is laid over grids of
+vertices that follow those bones: the body bends at the hips, the head turns at the neck, arms
+swing at the shoulder, and between the hips and the hem a coat bends smoothly with the legs.
+Below the hem the image is cut into one mesh per leg, so the legs part cleanly (stretching the
+strip between two legs smears it); each swings at the hip and bends at the knee. In a long coat
+the stride comes from the knees, in trousers from the hips. Walking strides, swings the arms
+and bobs; idle breathes and shifts weight; talking nods and gestures.
+
+```bash
+npm run art:rig                                   # first guess for figures without a rig
+.venv/bin/python tools/art/rig.py --overlay out/  # draw the joints over each figure to check
+.venv/bin/python tools/art/rig.py --clean-ground  # clear painted ground shadows under the feet
+node tools/shots/figures.mjs shots/figures.png    # every figure through a walk cycle, idle, talk
+```
+
+The first guess comes from the silhouette and proportions; it's usually wrong about the feet
+(shadows confuse it), so place the joints by hand on the overlay grid. `kind: rigid` (P-7, on
+wheels) moves as one piece. Without a rig.yaml the figure moves as one piece too
+(`src/scene/cutout.ts`); delete scene.webp to go back to the drawn puppet.
 
 **Status:**
 
@@ -86,12 +106,12 @@ moving limbs. Delete the file to go back to the rig.
 | --- | --- |
 | Far skyline layers | ✅ every interior and Dockside |
 | Dialogue portraits | ✅ all 8 characters (Juno, Mags, Tully, Wren, Dex, P-7, the Regular, the Commuter) |
-| In-scene figures | ✅ all 8 characters replace the drawn rigs (`scene.webp`) |
+| In-scene figures | ✅ all 8 characters replace the drawn puppets (`scene.webp`); 7 are mesh-rigged and walk |
 | Reference sheets | ✅ all 8 (P-7 needed a "product design sheet" prompt to stop it becoming a mech) |
-| Props | ✅ 40 of 47. Kept procedural: pipes, pole, window, counter, menu board, sign, warehouse wall |
+| Props | ✅ 40 of 47, 34 re-rendered sharper with `refine.py`. Kept procedural: pipes, pole, window, counter, menu board, sign, warehouse wall |
 | Interior back walls | ❌ drawn in one-point perspective and full of furniture; paint these in Krita |
 | Dockside mid layer | ❌ opaque sky hides the far layer; needs a transparent sky |
-| Rig parts | ❌ SDXL redraws the whole character; the cut-out figures replace the rigs instead |
+| Rig parts | ❌ SDXL redraws the whole character, so the figures are mesh-rigged instead (`rig.yaml`) |
 
 What worked, for the next case:
 

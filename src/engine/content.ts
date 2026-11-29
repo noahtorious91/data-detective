@@ -4,6 +4,7 @@ import { parse } from 'yaml';
 import type {
   CaseBundle, CaseMeta, CastMember, ClueDef, CutsceneDef, DialogueDef, HintDef, ItemDef,
   MachineDef, ObjectiveDef, SceneDef, SkillNode, SkillTree, WorldLocation,
+  FigureRig,
 } from './types';
 
 const yamlFiles = import.meta.glob('/cases/**/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -72,6 +73,12 @@ function loadCase(folder: string): CaseBundle {
   for (const [path, url] of Object.entries(dataFiles)) {
     if (path.startsWith(`${base}/data/`)) dataUrls[path.slice(`${base}/data/`.length)] = url;
   }
+  // Joint positions for the generated figures (art/characters/<id>/rig.yaml).
+  const figureRigs: Record<string, FigureRig> = {};
+  for (const path of Object.keys(yamlFiles)) {
+    const m = new RegExp(`^${base}/art/characters/([^/]+)/rig\\.yaml$`).exec(path);
+    if (m) figureRigs[m[1]] = doc<FigureRig>(path)!;
+  }
   const artUrls: Record<string, string> = {};
   for (const [path, url] of Object.entries(artFiles)) {
     if (path.startsWith(`${base}/art/`)) artUrls[path.slice(`${base}/art/`.length).replace(/\.[^.]+$/, '')] = url;
@@ -79,6 +86,7 @@ function loadCase(folder: string): CaseBundle {
   return {
     meta,
     artUrls,
+    figureRigs,
     scenes: Object.fromEntries(Object.entries(folderDocs<SceneDef>(`${base}/scenes/`)).map(([k, v]) => [k, withLookableDecor(v)])),
     dialogues: folderDocs<DialogueDef>(`${base}/dialogue/`),
     cutscenes: folderDocs<CutsceneDef>(`${base}/cutscenes/`),

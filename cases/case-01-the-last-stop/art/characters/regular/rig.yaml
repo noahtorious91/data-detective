@@ -1,0 +1,10 @@
+# Joints on scene.webp in pixels (610x1000), placed by hand, for the mesh rig in src/scene/figure.ts.
+# Draw them over the figure to check: .venv/bin/python tools/art/rig.py --overlay <dir>
+kind: biped
+neck: [310, 170]    # the head turns about this
+hip: [290, 450]     # the body bends and the legs swing about this
+knee: 770       # height of the knees
+hem: 660        # below this the legs come apart (the coat's hem, or the crotch)
+feet: [160, 320]  # centre of the back foot and the front foot
+arms:
+  - {shoulder: [255, 230], hand: [285, 520], width: 70}

@@ -251,6 +251,8 @@ export interface CaseBundle {
   dataUrls: Record<string, string>;
   /** 'backgrounds/<scene>/<layer>' or 'props/<prop>' -> served image URL */
   artUrls: Record<string, string>;
+  /** joints for the generated figures, by character (art/characters/<id>/rig.yaml) */
+  figureRigs: Record<string, FigureRig>;
 }
 
 export interface District {
@@ -308,4 +310,15 @@ export interface SkillNode {
     examples: SkillExample[];
     pitfall?: string;
   };
+}
+
+/** Joint positions on a character's generated figure, in image pixels (src/scene/figure.ts). */
+export interface FigureRig {
+  kind: 'biped' | 'rigid';
+  neck?: [number, number];
+  hip?: [number, number];
+  knee?: number;
+  hem?: number; // below this the legs come apart (a coat's hem, or the crotch)
+  feet?: [number, number];
+  arms?: { shoulder: [number, number]; hand: [number, number]; width: number }[];
 }

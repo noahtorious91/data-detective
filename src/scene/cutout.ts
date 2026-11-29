@@ -14,7 +14,7 @@ export interface Actor {
 
 /** The rig's height from the top of its head to the soles of its feet, in rig units. */
 const heights = new Map<string, number>();
-function rigHeight(rig: RigDef): number {
+export function rigHeight(rig: RigDef): number {
   let h = heights.get(rig.id);
   if (h === undefined) {
     const p = new Puppet(rig);

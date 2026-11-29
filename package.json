@@ -20,7 +20,8 @@
     "comfy": "sh tools/art/comfyui.sh",
     "art:generate": ".venv/bin/python tools/art/generate.py",
     "art:promote": ".venv/bin/python tools/art/promote.py",
-    "art:refine": ".venv/bin/python tools/art/refine.py"
+    "art:refine": ".venv/bin/python tools/art/refine.py",
+    "art:rig": ".venv/bin/python tools/art/rig.py"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",

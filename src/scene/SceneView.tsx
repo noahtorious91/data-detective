@@ -6,6 +6,7 @@ import { Application, Assets, Container, Graphics, Sprite, Text, type FederatedP
 import type { Hotspot, SceneDef } from '../engine/types';
 import { Puppet, RIGS, type RigDef } from './rig';
 import { CutoutPuppet, type Actor } from './cutout';
+import { FigurePuppet, type FigureRig } from './figure';
 import { buildBackdrop, drawExit } from './backdrops';
 import { buildLighting, radialTexture, sceneLights, vignetteTexture } from './lighting';
 import { drawProp, propText } from './props';
@@ -42,7 +43,7 @@ export interface SceneCallbacks {
 
 if (import.meta.env.DEV) (window as unknown as { __drawProp: typeof drawProp }).__drawProp = drawProp;
 
-export function SceneView({ scene, startX, callbacks, art = {} }: { scene: SceneDef; startX: number | null; callbacks: React.RefObject<SceneCallbacks>; art?: Record<string, string> }) {
+export function SceneView({ scene, startX, callbacks, art = {}, rigs = {} }: { scene: SceneDef; startX: number | null; callbacks: React.RefObject<SceneCallbacks>; art?: Record<string, string>; rigs?: Record<string, FigureRig> }) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -153,7 +154,9 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
       }
       const makeActor = (id: string, rig: RigDef): Actor => {
         const tex = figures.get(id);
-        return tex ? new CutoutPuppet(tex, rig) : new Puppet(rig);
+        if (!tex) return new Puppet(rig);
+        // with joints placed on the figure it bends and walks; without, it moves as one piece
+        return rigs[id] ? new FigurePuppet(tex, rig, rigs[id]) : new CutoutPuppet(tex, rig);
       };
       if (disposed) return;
 
@@ -288,6 +291,7 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
           g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 }); // hit area
         } else {
           const art = await propArt(h.prop ?? h.id, h.x, h.y, h.w, h.h, h.label);
+          if (disposed) return; // the scene was left while its art loaded
           const drawn = art ?? drawProp(h.prop ?? '', h.x, h.y, h.w, h.h, pal.accent, h.label);
           ground(h.prop ?? '', h.x, h.y, h.w, h.h);
           node.addChild(drawn);
@@ -327,6 +331,8 @@ export function SceneView({ scene, startX, callbacks, art = {} }: { scene: Scene
         });
         world.addChild(node);
       }
+
+      if (disposed) return;
 
       // --- input on empty space: walk there
       app.stage.eventMode = 'static';
