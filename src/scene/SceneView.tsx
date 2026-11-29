@@ -6,6 +6,7 @@ import { Application, Container, Graphics, Text, type FederatedPointerEvent } fr
 import type { Hotspot, SceneDef } from '../engine/types';
 import { Puppet, RIGS } from './rig';
 import { useSettings } from '../engine/settings';
+import { STAGE_WALK_SPEED, useGame } from '../engine/store';
 
 const VH = 1080;
 const BASE_SCALE = 1.5; // characters ~40% of screen height
@@ -214,9 +215,15 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
       let pulse = 0;
       const drops = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.8 }));
 
+      // --- stage actors placed by cutscenes and stage effects
+      const actors = new Map<string, Puppet>();
+      const actorY = scene.walkable.y_min + (scene.walkable.y_max - scene.walkable.y_min) * 0.35;
+      let camSmooth: number | null = null;
+
       let lastReported = pos.x;
       app.ticker.add((t) => {
         const dt = t.deltaMS / 1000;
+        const still = useSettings.getState().reducedMotion;
         // movement
         if (target) {
           const dx = target.x - pos.x;
@@ -249,16 +256,55 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
           n.puppet.update(dt);
         }
 
+        const stage = useGame.getState().stage;
+        for (const [id, puppet] of actors) {
+          if (!stage.actors[id]) {
+            world.removeChild(puppet.root);
+            puppet.root.destroy({ children: true });
+            actors.delete(id);
+          }
+        }
+        for (const [id, a] of Object.entries(stage.actors)) {
+          let puppet = actors.get(id);
+          if (!puppet) {
+            puppet = new Puppet(RIGS[id] ?? RIGS.generic);
+            (puppet.root as unknown as { stageX: number }).stageX = a.x;
+            actors.set(id, puppet);
+            world.addChild(puppet.root);
+          }
+          const holder = puppet.root as unknown as { stageX: number };
+          const dx = a.target - holder.stageX;
+          const step = STAGE_WALK_SPEED * dt;
+          let walking = false;
+          if (Math.abs(dx) > step) {
+            holder.stageX += Math.sign(dx) * step;
+            walking = true;
+          } else if (holder.stageX !== a.target) {
+            holder.stageX = a.target;
+            useGame.getState().actorArrived(id);
+          }
+          puppet.anim = walking ? 'walk' : speaking === id ? 'talk' : 'idle';
+          puppet.update(dt);
+          const as = BASE_SCALE * depth(actorY);
+          const face = walking ? Math.sign(dx) : a.face;
+          puppet.root.scale.set(as * face, as);
+          puppet.root.position.set(holder.stageX, actorY - puppet.def.feet * as);
+          puppet.root.zIndex = actorY;
+        }
+
         // camera: fit height, follow the player horizontally
         const scale = app.screen.height / VH;
         const viewW = app.screen.width / scale;
-        const camX = W <= viewW ? (W - viewW) / 2 : Math.max(0, Math.min(W - viewW, pos.x - viewW / 2));
+        // The camera follows the player unless a cutscene is directing it.
+        const focus = stage.camera ?? pos.x;
+        const want = W <= viewW ? (W - viewW) / 2 : Math.max(0, Math.min(W - viewW, focus - viewW / 2));
+        camSmooth = camSmooth === null || still ? want : camSmooth + (want - camSmooth) * Math.min(1, dt * (stage.camera !== null ? 2.2 : 8));
+        const camX = camSmooth;
         viewport.scale.set(scale);
         world.x = -camX;
         far.x = -camX * 0.2 - 200;
         mid.x = -camX * 0.5 - 200;
 
-        const still = useSettings.getState().reducedMotion;
         // edge arrows
         if (!still) pulse += dt;
         edges.clear();

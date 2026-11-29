@@ -5,9 +5,10 @@ import { getCase } from './content';
 import { resultMatches, type ResultSet } from './grader';
 import { activeObjectives, allHold, grade, newProgress, pickAction, type CaseProgress, type DeckFile } from './progress';
 import { emptySave, writeAutosave, type SaveData } from './save';
-import type { Action, CaseBundle, Effect, Hotspot, ObjectiveDef, Verb } from './types';
+import type { Action, CaseBundle, Effect, Hotspot, ObjectiveDef, StageDirection, Verb } from './types';
 import { dropAllTables, loadCsvTable, runSql } from '../exec/duckdb';
 import { play } from '../audio/sound';
+import { useSettings } from './settings';
 
 export interface Caption {
   speaker?: string; // cast id; omitted = Juno's inner voice
@@ -16,6 +17,19 @@ export interface Caption {
 }
 
 export type Screen = 'select' | 'game' | 'complete';
+
+/** A character placed by a cutscene or effect, walking toward `target`. */
+export interface StageActor {
+  x: number;
+  target: number;
+  face: 1 | -1;
+  leaving: boolean;
+}
+export interface Stage {
+  actors: Record<string, StageActor>;
+  camera: number | null;
+}
+export const STAGE_WALK_SPEED = 320; // px per second, shared with the scene renderer
 
 export type ToastKind = 'objective' | 'item' | 'clue' | 'location' | 'favour' | 'info';
 export interface Toast {
@@ -37,6 +51,8 @@ interface UiState {
   screen: Screen;
   dialogue: { id: string; node: string } | null;
   cutscene: { id: string; index: number } | null;
+  stage: Stage;
+  travelFrom: string | null;
   captions: Caption[];
   toasts: Toast[];
   deckOpen: boolean;
@@ -75,6 +91,8 @@ interface Store extends UiState {
   chooseOption(index: number): void;
   advanceDialogue(): void;
   advanceCutscene(): void;
+  direct(d: StageDirection): number;
+  actorArrived(id: string): void;
 
   setDeck(open: boolean, tab?: UiState['deckTab']): void;
   setBoard(open: boolean): void;
@@ -152,10 +170,26 @@ export const useGame = create<Store>((set, get) => {
     });
   };
 
+  /** Run a shot's stage directions; shots with no text move on by themselves. */
+  const enterShot = (id: string, index: number) => {
+    const shot = get().caseBundle()?.cutscenes[id]?.shots[index];
+    if (!shot) return;
+    const ms = get().direct(shot);
+    if (!shot.line && !shot.narration) {
+      const hold = shot.wait !== undefined ? shot.wait * 1000 : ms + 150;
+      setTimeout(() => {
+        const cs = get().cutscene;
+        if (cs && cs.id === id && cs.index === index) get().advanceCutscene();
+      }, hold);
+    }
+  };
+
   return {
     screen: 'select',
     dialogue: null,
     cutscene: null,
+    stage: { actors: {}, camera: null },
+    travelFrom: null,
     captions: [],
     toasts: [],
     deckOpen: false,
@@ -235,6 +269,10 @@ export const useGame = create<Store>((set, get) => {
             break;
           case 'play_cutscene':
             set({ cutscene: { id: val, index: 0 }, dialogue: null });
+            enterShot(val, 0);
+            break;
+          case 'stage':
+            get().direct(val);
             break;
           case 'start_objective': {
             const o = objective(val);
@@ -296,7 +334,7 @@ export const useGame = create<Store>((set, get) => {
       const c = get().caseBundle();
       const scene = c?.scenes[sceneId];
       if (!c || !scene) return;
-      set({ dialogue: null });
+      set({ dialogue: null, stage: { actors: {}, camera: null } });
       mutate((p) => {
         if (p.sceneId !== sceneId) p.playerX = null;
         p.sceneId = sceneId;
@@ -307,7 +345,8 @@ export const useGame = create<Store>((set, get) => {
     },
 
     goToMap() {
-      set({ dialogue: null });
+      const from = get().caseBundle()?.scenes[get().progress()?.sceneId ?? '']?.location ?? null;
+      set({ dialogue: null, travelFrom: from });
       mutate((p) => {
         p.sceneId = null;
         p.playerX = null;
@@ -320,10 +359,13 @@ export const useGame = create<Store>((set, get) => {
       if (!loc) return;
       set({ travelling: locationId, dialogue: null });
       play('travel');
-      setTimeout(() => {
-        set({ travelling: null });
-        get().enterScene(loc.scene);
-      }, 900);
+      setTimeout(
+        () => {
+          set({ travelling: null });
+          get().enterScene(loc.scene);
+        },
+        useSettings.getState().reducedMotion ? 300 : 1500,
+      );
     },
 
     setPlayerX(x) {
@@ -408,10 +450,42 @@ export const useGame = create<Store>((set, get) => {
       const c = get().caseBundle();
       if (!cs || !c) return;
       const def = c.cutscenes[cs.id];
-      if (cs.index + 1 < def.shots.length) return set({ cutscene: { ...cs, index: cs.index + 1 } });
-      set({ cutscene: null });
+      if (cs.index + 1 < def.shots.length) {
+        set({ cutscene: { ...cs, index: cs.index + 1 } });
+        enterShot(cs.id, cs.index + 1);
+        return;
+      }
+      set({ cutscene: null, stage: { ...get().stage, camera: null } });
       mutate((p) => void (!p.cutscenesSeen.includes(cs.id) && p.cutscenesSeen.push(cs.id)));
       get().run(def.on_end);
+    },
+
+    direct(d) {
+      const actors = { ...get().stage.actors };
+      let camera = get().stage.camera;
+      let longest = 0;
+      const walk = (id: string, to: number, leaving: boolean, from?: number) => {
+        const a = actors[id] ?? { x: from ?? to, target: to, face: 1, leaving: false };
+        const x = from ?? a.x;
+        actors[id] = { x, target: to, face: to >= x ? 1 : -1, leaving };
+        longest = Math.max(longest, (Math.abs(to - x) / STAGE_WALK_SPEED) * 1000);
+      };
+      if (d.enter) walk(d.enter.actor, d.enter.to, false, d.enter.from);
+      if (d.walk) walk(d.walk.actor, d.walk.to, false);
+      if (d.exit) walk(d.exit.actor, d.exit.to, true);
+      if (d.face && actors[d.face.actor]) actors[d.face.actor] = { ...actors[d.face.actor], face: d.face.dir === 'left' ? -1 : 1 };
+      if (d.camera !== undefined) camera = d.camera;
+      set({ stage: { actors, camera } });
+      return longest;
+    },
+
+    actorArrived(id) {
+      const a = get().stage.actors[id];
+      if (!a) return;
+      const actors = { ...get().stage.actors };
+      if (a.leaving) delete actors[id];
+      else actors[id] = { ...a, x: a.target };
+      set({ stage: { ...get().stage, actors } });
     },
 
     setDeck(open, tab) {

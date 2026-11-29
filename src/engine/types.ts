@@ -21,7 +21,8 @@ export type Effect =
   | { play_dialogue: string | { id: string; node: string } }
   | { say: string }
   | { add_note: { path: string; content: string } }
-  | { complete_case: boolean };
+  | { complete_case: boolean }
+  | { stage: StageDirection };
 
 /** One entry in a hotspot verb list. The first entry whose `when` holds runs. */
 export interface Action {
@@ -78,10 +79,21 @@ export interface DialogueDef {
   nodes: Record<string, DialogueNode>;
 }
 
-export interface CutsceneShot {
+/** Stage directions: move characters and the camera inside the live scene. */
+export interface StageDirection {
+  enter?: { actor: string; from: number; to: number };
+  walk?: { actor: string; to: number };
+  exit?: { actor: string; to: number };
+  face?: { actor: string; dir: 'left' | 'right' };
+  camera?: number | null; // world x to centre on; null hands the camera back to the player
+}
+
+export interface CutsceneShot extends StageDirection {
   narration?: string;
   speaker?: string;
   line?: string;
+  /** seconds to hold a shot with no text before moving on (defaults to its walks' length) */
+  wait?: number;
 }
 
 export interface CutsceneDef {

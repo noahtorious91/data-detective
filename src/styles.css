@@ -168,7 +168,6 @@ code { font-family: var(--mono); color: var(--cyan); }
 .wb-loading { padding: 0.75rem; margin: 0; }
 
 /* ---------- overlays ---------- */
-.portrait { width: 56px; height: 56px; border-radius: 12px; border: 2px solid; display: grid; place-items: center; font-weight: 700; background: #070b18; flex: none; }
 .caption, .dialogue { position: absolute; left: 50%; transform: translateX(-50%); bottom: 18px; width: min(820px, calc(100% - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 1rem; display: flex; gap: 0.9rem; backdrop-filter: blur(6px); }
 .caption { cursor: pointer; animation: rise 0.2s ease; }
 .caption-name { font-weight: 700; font-size: 0.85rem; letter-spacing: 0.05em; margin-bottom: 0.2rem; }
@@ -185,14 +184,9 @@ code { font-family: var(--mono); color: var(--cyan); }
 .verb-title { font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0.5rem; text-transform: uppercase; letter-spacing: 0.1em; }
 .verb-menu button { background: none; border: none; text-align: left; padding: 0.35rem 0.5rem; border-radius: 6px; cursor: pointer; }
 .verb-menu button:hover { background: #12224a; }
-.cutscene { position: fixed; inset: 0; z-index: 50; background: radial-gradient(ellipse at center, #0c1330ee, #000000f5); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
-.letterbox { height: 12vh; background: #000; display: flex; align-items: center; justify-content: center; }
-.cutscene-shot { display: flex; gap: 1.2rem; align-items: center; max-width: 820px; margin: 0 auto; padding: 0 1rem; animation: rise 0.35s ease; }
-.cutscene-shot p { font-size: clamp(1.1rem, 2.4vw, 1.5rem); line-height: 1.5; margin: 0; }
 .narration { font-style: italic; color: #b8c7e8; }
 .toasts { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 35; display: flex; flex-direction: column; gap: 0.4rem; align-items: center; pointer-events: none; }
 .toast { background: var(--panel); border: 1px solid var(--green); color: var(--green); padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.88rem; animation: rise 0.2s ease; }
-.travel { position: absolute; inset: 0; display: grid; place-items: center; background: #000c; color: var(--cyan); font-family: var(--mono); animation: fade 0.3s ease; z-index: 8; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } }
 .cutscene-shot, .toast { animation-name: fadeUp; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
@@ -301,3 +295,37 @@ kbd { font-family: var(--mono); font-size: var(--fs-xs); border: 1px solid var(-
 /* settings applied to the page */
 :root[data-no-scanlines] .deck::after { display: none; }
 :root[data-reduced-motion] *, :root[data-reduced-motion] *::before, :root[data-reduced-motion] *::after { animation: none !important; transition: none !important; }
+
+/* ---------- story staging (P2) ---------- */
+.portrait { border-radius: 14px; border: 2px solid; overflow: hidden; background: #070b18; flex: none; }
+.portrait svg { display: block; }
+.nameplate { display: inline-block; font-weight: 700; font-size: var(--fs-sm); letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 2px solid; padding: 0 0.1rem 0.15rem; margin-bottom: 0.4rem; }
+.caret { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: var(--cyan); animation: blink 0.8s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.dialogue { align-items: flex-start; padding: 0.9rem 1.1rem; }
+.dialogue p { font-size: 1.05rem; min-height: 2.9em; }
+.choices { list-style: none; padding: 0; }
+.choices button { display: flex; gap: 0.5rem; align-items: center; padding: 0.2rem 0.3rem; border-radius: 6px; }
+.choices button:hover, .choices button:focus-visible { background: #12224a; text-decoration: none; }
+.continue { display: inline-flex; gap: 0.4rem; align-items: center; font-size: var(--fs-sm); }
+
+.cutscene { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; cursor: pointer; }
+.cutscene-window { flex: 1; box-shadow: inset 0 0 120px 30px #000c; }
+.letterbox { background: #000; display: flex; align-items: center; justify-content: center; animation: bars 0.5s ease both; }
+.letterbox.top { height: 11vh; justify-content: flex-end; padding: 0 1.5rem; }
+.letterbox.bottom { min-height: 22vh; padding: 1rem max(5vw, 16px); }
+@keyframes bars { from { transform: scaleY(0); } }
+.skip { background: none; border: 1px solid #ffffff33; color: var(--muted); border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--fs-sm); }
+.skip:hover { color: var(--text); border-color: var(--cyan); }
+.cutscene-shot { display: flex; gap: 1.1rem; align-items: center; max-width: 880px; width: 100%; animation: fadeUp 0.3s ease; }
+.cutscene-shot p { font-size: clamp(1.05rem, 2.2vw, 1.4rem); line-height: 1.5; margin: 0; }
+
+.travel { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 1rem; background: radial-gradient(ellipse at center, #0b1430f0, #03050cf8); z-index: 8; animation: fade 0.3s ease; }
+.travel-line { display: grid; grid-template-columns: auto minmax(120px, 360px) auto; align-items: center; gap: 1rem; }
+.travel-stop { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; text-align: center; }
+.travel-stop small { color: var(--muted); }
+.travel-dot { width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--cyan); background: var(--bg); box-shadow: 0 0 12px var(--cyan); }
+.travel-stop.end .travel-dot { border-color: var(--magenta); box-shadow: 0 0 12px var(--magenta); }
+.travel-track { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--cyan), var(--magenta)); }
+.travel-train { position: absolute; top: 50%; left: 0; width: 34px; height: 14px; border-radius: 7px; background: #e9f7ff; box-shadow: 0 0 16px var(--cyan); transform: translate(-50%, -50%); animation: ride 1.3s ease-in-out forwards; }
+@keyframes ride { to { left: 100%; } }

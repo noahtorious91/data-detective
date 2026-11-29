@@ -1,5 +1,6 @@
 id: finale
 shots:
+  - {camera: 1700, wait: 1.2}
   - {speaker: juno, line: "H. Vale. Halcyon. Pier 4, Bay 9. Five minutes after her last tap."}
   - narration: "The deck buzzes. An encrypted message, no sender."
   - {speaker: wren, line: "Stop looking. They'll see you."}

@@ -46,6 +46,25 @@ effects:
   - say: "A line of Juno's inner monologue."
   - add_note: {path: notes/wren_card.txt, content: "..."}
   - complete_case: true
+  - stage: {exit: {actor: mags, to: 1760}}   # move characters in the live scene
+```
+
+## Cutscenes
+
+Cutscenes play over the live scene with letterbox bars. A shot can speak, narrate, or give
+stage directions; shots with no text move on by themselves once their walks finish (or after
+`wait` seconds). Actors are cast ids from `cases/_world/cast.yaml`.
+
+```yaml
+shots:
+  - {camera: 1000, wait: 0.8}                         # pan the camera to world x 1000
+  - narration: "Lumen Bay. The rain never stops."
+  - {enter: {actor: mags, from: 1760, to: 1080}}      # walk on from the door
+  - {face: {actor: mags, dir: left}}
+  - {speaker: mags, line: "You're the detective?"}    # her mouth moves while the line types
+  - {walk: {actor: mags, to: 900}}
+  - {exit: {actor: mags, to: 1760}}                   # walk off and disappear
+  - {camera: null}                                    # hand the camera back to the player
 ```
 
 ## Hotspot verbs

@@ -29,7 +29,7 @@ EFFECTS = {
     "give_item", "remove_item", "set_flag", "unlock_location", "unlock_machine", "add_favour",
     "play_cutscene", "start_objective", "add_clue_to_board",
     # extensions used by the engine
-    "play_dialogue", "say", "add_note", "complete_case",
+    "play_dialogue", "say", "add_note", "complete_case", "stage",
 }
 CHECK_TYPES = {"command_run", "file_exists", "result_match", "deduction", "dbt_build", "python_output"}
 REQUIRED = {
@@ -170,10 +170,16 @@ def validate_case(folder: Path) -> Report:
             nexts = [n.get("next")] + [c.get("next") for c in n.get("choices", [])]
             for nx in filter(None, nexts):
                 r.check(nx in nodes, f"dialogue {did}.{nid}: next -> unknown node '{nx}'")
+    def check_stage(d: dict, where: str):
+        for verb in ("enter", "walk", "exit", "face"):
+            if verb in d:
+                r.check(d[verb].get("actor") in cast, f"{where}: {verb} names unknown actor '{d[verb].get('actor')}'")
     for cid, c in cutscenes.items():
-        for shot in c.get("shots", []):
+        for i, shot in enumerate(c.get("shots", [])):
             if "speaker" in shot:
                 r.check(shot["speaker"] in cast, f"cutscene {cid}: unknown speaker '{shot['speaker']}'")
+            check_stage(shot, f"cutscene {cid} shot {i}")
+            r.check(any(k in shot for k in ("line", "narration", "enter", "walk", "exit", "face", "camera", "wait")), f"cutscene {cid} shot {i}: does nothing")
 
     # --- conditions and effects
     refs: list = []
@@ -209,6 +215,10 @@ def validate_case(folder: Path) -> Report:
         elif name == "unlock_location":
             r.check(val in case_locs, f"{where}: location '{val}' not used by this case")
             unlocked.add(val)
+        elif name == "stage" and isinstance(val, dict):
+            for verb in ("enter", "walk", "exit", "face"):
+                if verb in val:
+                    r.check(val[verb].get("actor") in cast, f"{where}: stage {verb} names unknown actor")
         elif name == "unlock_machine":
             r.check(val in machines, f"{where}: unknown machine '{val}'")
 

@@ -1,10 +1,13 @@
 id: intro
+# Staged in Juno's office: the camera holds on the room while Mags walks in from the door.
 shots:
+  - {camera: 1000, wait: 0.8}
   - narration: "Lumen Bay. The rain never stops; it just changes channels."
-  - narration: "Juno Kade, data detective, is asleep at her desk. Again."
-  - {speaker: narrator, line: "The door bangs open. A woman in a dispatcher headset, soaked to the bone."}
+  - narration: "Juno Kade, data detective. Behind on rent, ahead on coffee, asleep at her desk."
+  - {enter: {actor: mags, from: 1760, to: 1080}}
+  - {face: {actor: mags, dir: left}, wait: 0.3}
   - {speaker: mags, line: "You're the detective? The one who finds people in spreadsheets?"}
-  - {speaker: juno, line: "Depends who's asking and whether they're paying."}
+  - {speaker: juno, line: "Depends who's asking, and whether they're paying."}
   - {speaker: mags, line: "Mags Okafor. I run dispatch on Courier Row. One of my couriers is gone."}
 on_end:
   - play_dialogue: {id: mags, node: office_choices}

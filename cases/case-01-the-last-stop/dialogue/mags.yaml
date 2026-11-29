@@ -47,6 +47,7 @@ nodes:
             Clearance:   Late runs
       - {unlock_location: depot}
       - {add_clue_to_board: wren_courier_id}
+      - stage: {exit: {actor: mags, to: 1760}}
   depot_hello:
     speaker: mags
     line: "You came. dispatch-01 is open for you. Deliveries, couriers, all of it. Find her."

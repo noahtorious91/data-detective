@@ -1,18 +1,50 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { Portrait } from './Portrait';
 import { CAST } from '../engine/content';
 import { allHold } from '../engine/progress';
+import { CHARS_PER_SECOND, useSettings } from '../engine/settings';
 import { useGame } from '../engine/store';
 import type { Hotspot, Verb } from '../engine/types';
+import { play } from '../audio/sound';
 
-export function Portrait({ speaker }: { speaker: string }) {
-  const cast = CAST[speaker] ?? CAST.narrator;
-  const initials = cast.name ? cast.name.split(' ').map((w) => w[0]).join('').slice(0, 2) : '…';
-  return (
-    <div className="portrait" style={{ borderColor: cast.color, color: cast.color, boxShadow: `0 0 18px ${cast.color}55` }}>
-      {initials}
-    </div>
-  );
+export { Portrait };
+
+/**
+ * The line currently typing out. Read by the keyboard handler (Space finishes a line before
+ * advancing) and by the scene, which only animates a speaker's mouth while their line types.
+ */
+export const typewriter = { done: true, speaker: null as string | null, finish: () => {} };
+
+function useTypewriter(text: string, key: string, speaker: string | null) {
+  const speed = useSettings((s) => s.textSpeed);
+  const [shown, setShown] = useState(0);
+  const finishRef = useRef(() => {});
+  useEffect(() => {
+    const cps = CHARS_PER_SECOND[speed];
+    if (!Number.isFinite(cps) || useSettings.getState().reducedMotion) {
+      setShown(text.length);
+      return;
+    }
+    setShown(0);
+    let n = 0;
+    const timer = setInterval(() => {
+      n += 1;
+      setShown(n);
+      if (n % 3 === 0 && text[n - 1] !== ' ') play('type');
+      if (n >= text.length) clearInterval(timer);
+    }, 1000 / cps);
+    finishRef.current = () => {
+      clearInterval(timer);
+      setShown(text.length);
+    };
+    return () => clearInterval(timer);
+  }, [text, key, speed]);
+  const done = shown >= text.length;
+  typewriter.done = done;
+  typewriter.speaker = done ? null : speaker;
+  typewriter.finish = () => finishRef.current();
+  return { text: text.slice(0, shown), done, finish: () => finishRef.current() };
 }
 
 export function Captions() {
@@ -47,56 +79,108 @@ export function DialogueBox() {
   const p = useGame((s) => s.save.current);
   const choose = useGame((s) => s.chooseOption);
   const advance = useGame((s) => s.advanceDialogue);
-  if (!dlg || !c || !p) return null;
-  const node = c.dialogues[dlg.id].nodes[dlg.node];
+  const node = dlg && c ? c.dialogues[dlg.id].nodes[dlg.node] : null;
+  const tw = useTypewriter(node?.line ?? '', dlg ? `${dlg.id}.${dlg.node}` : '', node?.speaker ?? null);
+  useEffect(() => {
+    if (!dlg) {
+      typewriter.done = true;
+      typewriter.speaker = null;
+    }
+  }, [dlg]);
+  if (!dlg || !c || !p || !node) return null;
   const choices = (node.choices ?? []).filter((ch) => allHold(ch.when, p));
   const cast = CAST[node.speaker];
   return (
-    <div className="dialogue" onClick={() => !choices.length && advance()}>
-      <Portrait speaker={node.speaker} />
+    <div
+      className="dialogue"
+      role="dialog"
+      aria-live="polite"
+      onClick={() => {
+        if (!tw.done) return tw.finish();
+        if (!choices.length) advance();
+      }}
+    >
+      <Portrait speaker={node.speaker} size={84} />
       <div className="dialogue-body">
-        <div className="caption-name" style={{ color: cast?.color }}>{cast?.name}</div>
-        <p>{node.line}</p>
-        {choices.length ? (
-          <ol className="choices">
-            {choices.map((ch, i) => (
-              <li key={i}>
-                <button onClick={(e) => (e.stopPropagation(), choose(i))}>{ch.text}</button>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <span className="muted">click to continue ▸</span>
-        )}
+        <div className="nameplate" style={{ color: cast?.color, borderColor: cast?.color }}>{cast?.name}</div>
+        <p aria-label={node.line}>
+          {tw.text}
+          {!tw.done && <span className="caret" aria-hidden />}
+        </p>
+        {tw.done &&
+          (choices.length ? (
+            <ol className="choices">
+              {choices.map((ch, i) => (
+                <li key={i}>
+                  <button onClick={(e) => (e.stopPropagation(), play('click'), choose(i))}>
+                    <kbd>{i + 1}</kbd> {ch.text}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <span className="continue muted">
+              continue <kbd>Space</kbd>
+            </span>
+          ))}
       </div>
     </div>
   );
 }
 
+/** Cutscenes play over the live scene: letterbox bars, subtitles, characters acting below. */
 export function Cutscene() {
   const cs = useGame((s) => s.cutscene);
   const c = useGame((s) => s.caseBundle());
   const advance = useGame((s) => s.advanceCutscene);
+  const shot = cs && c ? c.cutscenes[cs.id].shots[cs.index] : null;
+  const text = shot?.line ?? shot?.narration ?? '';
+  const speaker = shot?.speaker && shot.speaker !== 'narrator' ? shot.speaker : null;
+  const tw = useTypewriter(text, cs ? `${cs.id}.${cs.index}` : '', speaker);
+  const next = () => {
+    if (!text) return;
+    if (!tw.done) return tw.finish();
+    advance();
+  };
+  const nextRef = useRef(next);
+  nextRef.current = next;
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => (e.key === ' ' || e.key === 'Enter') && cs && advance();
+    if (!cs) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        nextRef.current();
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cs, advance]);
-  if (!cs || !c) return null;
-  const shot = c.cutscenes[cs.id].shots[cs.index];
-  const speaker = shot.speaker && shot.speaker !== 'narrator' ? shot.speaker : null;
+  }, [cs]);
+  if (!cs || !c || !shot) return null;
+  const skip = () => {
+    const id = cs.id;
+    for (let i = 0; i < 50 && useGame.getState().cutscene?.id === id; i++) useGame.getState().advanceCutscene();
+  };
   return (
-    <div className="cutscene" onClick={advance}>
-      <div className="letterbox" />
-      <div className="cutscene-shot" key={cs.index}>
-        {speaker && <Portrait speaker={speaker} />}
-        <div>
-          {speaker && <div className="caption-name" style={{ color: CAST[speaker]?.color }}>{CAST[speaker]?.name}</div>}
-          <p className={speaker ? '' : 'narration'}>{shot.line ?? shot.narration}</p>
-        </div>
+    <div className="cutscene" onClick={next}>
+      <div className="letterbox top">
+        <button className="skip" onClick={(e) => (e.stopPropagation(), skip())}>
+          Skip <Icon name="right" size={14} />
+        </button>
       </div>
+      <div className="cutscene-window" />
       <div className="letterbox bottom">
-        <span className="muted">click or press space ▸</span>
+        {text && (
+          <div className="cutscene-shot" key={cs.index}>
+            {speaker && <Portrait speaker={speaker} size={72} />}
+            <div>
+              {speaker && <div className="nameplate" style={{ color: CAST[speaker]?.color, borderColor: CAST[speaker]?.color }}>{CAST[speaker]?.name}</div>}
+              <p className={speaker ? '' : 'narration'}>
+                {tw.text}
+                {!tw.done && <span className="caret" aria-hidden />}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

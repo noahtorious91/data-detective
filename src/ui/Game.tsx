@@ -9,7 +9,7 @@ import { Workbench } from '../deck/Workbench';
 import { CaseFile } from './CaseFile';
 import { EvidenceBoard } from './EvidenceBoard';
 import { MapView } from './MapView';
-import { Captions, Cutscene, DialogueBox, VerbMenu } from './Overlays';
+import { Captions, Cutscene, DialogueBox, VerbMenu, typewriter } from './Overlays';
 import { Icon } from './Icon';
 import { useSettings } from '../engine/settings';
 
@@ -22,6 +22,35 @@ function readCollapsed(): boolean {
   } catch {
     return false;
   }
+}
+
+/** A short train ride along the city line between two locations. */
+function TravelOverlay({ to }: { to: string }) {
+  const from = useGame((s) => s.travelFrom);
+  const loc = (id: string | null) => WORLD.locations.find((l) => l.id === id);
+  const district = (id?: string) => WORLD.districts.find((d) => d.id === id)?.name ?? '';
+  const a = loc(from);
+  const b = loc(to);
+  return (
+    <div className="travel" role="status" aria-live="polite">
+      <div className="travel-line">
+        <div className="travel-stop">
+          <span className="travel-dot" />
+          <b>{a?.name ?? 'Street'}</b>
+          <small>{district(a?.district)}</small>
+        </div>
+        <div className="travel-track">
+          <span className="travel-train" />
+        </div>
+        <div className="travel-stop end">
+          <span className="travel-dot" />
+          <b>{b?.name}</b>
+          <small>{district(b?.district)}</small>
+        </div>
+      </div>
+      <p className="muted small">Next stop: {b?.name}</p>
+    </div>
+  );
 }
 
 /** Small HUD buttons beside the deck: sound on/off and settings. */
@@ -102,11 +131,7 @@ export function Game() {
       onMoved: (x) => useGame.getState().setPlayerX(x),
       hasSelectedItem: () => useGame.getState().selectedItem !== null,
       onUseItem: (h) => useGame.getState().useSelectedItemOn(h),
-      talkingSpeaker: () => {
-        const s = useGame.getState();
-        if (!s.dialogue) return null;
-        return s.caseBundle()?.dialogues[s.dialogue.id]?.nodes[s.dialogue.node]?.speaker ?? null;
-      },
+      talkingSpeaker: () => typewriter.speaker,
     }),
     [],
   );
@@ -154,11 +179,7 @@ export function Game() {
           <Captions />
           <DialogueDim />
           <DialogueBox />
-          {travelName && (
-            <div className="travel">
-              <p>Taking the line to {travelName}…</p>
-            </div>
-          )}
+          {travelName && <TravelOverlay to={travelling!} />}
         </div>
         <section className={`deck ${deckOpen ? 'open' : ''}`} aria-hidden={!deckOpen}>
           <nav className="deck-tabs">

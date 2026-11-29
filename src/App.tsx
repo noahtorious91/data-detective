@@ -3,7 +3,7 @@ import { readAutosave } from './engine/save';
 import { useGame } from './engine/store';
 import { CaseSelect } from './ui/CaseSelect';
 import { CaseComplete, Game } from './ui/Game';
-import { Toasts } from './ui/Overlays';
+import { Toasts, typewriter } from './ui/Overlays';
 import { SettingsPanel } from './ui/SettingsPanel';
 import { unlockAudio } from './audio/sound';
 import { allHold } from './engine/progress';
@@ -28,7 +28,12 @@ function onKey(e: KeyboardEvent) {
   if (!c || !p) return;
   const node = c.dialogues[s.dialogue.id].nodes[s.dialogue.node];
   const choices = (node.choices ?? []).filter((ch) => allHold(ch.when, p));
+  if (!typewriter.done && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault();
+    return typewriter.finish();
+  }
   const n = Number(e.key);
+  if (!typewriter.done) return;
   if (choices.length && n >= 1 && n <= choices.length) {
     e.preventDefault();
     s.chooseOption(n - 1);

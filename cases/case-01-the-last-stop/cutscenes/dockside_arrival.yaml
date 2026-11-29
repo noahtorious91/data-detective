@@ -1,5 +1,8 @@
 id: dockside_arrival
+# The camera drifts across the pier to the crates, then hands control back.
 shots:
   - narration: "Dockside. Fog off the water, cranes like sleeping animals."
-  - {speaker: juno, line: "ST-09. Five late nights in one week. What were you doing down here, Wren?"}
+  - {camera: 1200, wait: 1.6}
   - narration: "A shutter hangs half open. Somewhere, a sign flickers HALCYON, then gives up."
+  - {speaker: juno, line: "ST-09. Five late nights in one week. What were you doing down here, Wren?"}
+  - {camera: null, wait: 0.6}
