@@ -144,11 +144,14 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
           npcs.push({ puppet: p, id: h.id });
           g.rect(h.x, h.y, h.w, h.h).fill({ color: 0xffffff, alpha: 0.001 });
         } else if (h.kind === 'exit') {
+          // Doorway with a small chevron plaque pointing the way out; the name shows on hover.
+          const left = h.x + h.w / 2 < W / 2;
           g.roundRect(h.x, h.y, h.w, h.h, 8).fill({ color: '#000000', alpha: 0.55 }).stroke({ width: 4, color: pal.accent, alpha: 0.7 });
-          const arrow = new Text({ text: h.target === 'map' ? '⟵ MAP' : '➜', style: { fontFamily: 'Space Grotesk', fontSize: 28, fill: pal.accent } });
-          arrow.anchor.set(0.5);
-          arrow.position.set(h.x + h.w / 2, h.y + h.h / 2);
-          node.addChild(arrow);
+          const px = h.x + h.w / 2;
+          const py = h.y + 46;
+          g.roundRect(px - 30, py - 22, 60, 44, 8).fill({ color: '#05070f', alpha: 0.9 }).stroke({ width: 2, color: pal.accent, alpha: 0.9 });
+          const d = left ? -1 : 1;
+          g.moveTo(px - 8 * d, py - 12).lineTo(px + 8 * d, py).lineTo(px - 8 * d, py + 12).stroke({ width: 5, color: pal.accent, cap: 'round', join: 'round' });
         } else {
           g.roundRect(h.x, h.y, h.w, h.h, 10).fill({ color: '#0a0e1f', alpha: 0.78 }).stroke({ width: 3, color: pal.accent, alpha: 0.45 });
           g.rect(h.x + 10, h.y + 10, h.w - 20, 6).fill({ color: pal.accent, alpha: 0.35 });
@@ -200,6 +203,14 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
       // --- rain (screen space)
       const rain = new Graphics();
       app.stage.addChild(rain);
+
+      // --- edge arrows: shown while more of the scene lies off screen
+      const edges = new Graphics();
+      app.stage.addChild(edges);
+      const drawEdge = (x: number, y: number, dir: number, alpha: number) => {
+        edges.moveTo(x - 10 * dir, y - 18).lineTo(x + 6 * dir, y).lineTo(x - 10 * dir, y + 18).stroke({ width: 5, color: pal.accent, alpha, cap: 'round', join: 'round' });
+      };
+      let pulse = 0;
       const drops = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), v: 0.9 + Math.random() * 0.8 }));
 
       let lastReported = pos.x;
@@ -245,6 +256,14 @@ export function SceneView({ scene, startX, callbacks }: { scene: SceneDef; start
         world.x = -camX;
         far.x = -camX * 0.2 - 200;
         mid.x = -camX * 0.5 - 200;
+
+        // edge arrows
+        pulse += dt;
+        edges.clear();
+        const a = 0.35 + 0.35 * Math.abs(Math.sin(pulse * 2.4));
+        const midY = app.screen.height * 0.55;
+        if (camX > 4) drawEdge(22, midY, -1, a);
+        if (W > viewW && camX < W - viewW - 4) drawEdge(app.screen.width - 22, midY, 1, a);
 
         // rain
         rain.clear();

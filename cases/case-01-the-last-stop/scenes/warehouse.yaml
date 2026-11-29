@@ -4,7 +4,7 @@ location: warehouse
 width: 2600
 palette: {sky: "#050a14", far: "#0c1a26", mid: "#12242f", floor: "#0b1116", accent: "#ff2bd6"}
 walkable: {x_min: 80, x_max: 2520, y_min: 800, y_max: 990}
-spawn: {x: 160, y: 900}
+spawn: {x: 300, y: 900}
 machines: [usb-drive]
 on_enter:
   - when: [{not: {flag_set: seen_dockside}}]

@@ -16,12 +16,28 @@ export interface Caption {
 
 export type Screen = 'select' | 'game' | 'complete';
 
+export type ToastKind = 'objective' | 'item' | 'clue' | 'location' | 'favour' | 'info';
+export interface Toast {
+  id: number;
+  kind: ToastKind;
+  text: string;
+  count: number;
+}
+
+const MAX_TOASTS = 3;
+const TOAST_MS = 3200;
+const GROUPED: Partial<Record<ToastKind, (n: number) => string>> = {
+  clue: (n) => `${n} clues pinned to the board`,
+  item: (n) => `${n} new items in your pockets`,
+  objective: (n) => `${n} objectives complete`,
+};
+
 interface UiState {
   screen: Screen;
   dialogue: { id: string; node: string } | null;
   cutscene: { id: string; index: number } | null;
   captions: Caption[];
-  toasts: { id: number; text: string }[];
+  toasts: Toast[];
   deckOpen: boolean;
   deckTab: 'terminal' | 'sql';
   selectedItem: string | null;
@@ -43,7 +59,7 @@ interface Store extends UiState {
   run(effects: Effect[] | undefined): void;
   say(text: string, speaker?: string, label?: string): void;
   dismissCaption(): void;
-  toast(text: string): void;
+  toast(text: string, kind?: ToastKind): void;
 
   enterScene(sceneId: string): void;
   goToMap(): void;
@@ -72,6 +88,7 @@ interface Store extends UiState {
 }
 
 let toastId = 0;
+const toastTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const expectedCache = new Map<string, ResultSet>();
 
 function clone<T>(x: T): T {
@@ -94,7 +111,7 @@ export const useGame = create<Store>((set, get) => {
     const p = get().progress();
     if (!p || p.done.includes(o.id)) return;
     mutate((p) => p.done.push(o.id));
-    get().toast(`Objective complete: ${o.title}`);
+    get().toast(`Objective complete: ${o.title}`, 'objective');
     get().run(o.rewards);
   };
 
@@ -190,7 +207,7 @@ export const useGame = create<Store>((set, get) => {
         switch (name) {
           case 'give_item':
             mutate((p) => void (!p.items.includes(val) && p.items.push(val)));
-            get().toast(`Got: ${get().caseBundle()?.items[val]?.name ?? val}`);
+            get().toast(`Got: ${get().caseBundle()?.items[val]?.name ?? val}`, 'item');
             break;
           case 'remove_item':
             mutate((p) => void (p.items = p.items.filter((i) => i !== val)));
@@ -201,14 +218,14 @@ export const useGame = create<Store>((set, get) => {
             break;
           case 'unlock_location':
             mutate((p) => void (!p.unlockedLocations.includes(val) && p.unlockedLocations.push(val)));
-            get().toast('New location on the map');
+            get().toast('New location on the map', 'location');
             break;
           case 'unlock_machine':
             mutate((p) => void p.flags.push(`machine:${val}`));
             break;
           case 'add_favour':
             mutate((p) => void (p.favours = Math.max(0, p.favours + Number(val))));
-            get().toast(Number(val) > 0 ? `Favour earned (+${val})` : `Favour spent (${val})`);
+            get().toast(Number(val) > 0 ? `Favour earned (+${val})` : `Favour spent (${val})`, 'favour');
             break;
           case 'play_cutscene':
             set({ cutscene: { id: val, index: 0 }, dialogue: null });
@@ -223,7 +240,7 @@ export const useGame = create<Store>((set, get) => {
           case 'add_clue_to_board':
             if (!get().progress()?.clues.includes(val)) {
               mutate((p) => void p.clues.push(val));
-              get().toast(`Clue pinned: ${get().caseBundle()?.clues[val]?.title ?? val}`);
+              get().toast(`Clue pinned: ${get().caseBundle()?.clues[val]?.title ?? val}`, 'clue');
             }
             break;
           case 'play_dialogue':
@@ -250,16 +267,29 @@ export const useGame = create<Store>((set, get) => {
     dismissCaption() {
       set({ captions: get().captions.slice(1) });
     },
-    toast(text) {
-      const id = ++toastId;
-      set({ toasts: [...get().toasts, { id, text }] });
-      setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), 3200);
+    toast(text, kind = 'info') {
+      // Same-kind toasts that arrive together merge into one ("3 clues pinned"), and at most
+      // three show at once, so a burst never covers the screen.
+      const list = get().toasts;
+      const same = GROUPED[kind] ? list.find((t) => t.kind === kind) : undefined;
+      let id: number;
+      if (same) {
+        id = same.id;
+        const count = same.count + 1;
+        set({ toasts: list.map((t) => (t.id === id ? { ...t, count, text: GROUPED[kind]!(count) } : t)) });
+      } else {
+        id = ++toastId;
+        set({ toasts: [...list, { id, kind, text, count: 1 }].slice(-MAX_TOASTS) });
+      }
+      clearTimeout(toastTimers.get(id));
+      toastTimers.set(id, setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), TOAST_MS));
     },
 
     enterScene(sceneId) {
       const c = get().caseBundle();
       const scene = c?.scenes[sceneId];
       if (!c || !scene) return;
+      set({ dialogue: null });
       mutate((p) => {
         if (p.sceneId !== sceneId) p.playerX = null;
         p.sceneId = sceneId;
@@ -270,6 +300,7 @@ export const useGame = create<Store>((set, get) => {
     },
 
     goToMap() {
+      set({ dialogue: null });
       mutate((p) => {
         p.sceneId = null;
         p.playerX = null;
@@ -280,7 +311,7 @@ export const useGame = create<Store>((set, get) => {
       const c = get().caseBundle();
       const loc = c?.meta.locations?.find((l) => l.id === locationId);
       if (!loc) return;
-      set({ travelling: locationId });
+      set({ travelling: locationId, dialogue: null });
       setTimeout(() => {
         set({ travelling: null });
         get().enterScene(loc.scene);

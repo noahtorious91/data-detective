@@ -49,6 +49,8 @@ export function CaseFile({ collapsed, onToggle }: { collapsed: boolean; onToggle
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+      // While the deck is open, letters belong to the deck, even if focus slipped.
+      if (useGame.getState().deckOpen) return;
       const k = e.key.toLowerCase();
       if (k === 'm') return onToggle(!state.current.collapsed);
       const t = TABS.find((x) => x.key === k);

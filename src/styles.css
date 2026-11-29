@@ -77,13 +77,14 @@ code { font-family: var(--mono); color: var(--cyan); }
 .deck-pane.hidden { visibility: hidden; }
 .terminal-host { position: absolute; inset: 6px 8px; }
 
-.workbench { display: grid; grid-template-columns: 200px minmax(0, 1fr); height: 100%; }
+.workbench { display: grid; grid-template-columns: 200px minmax(0, 1fr); height: 100%; min-height: 0; overflow: hidden; }
 .wb-tables { border-right: 1px solid var(--line); overflow: auto; padding: 0.5rem 0.75rem; font-family: var(--mono); font-size: 0.8rem; }
 .wb-tables h4 { margin: 0.2rem 0 0.5rem; font-family: var(--sans); color: var(--cyan); }
 .wb-tables ul { margin: 0.2rem 0 0.6rem; padding-left: 1rem; color: var(--muted); }
 .wb-tables summary { cursor: pointer; }
-.wb-main { display: grid; grid-template-rows: minmax(90px, 35%) auto minmax(0, 1fr); min-width: 0; }
-.wb-editor { min-height: 0; }
+/* Rows are fractions of a height-constrained column, so a big result set can't grow the editor. */
+.wb-main { display: grid; grid-template-rows: minmax(80px, 2fr) auto minmax(0, 3fr); min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
+.wb-editor { min-height: 0; overflow: hidden; }
 .wb-bar { display: flex; gap: 0.75rem; align-items: center; padding: 0.35rem 0.6rem; border-block: 1px solid var(--line); flex-wrap: wrap; }
 .wb-bar .pass { color: var(--green); font-size: 0.85rem; }
 .wb-results { overflow: auto; padding: 0.4rem 0.6rem; }
@@ -161,7 +162,8 @@ code { font-family: var(--mono); color: var(--cyan); }
 .caption-label { margin-left: 0.5rem; font-size: 0.7rem; color: var(--amber); border: 1px solid var(--amber); border-radius: 999px; padding: 0 0.4rem; }
 .caption-more { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
 .monologue { font-style: italic; }
-.dialogue { bottom: 18px; cursor: pointer; z-index: 5; }
+.dialogue { bottom: 18px; cursor: pointer; z-index: 7; }
+.modal-dim { position: absolute; inset: 0; z-index: 6; background: linear-gradient(180deg, #05070f22, #05070fb0 70%); animation: fade 0.2s ease; }
 .dialogue p { margin: 0 0 0.5rem; line-height: 1.45; }
 .choices { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .choices button { background: none; border: none; color: var(--cyan); cursor: pointer; text-align: left; padding: 0.15rem 0; }
@@ -175,7 +177,7 @@ code { font-family: var(--mono); color: var(--cyan); }
 .cutscene-shot { display: flex; gap: 1.2rem; align-items: center; max-width: 820px; margin: 0 auto; padding: 0 1rem; animation: rise 0.35s ease; }
 .cutscene-shot p { font-size: clamp(1.1rem, 2.4vw, 1.5rem); line-height: 1.5; margin: 0; }
 .narration { font-style: italic; color: #b8c7e8; }
-.toasts { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 0.4rem; align-items: center; pointer-events: none; }
+.toasts { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 35; display: flex; flex-direction: column; gap: 0.4rem; align-items: center; pointer-events: none; }
 .toast { background: var(--panel); border: 1px solid var(--green); color: var(--green); padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.88rem; animation: rise 0.2s ease; }
 .travel { position: absolute; inset: 0; display: grid; place-items: center; background: #000c; color: var(--cyan); font-family: var(--mono); animation: fade 0.3s ease; z-index: 8; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 8px); } }

@@ -22,6 +22,14 @@ function readCollapsed(): boolean {
   }
 }
 
+/** While a conversation is open the scene is dimmed and can't be clicked. */
+function DialogueDim() {
+  const open = useGame((s) => s.dialogue !== null);
+  const advance = useGame((s) => s.advanceDialogue);
+  if (!open) return null;
+  return <div className="modal-dim" onClick={advance} aria-hidden />;
+}
+
 /** Floating HUD button: the deck lives on Juno's forearm, not in a menu. */
 function DeckButton() {
   const deckOpen = useGame((s) => s.deckOpen);
@@ -30,6 +38,8 @@ function DeckButton() {
   return (
     <button
       className={`hud-deck ${deckOpen ? 'on' : ''} ${hasDeck ? '' : 'missing'}`}
+      // Don't take focus from the terminal; it focuses itself when the deck opens.
+      onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         e.stopPropagation();
         setDeck(!deckOpen);
@@ -66,7 +76,10 @@ export function Game() {
   const callbacks = useRef<SceneCallbacks>(null as unknown as SceneCallbacks);
   callbacks.current = useMemo<SceneCallbacks>(
     () => ({
-      onHotspot: (h, at) => setMenu({ h, at }),
+      onHotspot: (h, at) => {
+        const s = useGame.getState();
+        if (!s.dialogue && !s.cutscene) setMenu({ h, at });
+      },
       onExit: (h) => useGame.getState().interact(h, 'use'),
       onBackground: () => setMenu(null),
       onMoved: (x) => useGame.getState().setPlayerX(x),
@@ -121,6 +134,7 @@ export function Game() {
           <DeckButton />
           {menu && <VerbMenu hotspot={menu.h} at={menu.at} onClose={() => setMenu(null)} />}
           <Captions />
+          <DialogueDim />
           <DialogueBox />
           {travelName && (
             <div className="travel">

@@ -110,7 +110,12 @@ export function DeckTerminal({ visible }: { visible: boolean }) {
 
   useEffect(() => {
     if (visible) {
-      requestAnimationFrame(() => termRef.current?.focus());
+      // Focus now and again once the deck's slide-open transition has finished; focusing
+      // while the panel is still 0px tall doesn't always stick.
+      const focus = () => termRef.current?.focus();
+      requestAnimationFrame(focus);
+      const t = setTimeout(focus, 320);
+      return () => clearTimeout(t);
     } else {
       // Don't keep swallowing keystrokes while the deck is closed.
       termRef.current?.blur();

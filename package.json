@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "generate": ".venv/bin/python tools/generator/generate.py",
-    "validate": ".venv/bin/python tools/validator/validate.py"
+    "validate": ".venv/bin/python tools/validator/validate.py",
+    "shots": "node tools/shots/capture.mjs shots"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev57.0",
@@ -30,6 +31,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "puppeteer-core": "^25.19.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

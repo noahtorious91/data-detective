@@ -4,7 +4,7 @@ location: depot
 width: 1920
 palette: {sky: "#090c1c", far: "#151a33", mid: "#202848", floor: "#12131c", accent: "#ff2bd6"}
 walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
-spawn: {x: 180, y: 900}
+spawn: {x: 300, y: 900}
 hotspots:
   - id: locker_14
     name: Locker 14

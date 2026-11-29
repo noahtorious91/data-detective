@@ -4,7 +4,7 @@ location: noodle_bar
 width: 1920
 palette: {sky: "#160a12", far: "#2a1320", mid: "#3a1a1a", floor: "#1a0f0c", accent: "#ffc76b"}
 walkable: {x_min: 100, x_max: 1820, y_min: 800, y_max: 990}
-spawn: {x: 180, y: 900}
+spawn: {x: 300, y: 900}
 machines: [tully-register, chip-dd]
 hotspots:
   - id: tully

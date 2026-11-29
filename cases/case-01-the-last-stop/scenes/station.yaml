@@ -4,7 +4,7 @@ location: station
 width: 2400
 palette: {sky: "#06101f", far: "#0f2238", mid: "#16304a", floor: "#0f1720", accent: "#22e4ff"}
 walkable: {x_min: 80, x_max: 2320, y_min: 800, y_max: 990}
-spawn: {x: 160, y: 900}
+spawn: {x: 300, y: 900}
 machines: [maint-panel, kiosk-04]
 hotspots:
   - id: p7
